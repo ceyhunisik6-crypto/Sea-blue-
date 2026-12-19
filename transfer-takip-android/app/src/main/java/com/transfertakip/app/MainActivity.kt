@@ -458,11 +458,11 @@ class MainActivity : Activity() {
                     .maxByOrNull { it.bounds.bottom }
             } ?: continue
 
+            val qtySuffix = Regex("""\s+[1-9]\d{0,2}\s*(?:adet|ad\.?|pcs)?$""", RegexOption.IGNORE_CASE)
             val rawName = nameLine.value.replace(code, " ").replace(qtySuffix, " ")
             val name = cleanProductName(rawName)
             if (!isProductName(name)) continue
 
-            val qtySuffix = Regex("""\s+[1-9]\d{0,2}\s*(?:adet|ad\.?|pcs)?$""", RegexOption.IGNORE_CASE)
             val qtyOnText = Regex("""(?:^|\s)([1-9]\d{0,2})\s*(?:adet|ad\.?|pcs)?$""", RegexOption.IGNORE_CASE)
                 .find(nameLine.value)?.groupValues?.getOrNull(1)?.toIntOrNull()
 
