@@ -42,7 +42,7 @@ private data class ProductLine(
     val code: String,
     val name: String,
     var quantity: Int,
-    val checkedUnits: MutableList<Boolean>
+    var checkedUnits: MutableList<Boolean>
 ) {
     val completedUnits: Int get() = checkedUnits.count { it }
     val missingUnits: Int get() = (quantity - completedUnits).coerceAtLeast(0)
