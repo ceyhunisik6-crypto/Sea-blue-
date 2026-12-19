@@ -557,9 +557,7 @@ class MainActivity : Activity() {
                     productCode = obj.optString("productCode"),
                     productName = obj.optString("productName").ifBlank { oldNote },
                     quantity = obj.optInt("quantity", 1).coerceAtLeast(1),
-                    note = obj.optString("extraNote").ifBlank {
-                        if (obj.has("productName")) oldNote else ""
-                    },
+                    note = obj.optString("extraNote"),
                     photoPath = obj.optString("photoPath").takeIf { it.isNotBlank() && it != "null" },
                     completed = obj.optBoolean("completed"),
                     createdAt = obj.optLong("createdAt")
