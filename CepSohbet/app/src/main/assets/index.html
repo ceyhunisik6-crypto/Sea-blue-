@@ -98,19 +98,19 @@ async function sendPhoneCode(){
   const phone=normalizePhone($('phone').value);
   if(!phone){err('authError','Geçerli bir numara gir. Türkiye için 05XX XXX XX XX biçimini kullanabilirsin.');return;}
   $('sendCode').disabled=true;$('sendCode').textContent='Gönderiliyor…';
-  const id='u'+Array.from(crypto.getRandomValues(new Uint8Array(6))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const id='u'+Math.random().toString(36).slice(2,14);
   const display=$('display').value.trim()||'CepSohbet kullanıcısı';
   try{
     const r=await sb.auth.signInWithOtp({phone,options:{channel:'sms',shouldCreateUser:true,data:{username:id,display_name:display}}});
     if(r.error) throw r.error;
     pendingPhone=phone;$('phonePreview').textContent=phone;$('otp').value='';
     show('phoneStep',false);show('codeStep');startResendCountdown();
-    err('codeError','SMS gönderme isteği kabul edildi. Telefonuna gelen 6 haneli kodu gir.');
+    $('codeError').style.color='#087e70';err('codeError','SMS isteği kabul edildi. Telefonuna gelen 6 haneli kodu gir.');
   }catch(e){err('authError',friendlyAuthError(e));}
   finally{$('sendCode').disabled=false;$('sendCode').textContent='SMS doğrulama kodu gönder';}
 }
 async function verifyPhoneCode(){
-  err('codeError','');
+  $('codeError').style.color='#bd3b3b';err('codeError','');
   const token=$('otp').value.replace(/\D/g,'');
   if(!pendingPhone){err('codeError','Önce telefon numaranı girip kod iste.');return;}
   if(token.length!==6){err('codeError','6 haneli doğrulama kodunu gir.');return;}
@@ -127,7 +127,7 @@ $('sendCode').onclick=sendPhoneCode;
 $('verifyCode').onclick=verifyPhoneCode;
 $('otp').oninput=()=>{ $('otp').value=$('otp').value.replace(/\D/g,'').slice(0,6); if($('otp').value.length===6) verifyPhoneCode(); };
 $('resendCode').onclick=sendPhoneCode;
-$('editPhone').onclick=()=>{if(resendTimer){clearInterval(resendTimer);resendTimer=null;}show('codeStep',false);show('phoneStep');err('authError','');err('codeError','');};
+$('editPhone').onclick=()=>{if(resendTimer){clearInterval(resendTimer);resendTimer=null;}show('codeStep',false);show('phoneStep');$('codeError').style.color='#bd3b3b';err('authError','');err('codeError','');};
 $('logout').onclick=async()=>{await sb.auth.signOut();user=null;profile=null;show('home',false);show('chatView',false);show('auth')};
 $('tabChats').onclick=()=>tabs('chats');$('tabPeople').onclick=()=>tabs('people');$('tabMe').onclick=()=>tabs('me');
 async function loadChats(){const r=await sb.from('conversation_members').select('conversation_id,conversations(id,title,is_group,created_at)').eq('user_id',user.id).order('joined_at',{ascending:false});const el=$('chatList');el.innerHTML='';if(r.error){el.textContent=r.error.message;return;}if(!r.data.length){el.innerHTML='<div class="empty">Henüz sohbetin yok.<br>Kişiler bölümünden birini bulup mesaj gönder.</div>';return;}for(const m of r.data){const c=m.conversations;if(!c)continue;const div=document.createElement('div');div.className='person';div.innerHTML='<div class="avatar">'+(c.is_group?'👥':'✉')+'</div><div class="meta"><b>'+escapeHtml(c.title||'Sohbet')+'</b><div class="muted">'+(c.is_group?'Grup sohbeti':'Özel sohbet')+'</div></div><button>Aç</button>';div.onclick=()=>openChat(c);el.append(div);}}
