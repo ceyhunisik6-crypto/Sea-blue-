@@ -38,7 +38,7 @@ function tabs(which){['chats','people','me'].forEach(x=>show(x,x===which));['tab
 function escapeHtml(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function normalizePhone(raw){
   const trimmed=String(raw||'').trim();
-  let digits=trimmed.replace(/\\D/g,'');
+  let digits=trimmed.replace(/\D/g,'');
   let phone='';
   if(trimmed.startsWith('+')) phone='+'+digits;
   else if(digits.startsWith('0090')) phone='+'+digits.slice(2);
@@ -46,7 +46,7 @@ function normalizePhone(raw){
   else if(digits.startsWith('0')&&digits.length===11) phone='+90'+digits.slice(1);
   else if(digits.startsWith('5')&&digits.length===10) phone='+90'+digits;
   else if(digits.length>=8&&digits.length<=15) phone='+'+digits;
-  if(!/^\\+[1-9]\\d{7,14}$/.test(phone)) return null;
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)) return null;
   return phone;
 }
 function friendlyAuthError(e){
@@ -111,7 +111,7 @@ async function sendPhoneCode(){
 }
 async function verifyPhoneCode(){
   err('codeError','');
-  const token=$('otp').value.replace(/\\D/g,'');
+  const token=$('otp').value.replace(/\D/g,'');
   if(!pendingPhone){err('codeError','Önce telefon numaranı girip kod iste.');return;}
   if(token.length!==6){err('codeError','6 haneli doğrulama kodunu gir.');return;}
   $('verifyCode').disabled=true;$('verifyCode').textContent='Doğrulanıyor…';
@@ -125,7 +125,7 @@ async function verifyPhoneCode(){
 }
 $('sendCode').onclick=sendPhoneCode;
 $('verifyCode').onclick=verifyPhoneCode;
-$('otp').oninput=()=>{ $('otp').value=$('otp').value.replace(/\\D/g,'').slice(0,6); if($('otp').value.length===6) verifyPhoneCode(); };
+$('otp').oninput=()=>{ $('otp').value=$('otp').value.replace(/\D/g,'').slice(0,6); if($('otp').value.length===6) verifyPhoneCode(); };
 $('resendCode').onclick=sendPhoneCode;
 $('editPhone').onclick=()=>{if(resendTimer){clearInterval(resendTimer);resendTimer=null;}show('codeStep',false);show('phoneStep');err('authError','');err('codeError','');};
 $('logout').onclick=async()=>{await sb.auth.signOut();user=null;profile=null;show('home',false);show('chatView',false);show('auth')};
