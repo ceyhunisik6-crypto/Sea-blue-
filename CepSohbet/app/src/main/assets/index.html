@@ -3,7 +3,26 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial, sans-serif;background:#f4f7f6;color:#172b28}button,input{font:inherit}button{border:0;border-radius:13px;background:#087e70;color:white;padding:13px 16px;font-weight:700}input{width:100%;padding:14px;border:1px solid #dce6e2;border-radius:12px;background:#fff;outline:none;margin:6px 0}header{background:#075e54;color:white;padding:18px 18px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 12px #0002}header strong{font-size:22px;letter-spacing:-.5px}header small{opacity:.8}.wrap{max-width:650px;margin:auto}.panel{padding:16px}.card{background:white;border-radius:18px;padding:17px;box-shadow:0 5px 22px #0b3b3010;margin:12px 0}.muted{color:#78908a;font-size:13px}.hidden{display:none!important}.tabs{display:flex;gap:8px;padding:12px}.tabs button{flex:1;background:#e2eeea;color:#27645a}.tabs button.active{background:#075e54;color:white}.person{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #edf1ef}.avatar{width:44px;height:44px;border-radius:50%;background:#d9eee7;color:#075e54;display:grid;place-items:center;font-weight:bold}.person .meta{flex:1}.person button{padding:9px 12px}.chathead{display:flex;align-items:center;gap:12px;padding:14px;background:#fff}.chathead button{padding:9px 12px;background:#e2eeea;color:#075e54}.messages{height:calc(100dvh - 190px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}.bubble{max-width:82%;padding:11px 13px;border-radius:16px;background:white;box-shadow:0 2px 8px #00008;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{background:#d8f6e7;align-self:flex-end}.bubble small{display:block;color:#78908a;font-size:10px;margin-top:5px;text-align:right}.composer{display:flex;gap:8px;padding:10px;background:white;position:sticky;bottom:0}.composer input{margin:0}.composer button{padding:0 18px}.auth{padding:24px 20px;margin:10vh 14px}.auth h1{font-size:30px;margin:4px 0}.auth button{width:100%;margin-top:10px}.error{color:#bd3b3b;font-size:13px;min-height:18px}.topline{display:flex;justify-content:space-between;align-items:center}.empty{text-align:center;color:#82948e;padding:36px 10px}
 </style></head><body><header><div><strong>CepSohbet</strong><br><small>Yakınlarınla anında bağlantı</small></div><span id="status" class="muted" style="color:#d8f6e7">● Çevrim içi</span></header><main class="wrap">
-<section id="auth" class="card auth"><h1>Merhaba 👋</h1><p class="muted">Sohbete katılmak için giriş yap veya hesap oluştur.</p><input id="email" type="email" placeholder="E-posta adresi"><input id="password" type="password" placeholder="Şifre (en az 6 karakter)"><div id="signupFields" class="hidden"><input id="username" placeholder="Kullanıcı adı (ör. ceyhun)"><input id="display" placeholder="Görünen ad"></div><button id="login">Giriş yap</button><button id="signup" style="background:#e4f1ec;color:#075e54">Yeni hesap oluştur</button><p id="authError" class="error"></p><p class="muted">Güvenli giriş ve gerçek zamanlı mesajlaşma.</p></section>
+<section id="auth" class="card auth">
+  <div style="text-align:center;margin-bottom:18px"><div style="width:68px;height:68px;border-radius:22px;background:#d9eee7;color:#075e54;display:grid;place-items:center;margin:0 auto 12px;font-size:30px">✉</div><h1>CepSohbet'e hoş geldin</h1><p class="muted">Telefon numaranla güvenli şekilde bağlan.</p></div>
+  <div id="phoneStep">
+    <label class="muted" for="phone">Cep telefonu numaran</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+90 5__ ___ __ __" value="+90 " />
+    <input id="display" maxlength="40" placeholder="Görünen adın (isteğe bağlı)" />
+    <button id="sendCode">SMS doğrulama kodu gönder</button>
+    <p id="authError" class="error" role="alert"></p>
+    <p class="muted">Numaranı uluslararası biçimde doğrulayacağız. Şifreni hatırlamana gerek yok.</p>
+  </div>
+  <div id="codeStep" class="hidden">
+    <p class="muted">Doğrulama kodunu şu numaraya göndermeyi denedik:</p>
+    <b id="phonePreview"></b>
+    <input id="otp" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 haneli kod" />
+    <button id="verifyCode">Kodu doğrula ve devam et</button>
+    <button id="editPhone" style="background:#e4f1ec;color:#075e54">Numarayı değiştir</button>
+    <button id="resendCode" style="background:transparent;color:#075e54" disabled>Kodu yeniden gönder (60)</button>
+    <p id="codeError" class="error" role="alert"></p>
+  </div>
+</section>
 <section id="home" class="hidden"><div class="tabs"><button id="tabChats" class="active">Sohbetler</button><button id="tabPeople">Kişiler</button><button id="tabMe">Hesabım</button></div>
 <div id="chats" class="panel"><div class="topline"><b>Mesajların</b><span class="muted">Özel ve grup sohbetleri</span></div><div id="chatList"></div></div>
 <div id="people" class="panel hidden"><div class="card"><b>Kişi bul</b><input id="search" placeholder="Kullanıcı adı ara"><button id="searchBtn">Ara</button><div id="searchResults"></div></div><div class="card"><b>Grup oluştur</b><input id="groupTitle" placeholder="Grup adı"><input id="groupUsers" placeholder="Kullanıcı adları (virgülle ayır)"><button id="createGroup">Grup sohbeti başlat</button><p id="groupError" class="error"></p></div></div>
@@ -11,16 +30,104 @@
 <section id="chatView" class="hidden"><div class="chathead"><button id="back">‹ Geri</button><div><b id="chatTitle">Sohbet</b><div class="muted" id="chatSub">Mesajlar uçtan uca değil, hesap erişimiyle korunur</div></div></div><div id="messages" class="messages"></div><div class="composer"><input id="message" placeholder="Mesaj yaz..." maxlength="5000"><button id="send">➤</button></div></section>
 </main>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 const sb=createClient('https://asokipguapssssyogaqw.supabase.co','sb_publishable_iKm7ZRP5ha43UesKT1OJ4Q_ZbcNdYNi');
 let user=null,profile=null,current=null,sub=null;
 const $=id=>document.getElementById(id), show=(id,on=true)=>$(id).classList.toggle('hidden',!on), err=(id,msg)=>$(id).textContent=msg||'';
 function tabs(which){['chats','people','me'].forEach(x=>show(x,x===which));['tabChats','tabPeople','tabMe'].forEach((x,i)=>$(x).classList.toggle('active',['chats','people','me'][i]===which));}
 function escapeHtml(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function ensureProfile(u,username,display){let {data}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();if(!data&&username){const r=await sb.from('profiles').insert({id:u.id,username:username.toLowerCase(),display_name:display||username}).select().single();if(r.error)throw r.error;data=r.data;}profile=data;if(data){$('myName').textContent=data.display_name;$('myHandle').textContent='@'+data.username;}}
-async function enter(){const r=await sb.auth.getUser();user=r.data.user;if(!user){show('auth');show('home',false);return;}await ensureProfile(user);if(!profile){show('auth');err('authError','Profil bilgisi bulunamadı. Tekrar giriş yapın.');return;}show('auth',false);show('home');show('chatView',false);tabs('chats');await loadChats();}
-$('login').onclick=async()=>{err('authError','');const r=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(r.error){err('authError',r.error.message);return;}try{await enter()}catch(e){err('authError',e.message)}};
-$('signup').onclick=async()=>{if($('signupFields').classList.contains('hidden')){show('signupFields');return;}err('authError','');const username=$('username').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username)){err('authError','Kullanıcı adı 3-24 karakter; harf, rakam ve _ içermeli.');return;}const r=await sb.auth.signUp({email:$('email').value,password:$('password').value,options:{data:{username}}});if(r.error){err('authError',r.error.message);return;}if(!r.data.session){err('authError','E-postanı doğrula, ardından giriş yap.');return;}try{user=r.data.user;await ensureProfile(user,username,$('display').value.trim()||username);await enter()}catch(e){err('authError',e.message)}};
+function normalizePhone(raw){
+  const trimmed=String(raw||'').trim();
+  let digits=trimmed.replace(/\\D/g,'');
+  let phone='';
+  if(trimmed.startsWith('+')) phone='+'+digits;
+  else if(digits.startsWith('0090')) phone='+'+digits.slice(2);
+  else if(digits.startsWith('90')&&digits.length===12) phone='+'+digits;
+  else if(digits.startsWith('0')&&digits.length===11) phone='+90'+digits.slice(1);
+  else if(digits.startsWith('5')&&digits.length===10) phone='+90'+digits;
+  else if(digits.length>=8&&digits.length<=15) phone='+'+digits;
+  if(!/^\\+[1-9]\\d{7,14}$/.test(phone)) return null;
+  return phone;
+}
+function friendlyAuthError(e){
+  const m=String(e?.message||e||'Bilinmeyen hata');
+  const low=m.toLowerCase();
+  if(low.includes('phone provider')||low.includes('phone sign-in')||low.includes('phone sign in'))
+    return 'Telefonla giriş sunucuda henüz etkinleştirilmemiş. Supabase > Authentication > Providers bölümünde Phone sağlayıcısı açılmalı.';
+  if(low.includes('sms')||low.includes('twilio')||low.includes('messagebird')||low.includes('vonage'))
+    return 'SMS servisi henüz yapılandırılmamış veya gönderim başarısız. Supabase panelinde Phone sağlayıcısına bir SMS servisi bağlanmalı. Ayrıntı: '+m;
+  if(low.includes('rate limit')||low.includes('after')||low.includes('too many'))
+    return 'Çok sık kod istendi. Güvenlik nedeniyle biraz bekleyip yeniden dene.';
+  return 'İşlem tamamlanamadı: '+m;
+}
+let pendingPhone=null,resendTimer=null,resendSeconds=0;
+function startResendCountdown(){
+  if(resendTimer) clearInterval(resendTimer);
+  resendSeconds=60;$('resendCode').disabled=true;$('resendCode').textContent='Kodu yeniden gönder (60)';
+  resendTimer=setInterval(()=>{
+    resendSeconds--;
+    if(resendSeconds<=0){clearInterval(resendTimer);resendTimer=null;$('resendCode').disabled=false;$('resendCode').textContent='Kodu yeniden gönder';}
+    else $('resendCode').textContent='Kodu yeniden gönder ('+resendSeconds+')';
+  },1000);
+}
+async function ensureProfile(u){
+  let q=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+  if(q.error) throw q.error;
+  let data=q.data;
+  if(!data){
+    const username='u'+String(u.id).replace(/-/g,'').slice(0,12);
+    const display=u.user_metadata?.display_name||u.phone||'CepSohbet kullanıcısı';
+    const ins=await sb.from('profiles').insert({id:u.id,username,display_name:display}).select().single();
+    if(ins.error) throw ins.error;
+    data=ins.data;
+  }
+  profile=data;
+  if(data){$('myName').textContent=data.display_name;$('myHandle').textContent='@'+data.username+' · '+(u.phone||'');}
+}
+async function enter(){
+  const r=await sb.auth.getUser();
+  if(r.error) throw r.error;
+  user=r.data.user;
+  if(!user){show('auth');show('home',false);return;}
+  await ensureProfile(user);
+  if(!profile){show('auth');err('authError','Profil oluşturulamadı. Tekrar dene.');return;}
+  show('auth',false);show('home');show('chatView',false);tabs('chats');await loadChats();
+}
+async function sendPhoneCode(){
+  err('authError','');err('codeError','');
+  const phone=normalizePhone($('phone').value);
+  if(!phone){err('authError','Geçerli bir numara gir. Türkiye için 05XX XXX XX XX biçimini kullanabilirsin.');return;}
+  $('sendCode').disabled=true;$('sendCode').textContent='Gönderiliyor…';
+  const id='u'+Array.from(crypto.getRandomValues(new Uint8Array(6))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const display=$('display').value.trim()||'CepSohbet kullanıcısı';
+  try{
+    const r=await sb.auth.signInWithOtp({phone,options:{channel:'sms',shouldCreateUser:true,data:{username:id,display_name:display}}});
+    if(r.error) throw r.error;
+    pendingPhone=phone;$('phonePreview').textContent=phone;$('otp').value='';
+    show('phoneStep',false);show('codeStep');startResendCountdown();
+    err('codeError','SMS gönderme isteği kabul edildi. Telefonuna gelen 6 haneli kodu gir.');
+  }catch(e){err('authError',friendlyAuthError(e));}
+  finally{$('sendCode').disabled=false;$('sendCode').textContent='SMS doğrulama kodu gönder';}
+}
+async function verifyPhoneCode(){
+  err('codeError','');
+  const token=$('otp').value.replace(/\\D/g,'');
+  if(!pendingPhone){err('codeError','Önce telefon numaranı girip kod iste.');return;}
+  if(token.length!==6){err('codeError','6 haneli doğrulama kodunu gir.');return;}
+  $('verifyCode').disabled=true;$('verifyCode').textContent='Doğrulanıyor…';
+  try{
+    const r=await sb.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
+    if(r.error) throw r.error;
+    if(resendTimer){clearInterval(resendTimer);resendTimer=null;}
+    await enter();
+  }catch(e){err('codeError',friendlyAuthError(e));}
+  finally{$('verifyCode').disabled=false;$('verifyCode').textContent='Kodu doğrula ve devam et';}
+}
+$('sendCode').onclick=sendPhoneCode;
+$('verifyCode').onclick=verifyPhoneCode;
+$('otp').oninput=()=>{ $('otp').value=$('otp').value.replace(/\\D/g,'').slice(0,6); if($('otp').value.length===6) verifyPhoneCode(); };
+$('resendCode').onclick=sendPhoneCode;
+$('editPhone').onclick=()=>{if(resendTimer){clearInterval(resendTimer);resendTimer=null;}show('codeStep',false);show('phoneStep');err('authError','');err('codeError','');};
 $('logout').onclick=async()=>{await sb.auth.signOut();user=null;profile=null;show('home',false);show('chatView',false);show('auth')};
 $('tabChats').onclick=()=>tabs('chats');$('tabPeople').onclick=()=>tabs('people');$('tabMe').onclick=()=>tabs('me');
 async function loadChats(){const r=await sb.from('conversation_members').select('conversation_id,conversations(id,title,is_group,created_at)').eq('user_id',user.id).order('joined_at',{ascending:false});const el=$('chatList');el.innerHTML='';if(r.error){el.textContent=r.error.message;return;}if(!r.data.length){el.innerHTML='<div class="empty">Henüz sohbetin yok.<br>Kişiler bölümünden birini bulup mesaj gönder.</div>';return;}for(const m of r.data){const c=m.conversations;if(!c)continue;const div=document.createElement('div');div.className='person';div.innerHTML='<div class="avatar">'+(c.is_group?'👥':'✉')+'</div><div class="meta"><b>'+escapeHtml(c.title||'Sohbet')+'</b><div class="muted">'+(c.is_group?'Grup sohbeti':'Özel sohbet')+'</div></div><button>Aç</button>';div.onclick=()=>openChat(c);el.append(div);}}
@@ -33,5 +140,5 @@ function renderMessage(m){if(!current||m.conversation_id!==current.id)return;con
 async function send(){const body=$('message').value.trim();if(!body||!current)return;$('send').disabled=true;const r=await sb.from('messages').insert({conversation_id:current.id,sender_id:user.id,body});$('send').disabled=false;if(r.error){alert(r.error.message);return;}$('message').value='';}
 $('send').onclick=send;$('message').onkeydown=e=>{if(e.key==='Enter')send()};$('back').onclick=async()=>{if(sub){await sb.removeChannel(sub);sub=null;}current=null;show('chatView',false);show('home');tabs('chats');await loadChats();};
 window.addEventListener('online',()=>$('status').textContent='● Çevrim içi');window.addEventListener('offline',()=>$('status').textContent='● Çevrim dışı');
-enter().catch(e=>{show('auth');err('authError',e.message)});
+enter().catch(e=>{show('auth');err('authError',friendlyAuthError(e))});
 </script></body></html>
