@@ -96,7 +96,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::recognizer.isInitialized) recognizer.close()
+        recognizer.close()
         super.onDestroy()
     }
 
