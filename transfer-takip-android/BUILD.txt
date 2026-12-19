@@ -1,0 +1,1 @@
+The APK workflow installs Android SDK platform 35 and build-tools 35.0.0 before running Gradle.
