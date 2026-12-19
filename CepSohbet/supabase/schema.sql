@@ -1,0 +1,2 @@
+-- Core schema already applied to project as migration ceps_sohbet_core.
+-- Keep this file as a human-readable reference.
