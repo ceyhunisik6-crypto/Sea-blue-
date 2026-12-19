@@ -8,6 +8,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -39,11 +41,12 @@ import kotlin.math.abs
 private data class ProductLine(
     val code: String,
     val name: String,
-    val quantity: Int,
+    var quantity: Int,
     val checkedUnits: MutableList<Boolean>
 ) {
     val completedUnits: Int get() = checkedUnits.count { it }
-    val isCompleted: Boolean get() = quantity > 0 && completedUnits >= quantity
+    val missingUnits: Int get() = (quantity - completedUnits).coerceAtLeast(0)
+    val isCompleted: Boolean get() = missingUnits == 0
 }
 
 private data class TransferRecord(
@@ -52,12 +55,14 @@ private data class TransferRecord(
     val storeName: String,
     val photoPath: String?,
     val createdAt: Long,
-    val products: MutableList<ProductLine>
+    val products: MutableList<ProductLine>,
+    var closed: Boolean
 ) {
     val totalUnits: Int get() = products.sumOf { it.quantity }
     val completedUnits: Int get() = products.sumOf { it.completedUnits }
-    val isCompleted: Boolean get() = products.isNotEmpty() && products.all { it.isCompleted }
+    val missingUnits: Int get() = products.sumOf { it.missingUnits }
     val completedProducts: Int get() = products.count { it.isCompleted }
+    val allProductsChecked: Boolean get() = products.isNotEmpty() && products.all { it.isCompleted }
 }
 
 private data class OcrLine(val value: String, val bounds: Rect)
@@ -67,29 +72,30 @@ class MainActivity : Activity() {
     private var selectedTab = "Gelen"
     private var pendingPhotoPath: String? = null
     private val detectedProducts = mutableListOf<ProductLine>()
-
     private var photoLabel: TextView? = null
     private var previewContainer: LinearLayout? = null
     private var previewCount: TextView? = null
     private var saveRecordButton: Button? = null
     private var storeNameInput: EditText? = null
 
-    private var currentTransferId: Long? = null
     private val recognizer by lazy {
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     }
 
-    private val navy = Color.rgb(24, 45, 76)
-    private val blue = Color.rgb(31, 174, 190)
-    private val pale = Color.rgb(244, 247, 250)
-    private val muted = Color.rgb(117, 128, 140)
-    private val green = Color.rgb(17, 171, 105)
-    private val lineColor = Color.rgb(225, 230, 235)
+    private val ink = Color.rgb(25, 43, 66)
+    private val inkSoft = Color.rgb(91, 108, 129)
+    private val teal = Color.rgb(16, 170, 186)
+    private val tealDark = Color.rgb(8, 133, 151)
+    private val green = Color.rgb(18, 162, 103)
+    private val red = Color.rgb(208, 75, 77)
+    private val canvas = Color.rgb(244, 247, 251)
+    private val border = Color.rgb(229, 235, 241)
+    private val white = Color.WHITE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = blue
-        window.navigationBarColor = Color.rgb(207, 243, 247)
+        window.statusBarColor = Color.rgb(17, 157, 174)
+        window.navigationBarColor = Color.rgb(226, 244, 247)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         loadTransfers()
         renderMainScreen()
@@ -100,186 +106,613 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    // MARK: Main dashboard
+
     private fun renderMainScreen() {
-        currentTransferId = null
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(pale)
-            setPadding(dp(16), dp(15), dp(16), dp(12))
+            setBackgroundColor(canvas)
+            setPadding(dp(16), dp(13), dp(16), dp(12))
         }
 
-        val header = horizontalRow()
-        header.addView(TextView(this).apply {
-            text = "Mağazalar Arası Transfer"
-            textSize = 21f
-            setTextColor(navy)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER_VERTICAL
-        }, LinearLayout.LayoutParams(0, dp(48), 1f))
-        val plus = actionButton("+", blue).apply {
-            textSize = 26f
-            setTextColor(Color.WHITE)
-            setPadding(0, 0, 0, dp(3))
-            setOnClickListener { requestNewTransfer() }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            background = gradient(
+                intArrayOf(Color.rgb(21, 50, 75), Color.rgb(14, 124, 144)),
+                22
+            )
+            elevation = dp(3).toFloat()
         }
-        header.addView(plus, LinearLayout.LayoutParams(dp(48), dp(46)))
-        root.addView(header)
+        hero.addView(TextView(this).apply {
+            text = "MAĞAZALAR ARASI"
+            textSize = 10f
+            letterSpacing = 0.16f
+            setTextColor(Color.rgb(174, 226, 233))
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        hero.addView(TextView(this).apply {
+            text = "Transfer Takip"
+            textSize = 25f
+            setTextColor(white)
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setPadding(0, dp(3), 0, dp(3))
+        })
+        hero.addView(TextView(this).apply {
+            text = "Ürünleri say, tek tek onayla, eksikleri takip et."
+            textSize = 12f
+            setTextColor(Color.rgb(222, 239, 243))
+        })
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(15)
+        })
 
-        val tabs = horizontalRow().apply { setPadding(0, dp(15), 0, dp(10)) }
-        val incoming = tabButton("Gelen Transfer")
-        val outgoing = tabButton("Giden Transfer")
-        val completed = tabButton("Tamamlananlar")
-        tabs.addView(incoming, weightedTabParams())
-        tabs.addView(outgoing, weightedTabParams())
-        tabs.addView(completed, weightedTabParams())
-        root.addView(tabs)
+        val incomingCount = transfers.count { it.direction == "Gelen" && !it.closed }
+        val outgoingCount = transfers.count { it.direction == "Giden" && !it.closed }
+        val completedCount = transfers.count { it.closed }
 
-        val incomingCount = transfers.count { it.direction == "Gelen" && !it.isCompleted }
-        val outgoingCount = transfers.count { it.direction == "Giden" && !it.isCompleted }
-        val completedCount = transfers.count { it.isCompleted }
+        val tabsCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = rounded(white, 16)
+            elevation = dp(2).toFloat()
+        }
 
+        val incoming = tabButton("Gelen", incomingCount)
+        val outgoing = tabButton("Giden", outgoingCount)
+        val completed = tabButton("Tamamlanan", completedCount)
+
+        tabsCard.addView(incoming, tabWeight())
+        tabsCard.addView(outgoing, tabWeight())
+        tabsCard.addView(completed, tabWeight())
         listOf(
             incoming to "Gelen",
             outgoing to "Giden",
             completed to "Tamamlanan"
         ).forEach { (button, tab) ->
-            val active = selectedTab == tab
-            button.setTextColor(if (active) navy else muted)
-            button.background = if (active) underline(blue) else underline(Color.TRANSPARENT)
-            button.text = when (tab) {
-                "Gelen" -> "Gelen Transfer  $incomingCount"
-                "Giden" -> "Giden Transfer  $outgoingCount"
-                else -> "Tamamlananlar  $completedCount"
+            styleTab(button, selectedTab == tab)
+            button.setOnClickListener {
+                selectedTab = tab
+                renderMainScreen()
             }
         }
-        incoming.setOnClickListener { selectedTab = "Gelen"; renderMainScreen() }
-        outgoing.setOnClickListener { selectedTab = "Giden"; renderMainScreen() }
-        completed.setOnClickListener { selectedTab = "Tamamlanan"; renderMainScreen() }
+        root.addView(tabsCard, LinearLayout.LayoutParams(-1, dp(57)).apply {
+            bottomMargin = dp(13)
+        })
+
+        val headerRow = horizontalRow()
+        headerRow.addView(TextView(this).apply {
+            text = when (selectedTab) {
+                "Gelen" -> "Gelen transferler"
+                "Giden" -> "Giden transferler"
+                else -> "Tamamlanan transferler"
+            }
+            textSize = 17f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ink)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        headerRow.addView(TextView(this).apply {
+            text = when (selectedTab) {
+                "Gelen" -> "$incomingCount bekliyor"
+                "Giden" -> "$outgoingCount bekliyor"
+                else -> "$completedCount kayıt"
+            }
+            textSize = 11f
+            setTextColor(inkSoft)
+            gravity = Gravity.CENTER_VERTICAL
+        })
+        root.addView(headerRow, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(10)
+            leftMargin = dp(3)
+            rightMargin = dp(3)
+        })
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
-            setPadding(0, dp(8), 0, dp(4))
+            setPadding(0, dp(2), 0, dp(6))
         }
         val cards = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(cards)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val visible = when (selectedTab) {
-            "Tamamlanan" -> transfers.filter { it.isCompleted }
-            else -> transfers.filter { it.direction == selectedTab && !it.isCompleted }
+            "Tamamlanan" -> transfers.filter { it.closed }
+            else -> transfers.filter { it.direction == selectedTab && !it.closed }
         }.sortedByDescending { it.createdAt }
 
         if (visible.isEmpty()) {
-            cards.addView(TextView(this).apply {
-                text = when (selectedTab) {
-                    "Gelen" -> "Bekleyen gelen transfer yok.\n+ ile mağaza adını ve ürün listesi görselini ekleyebilirsin."
-                    "Giden" -> "Bekleyen giden transfer yok.\n+ ile mağaza adını ve ürün listesi görselini ekleyebilirsin."
-                    else -> "Henüz tamamlanan transfer yok.\nÜrünlerin bütün adetleri işaretlendiğinde transfer buraya taşınır."
-                }
-                textSize = 14f
-                setTextColor(muted)
-                gravity = Gravity.CENTER
-                setPadding(dp(22), dp(40), dp(22), dp(40))
-                background = rounded(Color.WHITE, 18)
-            })
+            cards.addView(emptyState())
         } else {
             visible.forEach { cards.addView(transferCard(it)) }
         }
 
+        val addButton = premiumButton(
+            if (selectedTab == "Gelen") "+  Yeni Gelen Transfer" else if (selectedTab == "Giden") "+  Yeni Giden Transfer" else "+  Yeni Transfer",
+            tealDark
+        ).apply {
+            textSize = 15f
+            setOnClickListener {
+                if (selectedTab == "Tamamlanan") {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Transfer yönü")
+                        .setItems(arrayOf("Gelen Transfer", "Giden Transfer")) { _, which ->
+                            showAddDialog(if (which == 0) "Gelen" else "Giden")
+                        }
+                        .setNegativeButton("Vazgeç", null)
+                        .show()
+                } else {
+                    showAddDialog(selectedTab)
+                }
+            }
+        }
+        root.addView(addButton, LinearLayout.LayoutParams(-1, dp(54)).apply {
+            topMargin = dp(8)
+        })
+
         setContentView(root)
+    }
+
+    private fun emptyState(): View {
+        val empty = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(20), dp(34), dp(20), dp(34))
+            background = rounded(white, 20)
+        }
+        empty.addView(TextView(this).apply {
+            text = "▤"
+            textSize = 35f
+            setTextColor(teal)
+            gravity = Gravity.CENTER
+        })
+        empty.addView(TextView(this).apply {
+            text = when (selectedTab) {
+                "Gelen" -> "Gelen transfer bulunmuyor"
+                "Giden" -> "Giden transfer bulunmuyor"
+                else -> "Henüz tamamlanan transfer yok"
+            }
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ink)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(7), 0, dp(4))
+        })
+        empty.addView(TextView(this).apply {
+            text = "Mağaza adını yazıp ürün listesinin fotoğrafını ekleyerek başlayabilirsin."
+            textSize = 12f
+            setTextColor(inkSoft)
+            gravity = Gravity.CENTER
+        })
+        return empty
     }
 
     private fun transferCard(record: TransferRecord): View {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(15), dp(15), dp(14))
-            background = rounded(Color.WHITE, 18)
+            setPadding(dp(16), dp(15), dp(16), dp(14))
+            background = rounded(white, 19)
+            elevation = dp(2).toFloat()
+            isClickable = true
+            isFocusable = true
         }
 
         val top = horizontalRow()
-        val storeIcon = TextView(this).apply {
-            text = "▣"
-            textSize = 23f
-            gravity = Gravity.CENTER
-            setTextColor(blue)
-            background = rounded(pale, 14)
-        }
-        top.addView(storeIcon, LinearLayout.LayoutParams(dp(50), dp(50)))
-        val storeBlock = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), 0, 0, 0)
-        }
-        storeBlock.addView(TextView(this).apply {
-            text = record.storeName
+        val avatar = TextView(this).apply {
+            text = record.storeName.take(1).uppercase(Locale("tr", "TR"))
             textSize = 17f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(navy)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(tealDark)
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(229, 247, 249), 14)
+        }
+        top.addView(avatar, LinearLayout.LayoutParams(dp(46), dp(46)))
+
+        val nameBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(11), 0, 0, 0)
+        }
+        nameBlock.addView(TextView(this).apply {
+            text = record.storeName
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ink)
         })
-        storeBlock.addView(TextView(this).apply {
-            text = if (record.direction == "Gelen") "Gelen Transfer" else "Giden Transfer"
-            textSize = 12f
-            setTextColor(blue)
+        nameBlock.addView(TextView(this).apply {
+            text = if (record.direction == "Gelen") "GELEN TRANSFER" else "GİDEN TRANSFER"
+            textSize = 9f
+            letterSpacing = 0.08f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (record.direction == "Gelen") tealDark else Color.rgb(91, 116, 176))
         })
-        top.addView(storeBlock, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(TextView(this).apply {
-            text = SimpleDateFormat("dd.MM.yyyy\nHH:mm", Locale("tr", "TR")).format(Date(record.createdAt))
-            textSize = 11f
-            setTextColor(muted)
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        })
+        top.addView(nameBlock, LinearLayout.LayoutParams(0, -2, 1f))
+
+        val statusText = when {
+            record.closed && record.missingUnits > 0 -> "EKSİKLİ"
+            record.closed -> "TAMAMLANDI"
+            else -> "DEVAM EDİYOR"
+        }
+        val statusColor = when {
+            record.closed && record.missingUnits > 0 -> red
+            record.closed -> green
+            else -> tealDark
+        }
+        top.addView(statusPill(statusText, statusColor))
         card.addView(top)
 
+        val productCount = record.products.size
         card.addView(TextView(this).apply {
-            val count = record.products.size
-            text = "$count ürün satırı  •  ${record.completedUnits}/${record.totalUnits} adet onaylandı"
-            textSize = 13f
-            setTextColor(navy)
-            setPadding(0, dp(14), 0, dp(8))
+            text = "$productCount ürün satırı   •   ${record.completedUnits}/${record.totalUnits} adet onaylandı"
+            textSize = 12f
+            setTextColor(inkSoft)
+            setPadding(0, dp(15), 0, dp(8))
         })
 
-        val barBackground = rounded(lineColor, 20)
-        val progress = if (record.totalUnits == 0) 0 else (record.completedUnits * 100 / record.totalUnits)
-        val progressRow = LinearLayout(this).apply {
-            background = barBackground
+        val percent = if (record.totalUnits == 0) 0 else (record.completedUnits * 100 / record.totalUnits)
+        val progressTrack = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = rounded(border, 20)
             clipToOutline = true
         }
-        progressRow.addView(View(this).apply {
-            background = rounded(green, 20)
-        }, LinearLayout.LayoutParams(0, dp(6), progress.coerceAtLeast(0).toFloat()))
-        if (progress < 100) {
-            progressRow.addView(View(this), LinearLayout.LayoutParams(0, dp(6), (100 - progress).coerceAtLeast(1).toFloat()))
+        if (percent > 0) {
+            progressTrack.addView(View(this).apply {
+                background = rounded(green, 20)
+            }, LinearLayout.LayoutParams(0, dp(7), percent.toFloat()))
         }
-        card.addView(progressRow, LinearLayout.LayoutParams(-1, dp(6)).apply {
-            bottomMargin = dp(12)
+        if (percent < 100) {
+            progressTrack.addView(View(this), LinearLayout.LayoutParams(0, dp(7), (100 - percent).coerceAtLeast(1).toFloat()))
+        }
+        card.addView(progressTrack, LinearLayout.LayoutParams(-1, dp(7)).apply {
+            bottomMargin = dp(10)
         })
 
-        val productButton = actionButton("Ürün Listesi   ›", Color.WHITE).apply {
-            setTextColor(blue)
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setOnClickListener { renderProductList(record.id) }
-        }
-        card.addView(productButton, LinearLayout.LayoutParams(-1, dp(42)))
+        val bottom = horizontalRow()
+        bottom.addView(TextView(this).apply {
+            text = SimpleDateFormat("dd.MM.yyyy  •  HH:mm", Locale("tr", "TR")).format(Date(record.createdAt))
+            textSize = 11f
+            setTextColor(inkSoft)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        bottom.addView(TextView(this).apply {
+            text = if (record.closed && record.missingUnits > 0) "Eksik ${record.missingUnits} adet  ›" else "Ürün Listesi  ›"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (record.closed && record.missingUnits > 0) red else tealDark)
+        })
+        card.addView(bottom)
+        card.setOnClickListener { renderProductList(record.id) }
         card.layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(12)
         }
-        card.setOnClickListener { renderProductList(record.id) }
         return card
     }
 
-    private fun requestNewTransfer() {
-        if (selectedTab != "Tamamlanan") {
-            showAddDialog(selectedTab)
+    // MARK: Product checklist
+
+    private fun renderProductList(transferId: Long) {
+        val record = transfers.firstOrNull { it.id == transferId } ?: run {
+            renderMainScreen()
             return
         }
-        AlertDialog.Builder(this)
-            .setTitle("Transfer yönü")
-            .setItems(arrayOf("Gelen Transfer", "Giden Transfer")) { _, which ->
-                showAddDialog(if (which == 0) "Gelen" else "Giden")
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(canvas)
+            setPadding(dp(15), dp(13), dp(15), dp(12))
+        }
+
+        val header = horizontalRow()
+        val back = premiumButton("‹", white).apply {
+            textSize = 27f
+            setTextColor(ink)
+            setPadding(0, 0, 0, dp(3))
+            setOnClickListener { renderMainScreen() }
+        }
+        header.addView(back, LinearLayout.LayoutParams(dp(47), dp(45)))
+        val title = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(9), 0, 0, 0)
+        }
+        title.addView(TextView(this).apply {
+            text = "Ürün Listesi"
+            textSize = 20f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ink)
+        })
+        title.addView(TextView(this).apply {
+            text = record.storeName
+            textSize = 11f
+            setTextColor(inkSoft)
+        })
+        header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(statusPill(
+            if (record.closed && record.missingUnits > 0) "EKSİKLİ" else if (record.closed) "TAMAMLANDI" else "AÇIK",
+            if (record.closed && record.missingUnits > 0) red else if (record.closed) green else tealDark
+        ))
+        root.addView(header, LinearLayout.LayoutParams(-1, dp(51)).apply {
+            bottomMargin = dp(12)
+        })
+
+        val summary = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            background = gradient(
+                intArrayOf(Color.rgb(23, 54, 78), Color.rgb(16, 126, 144)),
+                18
+            )
+        }
+        summary.addView(TextView(this).apply {
+            text = "TRANSFER İLERLEMESİ"
+            textSize = 9f
+            letterSpacing = 0.14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(185, 227, 231))
+        })
+        summary.addView(TextView(this).apply {
+            text = "${record.completedUnits} / ${record.totalUnits} adet"
+            textSize = 23f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(white)
+            setPadding(0, dp(3), 0, dp(2))
+        })
+        summary.addView(TextView(this).apply {
+            text = if (record.closed && record.missingUnits > 0) {
+                "Eksik ürün: ${record.missingUnits} adet"
+            } else if (record.closed) {
+                "Tüm ürün adetleri tamamlandı."
+            } else {
+                "${record.products.count { it.isCompleted }} / ${record.products.size} ürün satırı tamamlandı"
             }
+            textSize = 12f
+            setTextColor(Color.rgb(226, 243, 245))
+        })
+        root.addView(summary, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(13)
+        })
+
+        val sectionLabel = TextView(this).apply {
+            text = "ÜRÜN KONTROLÜ"
+            textSize = 10f
+            letterSpacing = 0.13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(inkSoft)
+            setPadding(dp(4), 0, 0, dp(8))
+        }
+        root.addView(sectionLabel)
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+        }
+        val products = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        scroll.addView(products)
+        record.products.forEachIndexed { index, product ->
+            products.addView(productCard(record.id, index, product, record.closed))
+        }
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val footer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(9), 0, 0)
+        }
+        if (record.closed) {
+            if (record.missingUnits > 0) {
+                footer.addView(TextView(this).apply {
+                    text = "Eksik adetler kaydedildi. Transfer tamamlandı olarak arşivlendi."
+                    textSize = 11f
+                    setTextColor(red)
+                    gravity = Gravity.CENTER
+                    setPadding(dp(6), 0, dp(6), dp(8))
+                })
+            }
+            footer.addView(premiumButton("Transferi Yeniden Aç", white).apply {
+                setTextColor(ink)
+                setOnClickListener {
+                    record.closed = false
+                    saveTransfers()
+                    renderProductList(record.id)
+                }
+            }, LinearLayout.LayoutParams(-1, dp(51)))
+        } else {
+            footer.addView(premiumButton("TRANSFERİ TAMAMLA", tealDark).apply {
+                textSize = 14f
+                setOnClickListener { finishTransfer(record) }
+            }, LinearLayout.LayoutParams(-1, dp(53)))
+        }
+        root.addView(footer)
+        setContentView(root)
+    }
+
+    private fun productCard(
+        transferId: Long,
+        productIndex: Int,
+        product: ProductLine,
+        readOnly: Boolean
+    ): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(12))
+            background = rounded(white, 17)
+            elevation = dp(1).toFloat()
+        }
+
+        val heading = horizontalRow()
+        heading.addView(TextView(this).apply {
+            text = product.name
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ink)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(statusPill(
+            if (product.isCompleted) "TAMAM" else "KALAN ${product.missingUnits}",
+            if (product.isCompleted) green else if (readOnly) red else tealDark
+        ))
+        card.addView(heading)
+
+        card.addView(TextView(this).apply {
+            text = "Ürün kodu  •  ${product.code}"
+            textSize = 11f
+            setTextColor(inkSoft)
+            setPadding(0, dp(4), 0, dp(9))
+        })
+
+        val quantityRow = horizontalRow()
+        quantityRow.addView(TextView(this).apply {
+            text = "Beklenen adet"
+            textSize = 12f
+            setTextColor(inkSoft)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        val quantityButton = premiumButton("${product.quantity}  ✎", Color.rgb(235, 248, 250)).apply {
+            textSize = 13f
+            setTextColor(tealDark)
+            isEnabled = !readOnly
+            setOnClickListener { editProductQuantity(transferId, productIndex) }
+        }
+        quantityRow.addView(quantityButton, LinearLayout.LayoutParams(dp(100), dp(39)))
+        card.addView(quantityRow)
+
+        card.addView(TextView(this).apply {
+            text = "Her adet için kutucuğu işaretle"
+            textSize = 10f
+            setTextColor(inkSoft)
+            setPadding(0, dp(10), 0, dp(4))
+        })
+
+        val checksScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+        val checks = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        product.checkedUnits.forEachIndexed { unitIndex, checked ->
+            val check = CheckBox(this).apply {
+                text = " ${unitIndex + 1}"
+                textSize = 13f
+                isChecked = checked
+                isEnabled = !readOnly
+                buttonTintList = ColorStateList.valueOf(if (checked) green else tealDark)
+                setPadding(dp(1), 0, dp(7), 0)
+                setOnCheckedChangeListener { _, value ->
+                    setUnitChecked(transferId, productIndex, unitIndex, value)
+                }
+            }
+            checks.addView(check, LinearLayout.LayoutParams(-2, dp(43)))
+        }
+        checksScroll.addView(checks)
+        card.addView(checksScroll)
+
+        card.addView(TextView(this).apply {
+            text = if (product.isCompleted) {
+                "✓ Bu ürünün bütün adetleri onaylandı"
+            } else {
+                "${product.completedUnits} onaylandı  •  ${product.missingUnits} adet bekliyor"
+            }
+            textSize = 11f
+            setTextColor(if (product.isCompleted) green else inkSoft)
+            setPadding(0, dp(5), 0, 0)
+        })
+
+        card.layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(10)
+        }
+        return card
+    }
+
+    private fun editProductQuantity(transferId: Long, productIndex: Int) {
+        val record = transfers.firstOrNull { it.id == transferId } ?: return
+        val product = record.products.getOrNull(productIndex) ?: return
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(product.quantity.toString())
+            setSelection(text.length)
+            textSize = 18f
+            gravity = Gravity.CENTER
+        }
+        val box = LinearLayout(this).apply {
+            setPadding(dp(25), dp(8), dp(25), 0)
+            addView(input, LinearLayout.LayoutParams(-1, dp(52)))
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Beklenen adedi düzenle")
+            .setMessage("Görselden okunan adet yanlışsa doğru miktarı yaz.")
+            .setView(box)
             .setNegativeButton("Vazgeç", null)
+            .setPositiveButton("Kaydet") { _, _ ->
+                val newQuantity = input.text.toString().toIntOrNull()
+                if (newQuantity == null || newQuantity !in 1..999) {
+                    Toast.makeText(this, "1 ile 999 arasında adet yaz.", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                val oldChecked = product.checkedUnits.count { it }
+                product.quantity = newQuantity
+                product.checkedUnits = resizedChecks(product.checkedUnits, newQuantity)
+                if (oldChecked > newQuantity) {
+                    Toast.makeText(this, "Adet azaltıldığı için fazla işaretler kaldırıldı.", Toast.LENGTH_LONG).show()
+                }
+                if (record.products.all { it.isCompleted }) record.closed = true
+                saveTransfers()
+                renderProductList(transferId)
+            }
             .show()
     }
+
+    private fun resizedChecks(old: MutableList<Boolean>, newSize: Int): MutableList<Boolean> {
+        val next = MutableList(newSize) { index -> old.getOrNull(index) ?: false }
+        return next
+    }
+
+    private fun setUnitChecked(transferId: Long, productIndex: Int, unitIndex: Int, checked: Boolean) {
+        val record = transfers.firstOrNull { it.id == transferId } ?: return
+        if (record.closed) return
+        val product = record.products.getOrNull(productIndex) ?: return
+        if (unitIndex !in product.checkedUnits.indices) return
+
+        product.checkedUnits[unitIndex] = checked
+        if (record.products.all { it.isCompleted }) {
+            record.closed = true
+            Toast.makeText(this, "Tüm ürün adetleri tamamlandı. Transfer tamamlandı.", Toast.LENGTH_LONG).show()
+        }
+        saveTransfers()
+        renderProductList(transferId)
+    }
+
+    private fun finishTransfer(record: TransferRecord) {
+        val missing = record.missingUnits
+        if (missing == 0) {
+            record.closed = true
+            saveTransfers()
+            renderMainScreen()
+            Toast.makeText(this, "Transfer tamamlandı.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val detail = record.products
+            .filter { it.missingUnits > 0 }
+            .joinToString("\n") { "${it.name}: ${it.missingUnits} adet eksik" }
+
+        AlertDialog.Builder(this)
+            .setTitle("Eksik ürün var")
+            .setMessage(
+                "Beklenen: ${record.totalUnits} adet\n" +
+                "İşaretlenen: ${record.completedUnits} adet\n" +
+                "Eksik: $missing adet\n\n$detail\n\n" +
+                "Eksikleri kaydedip transferi tamamlananlara taşımak istiyor musun?"
+            )
+            .setNegativeButton("Kontrole Devam Et", null)
+            .setPositiveButton("Eksikle Tamamla") { _, _ ->
+                record.closed = true
+                saveTransfers()
+                selectedTab = "Tamamlanan"
+                renderMainScreen()
+                Toast.makeText(this, "$missing adet eksik olarak kaydedildi.", Toast.LENGTH_LONG).show()
+            }
+            .show()
+    }
+
+    // MARK: New transfer and image OCR
 
     private fun showAddDialog(direction: String) {
         pendingPhotoPath = null
@@ -290,54 +723,58 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(5), dp(18), dp(8))
         }
 
+        form.addView(TextView(this).apply {
+            text = "MAĞAZA ADI"
+            textSize = 10f
+            letterSpacing = 0.12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(inkSoft)
+            setPadding(0, 0, 0, dp(6))
+        })
         storeNameInput = EditText(this).apply {
             hint = "Örnek: Fatih"
             textSize = 15f
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            setTextColor(navy)
-            background = rounded(pale, 12)
+            setTextColor(ink)
+            background = rounded(canvas, 12)
             setPadding(dp(13), dp(9), dp(13), dp(9))
         }
-        form.addView(TextView(this).apply {
-            text = "Mağaza İsmi"
-            textSize = 12f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(navy)
-            setPadding(0, 0, 0, dp(5))
-        })
         form.addView(storeNameInput, LinearLayout.LayoutParams(-1, dp(49)))
 
         form.addView(TextView(this).apply {
-            text = "Ürün listesinin fotoğrafını seç. Ürün kodu, adı ve adet bilgisi otomatik okunacak."
+            text = "Ürün listesinin fotoğrafını ekle. Ürün kodu, adı ve adedi otomatik okunur."
             textSize = 12f
-            setTextColor(muted)
-            setPadding(0, dp(12), 0, dp(10))
+            setTextColor(inkSoft)
+            setPadding(0, dp(13), 0, dp(10))
         })
 
         photoLabel = TextView(this).apply {
             text = "Henüz görsel seçilmedi"
             textSize = 12f
-            setTextColor(muted)
+            setTextColor(inkSoft)
             setPadding(0, dp(4), 0, dp(8))
         }
         form.addView(photoLabel)
 
         val photoButtons = horizontalRow()
-        val camera = actionButton("Kamera", pale)
-        val gallery = actionButton("Galeriden Seç", pale)
-        photoButtons.addView(camera, weightedParams())
+        val camera = premiumButton("Kamera", Color.rgb(235, 248, 250)).apply {
+            setTextColor(tealDark)
+        }
+        val gallery = premiumButton("Galeriden Seç", Color.rgb(235, 248, 250)).apply {
+            setTextColor(tealDark)
+        }
+        photoButtons.addView(camera, weightedActionParams())
         photoButtons.addView(space(dp(8)))
-        photoButtons.addView(gallery, weightedParams())
+        photoButtons.addView(gallery, weightedActionParams())
         form.addView(photoButtons)
 
         previewCount = TextView(this).apply {
             textSize = 13f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(green)
-            setPadding(0, dp(14), 0, dp(5))
+            setPadding(0, dp(14), 0, dp(6))
         }
         form.addView(previewCount)
-
         previewContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -347,6 +784,7 @@ class MainActivity : Activity() {
             addView(form)
             isFillViewport = false
         }
+
         val dialog = AlertDialog.Builder(this)
             .setTitle(if (direction == "Gelen") "Gelen Transfer Ekle" else "Giden Transfer Ekle")
             .setView(scroll)
@@ -392,7 +830,8 @@ class MainActivity : Activity() {
                         createdAt = System.currentTimeMillis(),
                         products = detectedProducts.map {
                             it.copy(checkedUnits = it.checkedUnits.toMutableList())
-                        }.toMutableList()
+                        }.toMutableList(),
+                        closed = false
                     )
                 )
                 saveTransfers()
@@ -406,7 +845,7 @@ class MainActivity : Activity() {
 
     private fun runOcr(path: String) {
         photoLabel?.text = "Görsel okunuyor…"
-        photoLabel?.setTextColor(blue)
+        photoLabel?.setTextColor(tealDark)
         saveRecordButton?.isEnabled = false
         previewCount?.text = ""
         previewContainer?.removeAllViews()
@@ -415,19 +854,18 @@ class MainActivity : Activity() {
             val image = InputImage.fromFilePath(this, Uri.fromFile(File(path)))
             recognizer.process(image)
                 .addOnSuccessListener { result ->
-                    val parsed = parseProductLines(result)
                     detectedProducts.clear()
-                    detectedProducts.addAll(parsed)
+                    detectedProducts.addAll(parseProductLines(result))
                     showOcrPreview()
                 }
                 .addOnFailureListener { error ->
                     photoLabel?.text = "Görsel okunamadı. Daha net bir fotoğraf seç."
-                    photoLabel?.setTextColor(Color.RED)
+                    photoLabel?.setTextColor(red)
                     Toast.makeText(this, error.localizedMessage ?: "Görsel işlenemedi.", Toast.LENGTH_LONG).show()
                 }
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             photoLabel?.text = "Görsel açılamadı. Başka bir fotoğraf dene."
-            photoLabel?.setTextColor(Color.RED)
+            photoLabel?.setTextColor(red)
         }
     }
 
@@ -488,16 +926,13 @@ class MainActivity : Activity() {
                 )
             )
         }
-
         return products
     }
 
-    private fun cleanProductName(raw: String): String {
-        return raw
-            .replace(Regex("""\b\d{5,14}\b"""), " ")
+    private fun cleanProductName(raw: String): String =
+        raw.replace(Regex("""\b\d{5,14}\b"""), " ")
             .replace(Regex("""\s+"""), " ")
             .trim(' ', '-', '|', '•', ':', ';')
-    }
 
     private fun isProductName(value: String): Boolean {
         val letters = value.count { it.isLetter() }
@@ -509,8 +944,8 @@ class MainActivity : Activity() {
 
     private fun showOcrPreview() {
         if (detectedProducts.isEmpty()) {
-            photoLabel?.text = "Ürün satırı okunamadı. Ürün kodu ve adının net göründüğü bir fotoğraf seç."
-            photoLabel?.setTextColor(Color.RED)
+            photoLabel?.text = "Ürün satırı okunamadı. Kod ve adın net göründüğü bir fotoğraf seç."
+            photoLabel?.setTextColor(red)
             previewCount?.text = ""
             saveRecordButton?.isEnabled = false
             return
@@ -518,25 +953,25 @@ class MainActivity : Activity() {
 
         photoLabel?.text = "✓ Görsel okundu"
         photoLabel?.setTextColor(green)
-        previewCount?.text = "${detectedProducts.size} ürün satırı bulundu — kontrol et"
+        previewCount?.text = "${detectedProducts.size} ürün bulundu — kontrol et"
         previewContainer?.removeAllViews()
 
         detectedProducts.forEach { product ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), dp(9), dp(10), dp(9))
-                background = rounded(pale, 10)
+                setPadding(dp(11), dp(10), dp(11), dp(10))
+                background = rounded(canvas, 11)
             }
             row.addView(TextView(this).apply {
                 text = product.name
                 textSize = 13f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                setTextColor(navy)
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(ink)
             })
             row.addView(TextView(this).apply {
                 text = "Kod: ${product.code}    •    Adet: ${product.quantity}"
                 textSize = 11f
-                setTextColor(muted)
+                setTextColor(inkSoft)
             })
             previewContainer?.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
                 bottomMargin = dp(6)
@@ -545,178 +980,7 @@ class MainActivity : Activity() {
         saveRecordButton?.isEnabled = true
     }
 
-    private fun renderProductList(transferId: Long) {
-        currentTransferId = transferId
-        val record = transfers.firstOrNull { it.id == transferId } ?: run {
-            renderMainScreen()
-            return
-        }
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
-            setPadding(dp(17), dp(15), dp(17), dp(12))
-        }
-
-        val header = horizontalRow()
-        header.addView(actionButton("‹", Color.WHITE).apply {
-            textSize = 28f
-            setTextColor(navy)
-            setOnClickListener { renderMainScreen() }
-        }, LinearLayout.LayoutParams(dp(42), dp(44)))
-        header.addView(TextView(this).apply {
-            text = "Ürün Listesi"
-            textSize = 21f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(navy)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        root.addView(header)
-
-        root.addView(TextView(this).apply {
-            text = record.storeName + "  •  " + record.direction + " Transfer"
-            textSize = 13f
-            setTextColor(blue)
-            setPadding(dp(5), dp(9), 0, dp(7))
-        })
-        root.addView(TextView(this).apply {
-            text = "${record.completedUnits} / ${record.totalUnits} adet tamamlandı"
-            textSize = 13f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(green)
-            setPadding(dp(5), 0, 0, dp(10))
-        })
-
-        val scroll = ScrollView(this).apply { isFillViewport = true }
-        val productContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        scroll.addView(productContainer)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        record.products.forEachIndexed { productIndex, product ->
-            productContainer.addView(productRow(record.id, productIndex, product))
-        }
-
-        if (record.isCompleted) {
-            productContainer.addView(TextView(this).apply {
-                text = "✓ Bütün ürün adetleri onaylandı. Transfer Tamamlananlar bölümüne taşındı."
-                textSize = 13f
-                setTextColor(green)
-                setPadding(dp(12), dp(14), dp(12), dp(14))
-                background = rounded(Color.rgb(233, 249, 241), 12)
-            })
-        }
-
-        setContentView(root)
-    }
-
-    private fun productRow(transferId: Long, productIndex: Int, product: ProductLine): View {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(5), dp(14), dp(5), dp(12))
-        }
-
-        val heading = horizontalRow()
-        heading.addView(TextView(this).apply {
-            text = product.name
-            textSize = 15f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(navy)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        heading.addView(TextView(this).apply {
-            text = "Adet"
-            textSize = 14f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(blue)
-        })
-        card.addView(heading)
-
-        card.addView(TextView(this).apply {
-            text = product.code
-            textSize = 13f
-            setTextColor(muted)
-            setPadding(0, dp(4), 0, dp(6))
-        })
-
-        val progressLabel = TextView(this).apply {
-            text = "${product.completedUnits} / ${product.quantity} adet işaretlendi"
-            textSize = 11f
-            setTextColor(if (product.isCompleted) green else muted)
-            setPadding(0, 0, 0, dp(4))
-        }
-        card.addView(progressLabel)
-
-        val checkScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-        }
-        val checks = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        product.checkedUnits.forEachIndexed { unitIndex, checked ->
-            val check = CheckBox(this).apply {
-                text = (unitIndex + 1).toString()
-                textSize = 14f
-                isChecked = checked
-                buttonTintList = ColorStateList.valueOf(if (checked) green else muted)
-                setPadding(dp(2), 0, dp(8), 0)
-                setOnCheckedChangeListener { _, value ->
-                    setUnitChecked(transferId, productIndex, unitIndex, value)
-                }
-            }
-            checks.addView(check, LinearLayout.LayoutParams(-2, dp(44)))
-        }
-        checkScroll.addView(checks)
-        card.addView(checkScroll)
-
-        card.addView(View(this).apply {
-            setBackgroundColor(lineColor)
-        }, LinearLayout.LayoutParams(-1, dp(1)).apply {
-            topMargin = dp(5)
-        })
-        return card
-    }
-
-    private fun setUnitChecked(transferId: Long, productIndex: Int, unitIndex: Int, checked: Boolean) {
-        val record = transfers.firstOrNull { it.id == transferId } ?: return
-        val product = record.products.getOrNull(productIndex) ?: return
-        if (unitIndex !in product.checkedUnits.indices) return
-        product.checkedUnits[unitIndex] = checked
-        saveTransfers()
-        renderProductList(transferId)
-    }
-
-    @Deprecated("Legacy activity result API supports the system camera intent")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != Activity.RESULT_OK) return
-        try {
-            val file = File(filesDir, "transfer_image_" + System.currentTimeMillis() + ".jpg")
-            when (requestCode) {
-                REQUEST_GALLERY -> {
-                    val uri: Uri = data?.data ?: return
-                    contentResolver.openInputStream(uri)?.use { input ->
-                        FileOutputStream(file).use { output -> input.copyTo(output) }
-                    } ?: return
-                }
-                REQUEST_CAMERA -> {
-                    val bitmap = data?.extras?.get("data") as? Bitmap ?: return
-                    FileOutputStream(file).use { output ->
-                        bitmap.compress(Bitmap.CompressFormat.JPEG, 92, output)
-                    }
-                }
-                else -> return
-            }
-            pendingPhotoPath = file.absolutePath
-            photoLabel?.text = "Fotoğraf seçildi, ürünler okunuyor…"
-            runOcr(file.absolutePath)
-        } catch (_: Exception) {
-            photoLabel?.text = "Fotoğraf alınamadı. Tekrar dene."
-            photoLabel?.setTextColor(Color.RED)
-        }
-    }
+    // MARK: Persistence and migration
 
     private fun loadTransfers() {
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
@@ -732,9 +996,7 @@ class MainActivity : Activity() {
                     val quantity = p.optInt("quantity", 1).coerceIn(1, 999)
                     val checks = mutableListOf<Boolean>()
                     val checkArray = p.optJSONArray("checkedUnits")
-                    for (k in 0 until quantity) {
-                        checks.add(checkArray?.optBoolean(k, false) ?: false)
-                    }
+                    for (k in 0 until quantity) checks.add(checkArray?.optBoolean(k, false) ?: false)
                     products.add(
                         ProductLine(
                             code = p.optString("code"),
@@ -745,6 +1007,7 @@ class MainActivity : Activity() {
                     )
                 }
                 if (products.isNotEmpty()) {
+                    val closed = obj.optBoolean("closed", products.all { it.isCompleted })
                     transfers.add(
                         TransferRecord(
                             id = obj.optLong("id"),
@@ -752,18 +1015,17 @@ class MainActivity : Activity() {
                             storeName = obj.optString("storeName", "Mağaza belirtilmedi"),
                             photoPath = obj.optString("photoPath").takeIf { it.isNotBlank() && it != "null" },
                             createdAt = obj.optLong("createdAt"),
-                            products = products
+                            products = products,
+                            closed = closed
                         )
                     )
                 }
             } else {
-                // Migrate records from the previous APK version without discarding them.
                 val oldName = obj.optString("productName").ifBlank { obj.optString("note", "Eski kayıt") }
-                val code = obj.optString("productCode")
                 val quantity = obj.optInt("quantity", 1).coerceIn(1, 999)
                 val done = obj.optBoolean("completed")
                 val product = ProductLine(
-                    code = code,
+                    code = obj.optString("productCode"),
                     name = oldName,
                     quantity = quantity,
                     checkedUnits = MutableList(quantity) { done }
@@ -775,7 +1037,8 @@ class MainActivity : Activity() {
                         storeName = obj.optString("storeName", "Mağaza belirtilmedi"),
                         photoPath = obj.optString("photoPath").takeIf { it.isNotBlank() && it != "null" },
                         createdAt = obj.optLong("createdAt", System.currentTimeMillis()),
-                        products = mutableListOf(product)
+                        products = mutableListOf(product),
+                        closed = done
                     )
                 )
             }
@@ -785,16 +1048,16 @@ class MainActivity : Activity() {
     private fun saveTransfers() {
         val array = JSONArray()
         transfers.forEach { record ->
-            val productArray = JSONArray()
+            val products = JSONArray()
             record.products.forEach { product ->
-                val checked = JSONArray()
-                product.checkedUnits.forEach { checked.put(it) }
-                productArray.put(
+                val checks = JSONArray()
+                product.checkedUnits.forEach { checks.put(it) }
+                products.put(
                     JSONObject()
                         .put("code", product.code)
                         .put("name", product.name)
                         .put("quantity", product.quantity)
-                        .put("checkedUnits", checked)
+                        .put("checkedUnits", checks)
                 )
             }
             array.put(
@@ -804,7 +1067,8 @@ class MainActivity : Activity() {
                     .put("storeName", record.storeName)
                     .put("photoPath", record.photoPath ?: "")
                     .put("createdAt", record.createdAt)
-                    .put("products", productArray)
+                    .put("products", products)
+                    .put("closed", record.closed)
             )
         }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
@@ -812,34 +1076,57 @@ class MainActivity : Activity() {
             .apply()
     }
 
-    private fun tabButton(label: String): Button =
+    // MARK: UI helpers
+
+    private fun tabButton(label: String, count: Int): Button =
         Button(this).apply {
-            text = label
+            text = "$label  $count"
             isAllCaps = false
-            textSize = 11f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
             minHeight = 0
             minimumHeight = 0
             setPadding(dp(2), 0, dp(2), 0)
-            background = underline(Color.TRANSPARENT)
+            background = rounded(Color.TRANSPARENT, 12)
         }
 
-    private fun styleButton(button: Button, selected: Boolean, activeColor: Int = blue) {
-        button.background = rounded(if (selected) activeColor else Color.WHITE, 12)
-        button.setTextColor(if (selected) Color.WHITE else navy)
+    private fun styleTab(button: Button, active: Boolean) {
+        button.background = if (active) {
+            gradient(intArrayOf(Color.rgb(22, 89, 112), Color.rgb(12, 153, 169)), 12)
+        } else {
+            rounded(Color.TRANSPARENT, 12)
+        }
+        button.setTextColor(if (active) white else inkSoft)
     }
 
-    private fun actionButton(label: String, color: Int): Button =
+    private fun statusPill(label: String, color: Int): TextView =
+        TextView(this).apply {
+            text = label
+            textSize = 9f
+            letterSpacing = 0.06f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(color)
+            gravity = Gravity.CENTER
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            background = rounded(withAlpha(color, 24), 30)
+        }
+
+    private fun premiumButton(label: String, color: Int): Button =
         Button(this).apply {
             text = label
             isAllCaps = false
-            textSize = 14f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(if (color == blue || color == green) Color.WHITE else navy)
-            setPadding(dp(8), 0, dp(8), 0)
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (color == tealDark) white else ink)
+            setPadding(dp(10), 0, dp(10), 0)
             minHeight = 0
             minimumHeight = 0
-            background = rounded(color, 12)
+            background = if (color == tealDark) {
+                gradient(intArrayOf(Color.rgb(10, 137, 155), Color.rgb(18, 180, 187)), 14)
+            } else {
+                rounded(color, 14)
+            }
+            elevation = dp(1).toFloat()
         }
 
     private fun horizontalRow() = LinearLayout(this).apply {
@@ -847,25 +1134,28 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER_VERTICAL
     }
 
-    private fun weightedTabParams() = LinearLayout.LayoutParams(0, dp(48), 1f)
-    private fun weightedParams() = LinearLayout.LayoutParams(0, dp(46), 1f)
+    private fun tabWeight() = LinearLayout.LayoutParams(0, -1, 1f)
+    private fun weightedActionParams() = LinearLayout.LayoutParams(0, dp(45), 1f)
     private fun space(width: Int) = View(this).apply {
         layoutParams = LinearLayout.LayoutParams(width, 1)
     }
 
-    private fun rounded(color: Int, radius: Int) =
-        android.graphics.drawable.GradientDrawable().apply {
+    private fun rounded(color: Int, radius: Int): GradientDrawable =
+        GradientDrawable().apply {
             setColor(color)
             cornerRadius = dp(radius).toFloat()
         }
 
-    private fun underline(color: Int) =
-        android.graphics.drawable.GradientDrawable().apply {
-            setColor(Color.TRANSPARENT)
-            setStroke(dp(2), color)
+    private fun gradient(colors: IntArray, radius: Int): GradientDrawable =
+        GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply {
+            cornerRadius = dp(radius).toFloat()
         }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun withAlpha(color: Int, alpha: Int): Int =
+        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     companion object {
         private const val PREFS = "transfer_takip_preferences"
