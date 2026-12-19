@@ -1,0 +1,54 @@
+name: Build Kalp Rotası APK
+
+on:
+  push:
+    branches:
+      - date-simulation-build
+    paths:
+      - 'dating-sim-android/**'
+      - '.github/workflows/build-kalp-rotasi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Expand bundled game UI
+        shell: bash
+        run: |
+          cat dating-sim-android/app/src/main/assets/index.html.gz.b64.* | base64 -d | gzip -dc > dating-sim-android/app/src/main/assets/index.html
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: dating-sim-android
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK exists
+        shell: bash
+        run: test -s dating-sim-android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalp-rotasi-debug-apk
+          path: dating-sim-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
