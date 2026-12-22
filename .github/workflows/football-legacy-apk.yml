@@ -88,6 +88,20 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Prefer Google-hosted Maven Central mirror
+        working-directory: football-legend/android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in Path('.').rglob('*.gradle'):
+              content = path.read_text()
+              content = content.replace(
+                  'mavenCentral()',
+                  'maven { url "https://maven-central.storage-download.googleapis.com/maven2" }; mavenCentral()'
+              )
+              path.write_text(content)
+          PY
+
       - name: Build debug APK
         working-directory: football-legend/android
         run: |
