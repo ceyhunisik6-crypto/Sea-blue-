@@ -72,24 +72,24 @@ jobs:
             | base64 --decode > /tmp/football-legacy.zip
           unzip -t /tmp/football-legacy.zip
           unzip -q /tmp/football-legacy.zip -d .
-          test -f football-legacy/package.json
-          test -f football-legacy/www/index.html
+          test -f football-legend/package.json
+          test -f football-legend/www/index.html
 
       - name: Install dependencies and run checks
-        working-directory: football-legacy
+        working-directory: football-legend
         run: |
           npm install --no-audit --no-fund
           npm test
           npm run check
 
       - name: Generate Android project
-        working-directory: football-legacy
+        working-directory: football-legend
         run: |
           npx cap add android
           npx cap sync android
 
       - name: Build debug APK
-        working-directory: football-legacy/android
+        working-directory: football-legend/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
@@ -98,6 +98,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Football-Legacy-debug-APK
-          path: football-legacy/android/app/build/outputs/apk/debug/app-debug.apk
+          path: football-legend/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
