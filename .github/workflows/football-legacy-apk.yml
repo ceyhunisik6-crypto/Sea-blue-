@@ -41,7 +41,35 @@ jobs:
 
       - name: Reassemble project source archive
         run: |
-          cat football-legacy-source/*.b64part | base64 --decode > /tmp/football-legacy.zip
+          cat \
+            football-legacy-source/part-01.b64part \
+            football-legacy-source/part-02-01.b64part \
+            football-legacy-source/part-02-02.b64part \
+            football-legacy-source/part-02-03.b64part \
+            football-legacy-source/part-02-04.b64part \
+            football-legacy-source/part-02-05.b64part \
+            football-legacy-source/part-02-06.b64part \
+            football-legacy-source/part-02-07.b64part \
+            football-legacy-source/part-03.b64part \
+            football-legacy-source/part-04.b64part \
+            football-legacy-source/part-05.b64part \
+            football-legacy-source/part-06.b64part \
+            football-legacy-source/part-07.b64part \
+            football-legacy-source/part-08.b64part \
+            football-legacy-source/part-09a-01.b64part \
+            football-legacy-source/part-09a-02.b64part \
+            football-legacy-source/part-09a-03.b64part \
+            football-legacy-source/part-09a-04.b64part \
+            football-legacy-source/part-09a-05.b64part \
+            football-legacy-source/part-09a-06.b64part \
+            football-legacy-source/part-09a-07.b64part \
+            football-legacy-source/part-09a-08.b64part \
+            football-legacy-source/part-09a-09.b64part \
+            football-legacy-source/part-09a-10.b64part \
+            football-legacy-source/part-09b.b64part \
+            football-legacy-source/part-09c.b64part \
+            football-legacy-source/part-09d.b64part \
+            | base64 --decode > /tmp/football-legacy.zip
           unzip -t /tmp/football-legacy.zip
           unzip -q /tmp/football-legacy.zip -d .
           test -f football-legacy/package.json
