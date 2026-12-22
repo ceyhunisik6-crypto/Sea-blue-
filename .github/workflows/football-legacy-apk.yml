@@ -1,0 +1,75 @@
+name: Football Legacy Android APK
+
+on:
+  push:
+    branches: [football-legacy]
+    paths:
+      - 'football-legacy-source/**'
+      - '.github/workflows/football-legacy-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build and package Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Reassemble project source archive
+        run: |
+          cat football-legacy-source/*.b64part | base64 --decode > /tmp/football-legacy.zip
+          unzip -t /tmp/football-legacy.zip
+          unzip -q /tmp/football-legacy.zip -d .
+          test -f football-legacy/package.json
+          test -f football-legacy/www/index.html
+
+      - name: Install dependencies and run checks
+        working-directory: football-legacy
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run check
+
+      - name: Generate Android project
+        working-directory: football-legacy
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: football-legacy/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Football-Legacy-debug-APK
+          path: football-legacy/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
