@@ -55,7 +55,7 @@ begin
   end if;
 
   loop
-    v_code := upper(encode(extensions.gen_random_bytes(5), 'hex'));
+    v_code := upper(encode(extensions.gen_random_bytes(10), 'hex'));
     exit when not exists (select 1 from public.gardens where invite_code = v_code);
   end loop;
 
