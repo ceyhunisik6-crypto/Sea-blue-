@@ -60,8 +60,13 @@ function renderGate(open = false, inviteCode = "") {
         <div class="actions">
           <button class="primary" data-action="${inviteCode ? "go-join" : "go-create"}">${inviteCode ? "Bahçeye Katıl" : "Bahçeyi Kur"} <span>→</span></button>
         </div>
+      ` : inviteCode ? `
+        <button class="primary" data-action="open-gate">Davetini aç <span>→</span></button>
       ` : `
-        <button class="primary" data-action="open-gate">Bahçe kapısını aç <span>→</span></button>
+        <div class="actions">
+          <button class="primary" data-action="go-create">Yeni bahçe oluştur <span>✿</span></button>
+          <button class="secondary" data-action="open-gate">Bahçe kapısını aç <span>→</span></button>
+        </div>
       `}
       ${!configured ? setupNote() : ""}
       <div id="notice" class="notice" hidden></div>
@@ -392,18 +397,20 @@ async function boot() {
   }
   const params = new URLSearchParams(location.search);
   const invite = params.get("bahce");
-  const lastCode = invite || localStorage.getItem("cicek_last_code");
-  if (lastCode) {
-    const saved = getSession(lastCode);
+
+  // Only a garden-specific URL may restore a garden session.
+  // The public root URL always opens a clean landing page, even on a device
+  // that previously used another garden.
+  if (invite) {
+    const saved = getSession(invite);
     if (saved?.token) {
       await enterGarden(saved);
       return;
     }
-    if (invite) {
-      renderGate(false, invite);
-      return;
-    }
+    renderGate(false, invite);
+    return;
   }
+
   renderGate(false, "");
 }
 boot();
