@@ -1,6 +1,6 @@
-// Bu dosyaya kendi Supabase proje URL'ini ve publishable key'ini ekle.
- // Publishable key tarayıcıda kullanılmak içindir; service_role/secret key'i ASLA buraya koyma.
+// Supabase bağlantısı - tarayıcıda kullanılabilen publishable key.
+ // Secret/service_role anahtarları bu dosyaya konulmamalıdır.
 window.CICEK_CONFIG = {
-  supabaseUrl: "",
-  supabasePublishableKey: ""
+  supabaseUrl: "https://ojthdkyjnkcpydlepaqu.supabase.co",
+  supabasePublishableKey: "sb_publishable_ML5oMqnMO26yZkER1SJSuQ_3Yqr8vhM"
 };
