@@ -107,6 +107,7 @@ function flowerSvg(count) {
   const open = progress >= 30;
   const bud = progress >= 18;
   const leaves = progress >= 5;
+  const leafY = 220 - stemHeight * 0.56;
   const petals = open ? 8 : progress >= 25 ? 6 : progress >= 22 ? 4 : 0;
   const petalMarkup = Array.from({ length: petals }, (_, i) => {
     const angle = i * (360 / Math.max(1, petals));
@@ -125,7 +126,7 @@ function flowerSvg(count) {
     <path d="M80 224 L91 260 Q120 270 149 260 L160 224 Z" fill="#c98670" stroke="#ae715e" stroke-width="3"/>
     <path d="M77 221 Q120 229 163 221 L160 232 Q120 240 80 232 Z" fill="#e0a08a"/>
     <path d="M120 222 Q120 ${top + 22} 120 ${top + 5}" stroke="#5f9367" stroke-width="7" stroke-linecap="round" fill="none"/>
-    ${leaves ? `<path d="M119 ${top + 85} Q77 ${top + 46} 69 ${top + 78} Q82 ${top + 99} 119 ${top + 85}" fill="#83ad78" stroke="#5f9367" stroke-width="2"/><path d="M121 ${top + 119} Q160 ${top + 82} 169 ${top + 111} Q157 ${top + 133} 121 ${top + 119}" fill="#90b77d" stroke="#5f9367" stroke-width="2"/>` : ""}
+    ${leaves ? `<path d="M119 ${leafY} Q85 ${leafY - 28} 72 ${leafY - 8} Q84 ${leafY + 18} 119 ${leafY}" fill="#83ad78" stroke="#5f9367" stroke-width="2"/><path d="M121 ${leafY + 23} Q154 ${leafY - 3} 169 ${leafY + 17} Q156 ${leafY + 43} 121 ${leafY + 23}" fill="#90b77d" stroke="#5f9367" stroke-width="2"/>` : ""}
     ${bloom}
     ${progress === 0 ? `<ellipse cx="120" cy="219" rx="9" ry="4" fill="#a88853"/><path d="M120 216 Q112 204 106 211 Q112 219 120 216" fill="#91b17c"/>` : ""}
   </svg>`;
