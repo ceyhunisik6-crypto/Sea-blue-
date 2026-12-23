@@ -108,15 +108,15 @@ function flowerSvg(count) {
   const bud = progress >= 18;
   const leaves = progress >= 5;
   const leafY = 220 - stemHeight * 0.56;
-  const petals = open ? 8 : progress >= 25 ? 6 : progress >= 22 ? 4 : 0;
+  const petals = open ? 10 : progress >= 25 ? 8 : progress >= 22 ? 5 : 0;
   const petalMarkup = Array.from({ length: petals }, (_, i) => {
     const angle = i * (360 / Math.max(1, petals));
-    return `<ellipse cx="0" cy="-22" rx="${open ? 10 : 7}" ry="${open ? 19 : 14}" transform="rotate(${angle})" fill="${i % 2 ? "#efb0b2" : "#e895a0"}" stroke="#d98591" stroke-width="1"/>`;
+    return `<ellipse cx="0" cy="-22" rx="${open ? 9 : 7}" ry="${open ? 21 : 15}" transform="rotate(${angle})" fill="${i % 2 ? "#fffdf3" : "#fff8df"}" stroke="#e6dcae" stroke-width="1.2"/>`;
   }).join("");
   const bloom = open
-    ? `<g transform="translate(120,${top})">${petalMarkup}<circle r="10" fill="#e7c46e" stroke="#c99c4c" stroke-width="2"/><circle r="3" fill="#fff0bf"/></g>`
+    ? `<g transform="translate(120,${top})">${petalMarkup}<circle r="11" fill="#f3c94f" stroke="#d8a936" stroke-width="2"/><circle r="3.5" fill="#fff4c8"/></g>`
     : bud
-      ? `<g transform="translate(120,${top})"><ellipse cx="0" cy="-6" rx="9" ry="15" fill="#d98d9a" stroke="#bd7887" stroke-width="2"/><path d="M-5 4 Q0 -1 5 4" fill="none" stroke="#74966e" stroke-width="3"/></g>`
+      ? `<g transform="translate(120,${top})"><ellipse cx="0" cy="-6" rx="9" ry="15" fill="#e6b94c" stroke="#c99536" stroke-width="2"/><path d="M-5 4 Q0 -1 5 4" fill="none" stroke="#74966e" stroke-width="3"/></g>`
       : progress > 0
         ? `<g transform="translate(120,${top})"><ellipse cx="0" cy="-3" rx="5" ry="8" fill="#8db27b"/><path d="M0 3 L0 9" stroke="#6d9669" stroke-width="3"/></g>`
         : "";
