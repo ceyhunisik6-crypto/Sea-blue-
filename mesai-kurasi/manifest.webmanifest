@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Mesai Kurası",
+  "short_name": "Mesai Kurası",
+  "description": "Dört kişiden iki kişiyi rastgele seçen mesai kura uygulaması.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
