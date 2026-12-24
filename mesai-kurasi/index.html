@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="Dört kişiden iki kişiyi rastgele seçen mesai kura uygulaması." />
+  <title>Mesai Kurası</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#121d30; --line:#263650; --muted:#9aabc2; --text:#f4f7fb; --gold:#f4c45e; --green:#35c58a; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top, #1a2b45 0%, var(--bg) 55%); color:var(--text); font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; padding:24px 16px calc(28px + env(safe-area-inset-bottom)); }
+    .wrap { width:min(100%, 680px); margin:0 auto; }
+    header { text-align:center; margin:12px 0 24px; }
+    .logo { width:62px; height:62px; margin:0 auto 14px; display:grid; place-items:center; border-radius:20px; background:linear-gradient(145deg,#f6cf73,#dc9d32); color:#152033; font-size:27px; font-weight:900; box-shadow:0 12px 34px #d99d3240; }
+    h1 { margin:0; font-size:clamp(27px,6vw,38px); letter-spacing:-1px; }
+    .sub { margin:9px 0 0; color:var(--muted); font-size:14px; line-height:1.5; }
+    .panel { background:linear-gradient(160deg,#152238,#101a2b); border:1px solid var(--line); border-radius:22px; padding:20px; box-shadow:0 18px 55px #0005; margin-bottom:16px; }
+    .section-title { display:flex; align-items:center; gap:9px; margin:0 0 15px; font-size:16px; font-weight:750; }
+    .section-title .num { display:grid; place-items:center; width:26px; height:26px; border-radius:9px; color:#162033; background:var(--gold); font-size:13px; }
+    .people { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .field label { display:block; margin:0 0 7px; color:#b9c6d8; font-size:12px; font-weight:700; }
+    input { width:100%; min-width:0; border:1px solid #31435f; background:#0c1627; color:var(--text); border-radius:12px; padding:13px 12px; font:inherit; font-size:15px; outline:none; transition:border .15s,box-shadow .15s; }
+    input:focus { border-color:var(--gold); box-shadow:0 0 0 3px #f4c45e20; }
+    input::placeholder { color:#65758d; }
+    .hint { color:var(--muted); font-size:12px; margin:13px 0 0; }
+    .draw-area { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .reel { min-height:122px; border:1px solid #344865; border-radius:18px; background:linear-gradient(160deg,#0b1628,#172640); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:14px 9px; text-align:center; overflow:hidden; }
+    .reel-label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:1.2px; font-weight:800; margin-bottom:10px; }
+    .reel-name { width:100%; font-size:clamp(17px,4vw,22px); line-height:1.2; font-weight:850; overflow-wrap:anywhere; }
+    .reel.spinning .reel-name { color:var(--gold); animation:pulse .18s ease-in-out infinite alternate; }
+    .reel.winner { border-color:#d7ae55; background:linear-gradient(150deg,#332b1c,#17253a); box-shadow:inset 0 0 24px #f4c45e12; }
+    .reel.winner .reel-name { color:#ffda82; }
+    @keyframes pulse { from { opacity:.5; transform:translateY(-2px); } to { opacity:1; transform:translateY(2px); } }
+    .status { min-height:22px; margin:14px 0 0; text-align:center; color:var(--muted); font-size:13px; }
+    .actions { display:grid; grid-template-columns:1fr auto; gap:10px; margin-top:16px; }
+    button { border:0; border-radius:13px; padding:14px 16px; font:inherit; font-weight:800; cursor:pointer; transition:transform .12s,opacity .12s,filter .12s; }
+    button:active { transform:scale(.98); }
+    button:disabled { cursor:not-allowed; opacity:.48; }
+    .primary { color:#182236; background:linear-gradient(135deg,#ffdc85,#e8ae48); box-shadow:0 8px 22px #dfaa4530; }
+    .secondary { color:#d0daea; background:#24344e; border:1px solid #3a4e6b; }
+    .result-note { margin:12px 0 0; color:var(--muted); text-align:center; font-size:12px; }
+    .foot { text-align:center; color:#71829a; font-size:11px; padding:5px 0 0; }
+    @media (max-width:440px) { body { padding:18px 12px 26px; } .panel { padding:16px; border-radius:18px; } .people { gap:10px; } .actions { grid-template-columns:1fr; } .secondary { padding:11px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true">2/4</div>
+      <h1>Mesai Kurası</h1>
+      <p class="sub">Cuma mesaisi için dört kişiden<br><strong>iki kişi</strong> rastgele seçilir.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="people-title">
+      <h2 class="section-title" id="people-title"><span class="num">1</span> Dört kişinin ismini yaz</h2>
+      <div class="people">
+        <div class="field"><label for="person1">1. KİŞİ</label><input id="person1" maxlength="35" autocomplete="off" placeholder="İsim girin" /></div>
+        <div class="field"><label for="person2">2. KİŞİ</label><input id="person2" maxlength="35" autocomplete="off" placeholder="İsim girin" /></div>
+        <div class="field"><label for="person3">3. KİŞİ</label><input id="person3" maxlength="35" autocomplete="off" placeholder="İsim girin" /></div>
+        <div class="field"><label for="person4">4. KİŞİ</label><input id="person4" maxlength="35" autocomplete="off" placeholder="İsim girin" /></div>
+      </div>
+      <p class="hint">İsimler bu telefonda otomatik kaydedilir. Dört alanı da doldurun.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="draw-title">
+      <h2 class="section-title" id="draw-title"><span class="num">2</span> Çekiliş sonucu</h2>
+      <div class="draw-area" aria-live="polite" aria-atomic="true">
+        <div class="reel" id="reel1"><div class="reel-label">1. MESAİ KİŞİSİ</div><div class="reel-name" id="result1">Hazır</div></div>
+        <div class="reel" id="reel2"><div class="reel-label">2. MESAİ KİŞİSİ</div><div class="reel-name" id="result2">Hazır</div></div>
+      </div>
+      <p class="status" id="status" role="status">İsimleri yazın, kura başlasın.</p>
+      <div class="actions">
+        <button class="primary" id="drawButton" type="button">🎲 ÇEKİLİŞİ BAŞLAT</button>
+        <button class="secondary" id="clearButton" type="button">Sonucu temizle</button>
+      </div>
+      <p class="result-note">Kura tamamlandığında seçilen iki isim ekranda kalır.</p>
+    </section>
+    <p class="foot">Mesai Kurası • Dört kişiden iki kişilik rastgele seçim</p>
+  </main>
+
+  <script>
+    const fields = [1,2,3,4].map(n => document.getElementById("person" + n));
+    const drawButton = document.getElementById("drawButton");
+    const clearButton = document.getElementById("clearButton");
+    const statusEl = document.getElementById("status");
+    const reels = [document.getElementById("reel1"), document.getElementById("reel2")];
+    const resultEls = [document.getElementById("result1"), document.getElementById("result2")];
+    let spinning = false;
+    const STORAGE_KEY = "mesai-kurasi-isimler-v1";
+
+    function readNames() { return fields.map(field => field.value.trim()); }
+    function saveNames() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readNames())); } catch (_) {}
+    }
+    function loadNames() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(saved)) fields.forEach((field, i) => { field.value = saved[i] || ""; });
+      } catch (_) {}
+    }
+    function resetResults(message) {
+      resultEls.forEach(el => { el.textContent = "Hazır"; });
+      reels.forEach(el => el.classList.remove("spinning", "winner"));
+      statusEl.textContent = message || "İsimleri yazın, kura başlasın.";
+    }
+    function validateNames() {
+      const names = readNames();
+      if (names.some(name => !name)) return { ok:false, message:"Lütfen dört isim alanını da doldurun." };
+      const normalized = names.map(name => name.toLocaleLowerCase("tr-TR"));
+      if (new Set(normalized).size !== 4) return { ok:false, message:"Dört kişiye de farklı isimler girin." };
+      return { ok:true, names };
+    }
+    function randomOrder(names) {
+      const randomValues = new Uint32Array(names.length);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(randomValues);
+      else for (let i = 0; i < names.length; i++) randomValues[i] = Math.floor(Math.random() * 4294967295);
+      return names.map((name, index) => ({ name, random:randomValues[index] }))
+        .sort((a,b) => a.random - b.random).map(item => item.name);
+    }
+    function spinOne(index, winner, pool, duration) {
+      return new Promise(resolve => {
+        const reel = reels[index];
+        const output = resultEls[index];
+        reel.classList.remove("winner");
+        reel.classList.add("spinning");
+        let tick = 0;
+        const interval = setInterval(() => {
+          output.textContent = pool[Math.floor(Math.random() * pool.length)];
+          tick++;
+        }, 75);
+        setTimeout(() => {
+          clearInterval(interval);
+          output.textContent = winner;
+          reel.classList.remove("spinning");
+          reel.classList.add("winner");
+          resolve();
+        }, duration);
+      });
+    }
+    async function startDraw() {
+      if (spinning) return;
+      const validation = validateNames();
+      if (!validation.ok) { statusEl.textContent = validation.message; return; }
+      saveNames();
+      spinning = true;
+      drawButton.disabled = true;
+      clearButton.disabled = true;
+      fields.forEach(field => { field.disabled = true; });
+      resetResults("İsimler dönüyor...");
+      const order = randomOrder(validation.names);
+      const first = order[0];
+      const second = order[1];
+      try {
+        await Promise.all([
+          spinOne(0, first, validation.names, 2300),
+          spinOne(1, second, validation.names.filter(name => name !== first), 3300)
+        ]);
+        statusEl.textContent = "Kura tamamlandı! Bugünkü mesaiye seçilen iki kişi yukarıda.";
+      } finally {
+        spinning = false;
+        drawButton.disabled = false;
+        clearButton.disabled = false;
+        fields.forEach(field => { field.disabled = false; });
+      }
+    }
+    fields.forEach(field => field.addEventListener("input", () => {
+      saveNames();
+      if (!spinning) resetResults("İsimler değişti. Yeni kura çekebilirsiniz.");
+    }));
+    drawButton.addEventListener("click", startDraw);
+    clearButton.addEventListener("click", () => {
+      if (spinning) return;
+      resetResults("Sonuç temizlendi. İsimleriniz kayıtlı kaldı.");
+    });
+    loadNames();
+  </script>
+</body>
+</html>
