@@ -1,0 +1,1 @@
+The original game HTML is stored as five sequential Base64 text parts containing one gzip stream. The CI workflow concatenates the parts, decodes and decompresses the HTML into app/src/main/assets/index.html before building.
