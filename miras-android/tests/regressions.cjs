@@ -1,0 +1,43 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync(process.argv[2], 'utf8');
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !/(?:^|\s)src\s*=/.test(m[1]));
+assert.ok(scripts.length, 'Inline game script is missing');
+const source = scripts.at(-1)[2].replace(/\binit3D\(\);\s*menu\(\);?\s*$/, '');
+function element(id = '') { return { id, style: {}, children: [], textContent: '', innerHTML: '', onclick: null, classList: { add(){}, remove(){} }, append(...x){this.children.push(...x)}, replaceChildren(...x){this.children=[...x]} }; }
+const elements = new Map();
+const document = { hidden:false, getElementById(id){if(!elements.has(id))elements.set(id,element(id));return elements.get(id)}, createElement:element, addEventListener(){} };
+const store = new Map(), localStorage = {setItem(k,v){store.set(k,String(v))},getItem(k){return store.get(k)??null},removeItem(k){store.delete(k)}};
+const timers = new Map(); let nextTimer = 0;
+const context = {console,document,localStorage,window:{localStorage,name:'',devicePixelRatio:1},setInterval(fn){const id=++nextTimer;timers.set(id,fn);return id},clearInterval(id){timers.delete(id)},setTimeout,clearTimeout,confirm(){return true},Intl,Date,Math,JSON,Number,String,Object,Array,Set,Map,Float32Array};
+context.globalThis=context;vm.createContext(context);
+vm.runInContext(source + "\nglobalThis.testApi={applyEffects,showChoices,typeText,disposeTree,set3DActive,calculateEnding,getStory:()=>STORY,newState:(slot=1,name='Test')=>initialState(slot,name),setState:v=>state=v,getState:()=>state,writeSave,readSlot,clearCache:()=>Object.keys(slotCache).forEach(k=>delete slotCache[k]),setRenderer:v=>renderer=v};",context);
+const api=context.testApi;
+const story=api.getStory();
+assert.equal(story.length,15);
+assert.ok(story.every(s=>s.choices.length===3));
+assert.ok(story.every((s,i)=>i===0||s.age>=story[i-1].age));
+api.setState(api.newState());api.getState().relations.amca=0;
+api.applyEffects({effects:{relations:{amca:0}}},{choices:[]});assert.equal(api.getState().relations.amca,0);
+api.applyEffects({effects:{relations:{amca:-10}}},{choices:[]});assert.equal(api.getState().relations.amca,0);
+api.applyEffects({effects:{relations:{amca:500}}},{choices:[]});assert.equal(api.getState().relations.amca,100);
+const choiceBox=document.getElementById('choices');
+const choices=['A','B','C'].map(title=>({title,detail:'detail'}));
+api.showChoices({choices});api.showChoices({choices});assert.equal(choiceBox.children.length,3);
+api.setState(api.newState());let finished=0;const typed=element('story');
+api.typeText(typed,'Kısa deneme',()=>finished++);
+while(timers.size){const [id,fn]=timers.entries().next().value;fn();if(!timers.has(id))break;}
+assert.equal(typed.textContent,'Kısa deneme');assert.equal(finished,1);assert.equal(typed.onclick,null);
+let skipped=0;const skip=element('skip');api.typeText(skip,'Atla',()=>skipped++);skip.onclick();assert.equal(skipped,1);assert.equal(skip.onclick,null);
+api.setState(api.newState(2,'Kayıt Testi'));api.getState().sceneIndex=7;api.writeSave();assert.ok(store.has('miras_v2_slot_2'));
+api.clearCache();assert.equal(api.readSlot(2).playerName,'Kayıt Testi');assert.equal(api.readSlot(2).sceneIndex,7);
+let gd=0,md=0,td=0;const geometry={dispose(){gd++}},texture={dispose(){td++}},material={map:texture,dispose(){md++}};
+api.disposeTree({traverse(fn){fn({geometry,material})}});assert.equal(gd,1);assert.equal(md,1);assert.equal(td,1);
+const loops=[];api.setRenderer({setAnimationLoop(fn){loops.push(fn)}});api.set3DActive(true);assert.equal(typeof loops.at(-1),'function');
+document.hidden=true;api.set3DActive(true);assert.equal(loops.at(-1),null);document.hidden=false;api.set3DActive(true);assert.equal(typeof loops.at(-1),'function');
+let seed=0x12345678;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/0x100000000};
+const endings=new Set();
+for(let n=0;n<50000;n++){api.setState(api.newState());for(const scene of story){api.applyEffects(scene.choices[Math.floor(random()*3)],scene)}endings.add(api.calculateEnding().title)}
+assert.equal(endings.size,6,'All six endings must be reachable');
+console.log('PASS: campaign structure, state bounds, duplicate buttons, typewriter, saves, WebGL cleanup, render lifecycle and 50,000 simulations');
