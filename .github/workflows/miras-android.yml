@@ -61,6 +61,9 @@ jobs:
           print(f'Restored game HTML: {len(data)} characters')
           PYCODE
 
+      - name: Apply verified game fixes
+        run: python miras-android/patches/patch_game_html.py miras-android/app/src/main/assets/index.html
+
       - name: Run JavaScript regression suite
         run: |
           set -euo pipefail
@@ -90,16 +93,16 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Miras-Android-v0.4-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Miras-v0.4-${{ github.run_number }}.apk
+          name: Miras-Android-v0.4-\${{ github.run_number }}
+          path: miras-android/app/build/outputs/apk/debug/Miras-v0.4-\${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: miras-v0.4.${{ github.run_number }}
-          name: Miras Android v0.4.${{ github.run_number }}
+          tag_name: miras-v0.4.\${{ github.run_number }}
+          name: Miras Android v0.4.\${{ github.run_number }}
           body: |
             Miras Android debug APK.
 
@@ -110,6 +113,6 @@ jobs:
             - Embedded HTML hash verified against the exact tested source
             - APK archive and Android debug signature verified in CI
             - Debug signing is not a stable production signing identity; updates may require uninstalling a previous debug-signed build.
-          files: miras-android/app/build/outputs/apk/debug/Miras-v0.4-${{ github.run_number }}.apk
+          files: miras-android/app/build/outputs/apk/debug/Miras-v0.4-\${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
