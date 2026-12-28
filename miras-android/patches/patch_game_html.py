@@ -20,9 +20,26 @@ replace_once(
     'function typeText(el,txt,done){stopTyping();const text=String(txt);let completed=false;const finish=()=>{if(completed)return;completed=true;stopTyping();el.onclick=null;el.textContent=text;done?.()};el.onclick=finish;if(state?.settings?.reducedMotion){finish();return}let i=0;const step=()=>{i=Math.min(text.length,i+3);el.textContent=text.slice(0,i);if(i>=text.length)finish()};typingTimer=setInterval(step,18)}',
     'one-shot typewriter completion')
 replace_once(
+    'function showChoices(sc){',
+    "function canAfford(choice={}){const delta=Number(choice?.effects?.money??0);return !!state&&Number.isFinite(delta)&&(delta>=0||Number(state.cash||0)>=-delta)}\\nfunction showChoices(sc){",
+    'add money affordability guard')
+replace_once(
     "function showChoices(sc){const box=$('choices');box.classList.remove('hidden');",
     "function showChoices(sc){const box=$('choices');box.replaceChildren();box.classList.remove('hidden');",
     'clear previous choice buttons before redraw')
+
+replace_once(
+    "const b=document.createElement('button');b.className='choice';b.innerHTML=",
+    "const b=document.createElement('button');const affordable=canAfford(choice);b.className='choice';b.disabled=!affordable;if(!affordable)b.style.opacity='.48';const detail=affordable?choice.detail:`${choice.detail} · Yetersiz nakit (gerekli ${money(-Number(choice.effects.money))})`;b.innerHTML=",
+    'disable spending choices without sufficient cash')
+replace_once(
+    '${esc(choice.detail)}',
+    '${esc(detail)}',
+    'show the cash requirement for blocked choices')
+replace_once(
+    'b.onclick=()=>choose(sc,choice);',
+    'b.onclick=()=>{if(canAfford(choice))choose(sc,choice)};',
+    'guard the disabled choice callback')
 replace_once('state.relations[k]||40', 'state.relations[k]??40', 'preserve relation score zero')
 
 replace_once(
@@ -50,7 +67,7 @@ replace_once(
     'targetCamera.set(0,3.1,9.6);targetLook.set(0,1.1,-.2);set3DActive(true)}\nfunction resize3D()',
     'start renderer when scene is built')
 replace_once("function menu(){stopTyping();", "function menu(){stopTyping();set3DActive(false);", 'pause renderer in menu')
-replace_once('function choose(sc,choice){if(!state||state.busy)return;', 'function choose(sc,choice){if(!state||state.busy)return;set3DActive(false);', 'pause renderer while decision outcome is open')
+replace_once('function choose(sc,choice){if(!state||state.busy)return;', 'function choose(sc,choice){if(!state||state.busy||!canAfford(choice))return;set3DActive(false);', 'pause renderer while decision outcome is open')
 replace_once('function showStatus(fromOutcome=false){if(!state)return;stopTyping();', 'function showStatus(fromOutcome=false){if(!state)return;stopTyping();set3DActive(false);', 'pause renderer in status panel')
 replace_once('function showLedger(){if(!state)return;stopTyping();', 'function showLedger(){if(!state)return;stopTyping();set3DActive(false);', 'pause renderer in ledger panel')
 replace_once('function finishGame(){state.finished=true;', 'function finishGame(){set3DActive(false);state.finished=true;', 'pause renderer on campaign completion')

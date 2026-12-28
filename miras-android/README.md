@@ -16,3 +16,8 @@ After a successful run, download the APK from the corresponding GitHub Release o
 - The current CI output is a debug-signed APK. The signing identity is not stable between GitHub-hosted runners, so an update may require uninstalling the previously installed debug APK. Do not use it as a Play Store production release.
 - Three.js is currently loaded from jsDelivr. The narrative interface works without that CDN, but the 3D scene requires internet access.
 - Device installation, Android lifecycle and long-term save persistence still require a physical-device test; CI checks packaging and automated logic, not a real handset.
+
+
+## Decision economy
+
+Choices that spend money are disabled when the current cash balance is insufficient. The decision handler checks affordability again so calling the handler directly cannot spend funds the player does not have. CI app versions are `0.4.N`, where `N` is the GitHub Actions run number.

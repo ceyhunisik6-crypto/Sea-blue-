@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def ciRunNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+
 android {
     namespace 'com.miras.oyun'
     compileSdk 35
@@ -10,8 +12,8 @@ android {
         applicationId 'com.miras.oyun'
         minSdk 23
         targetSdk 35
-        versionCode 4
-        versionName '0.4.0'
+        versionCode 400 + ciRunNumber
+        versionName "0.4.${ciRunNumber}"
     }
 
     compileOptions {
@@ -20,10 +22,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            applicationIdSuffix ''
-            versionNameSuffix '-test'
-        }
         release {
             minifyEnabled false
             shrinkResources false

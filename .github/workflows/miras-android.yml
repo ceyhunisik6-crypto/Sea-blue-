@@ -81,8 +81,9 @@ jobs:
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-badging.txt
           grep -F "package: name='com.miras.oyun'" /tmp/miras-badging.txt
-          grep -F "versionCode='4'" /tmp/miras-badging.txt
-          grep -F "versionName='0.4.0-test'" /tmp/miras-badging.txt
+          EXPECTED_VERSION_CODE=$((400 + GITHUB_RUN_NUMBER))
+          grep -F "versionCode='${EXPECTED_VERSION_CODE}'" /tmp/miras-badging.txt
+          grep -F "versionName='0.4.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
@@ -106,7 +107,7 @@ jobs:
           body: |
             Miras Android debug APK.
 
-            - App version: 0.4.0 (versionCode 4)
+            - App version: 0.4.${{ github.run_number }} (versionCode $((400 + ${{ github.run_number }})))
             - Built with Android Gradle Plugin 8.6.1
             - JDK 17 / Gradle 8.7 / Android SDK 35
             - Regression suite passed (including 50,000 deterministic campaign simulations)

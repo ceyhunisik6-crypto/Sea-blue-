@@ -12,7 +12,7 @@ const store = new Map(), localStorage = {setItem(k,v){store.set(k,String(v))},ge
 const timers = new Map(); let nextTimer = 0;
 const context = {console,document,localStorage,window:{localStorage,name:'',devicePixelRatio:1},setInterval(fn){const id=++nextTimer;timers.set(id,fn);return id},clearInterval(id){timers.delete(id)},setTimeout,clearTimeout,confirm(){return true},Intl,Date,Math,JSON,Number,String,Object,Array,Set,Map,Float32Array};
 context.globalThis=context;vm.createContext(context);
-vm.runInContext(source + "\nglobalThis.testApi={applyEffects,showChoices,typeText,disposeTree,set3DActive,calculateEnding,getStory:()=>STORY,newState:(slot=1,name='Test')=>initialState(slot,name),setState:v=>state=v,getState:()=>state,writeSave,readSlot,clearCache:()=>Object.keys(slotCache).forEach(k=>delete slotCache[k]),setRenderer:v=>renderer=v};",context);
+vm.runInContext(source + "\nglobalThis.testApi={applyEffects,showChoices,typeText,disposeTree,set3DActive,canAfford,choose,calculateEnding,getStory:()=>STORY,newState:(slot=1,name='Test')=>initialState(slot,name),setState:v=>state=v,getState:()=>state,writeSave,readSlot,clearCache:()=>Object.keys(slotCache).forEach(k=>delete slotCache[k]),setRenderer:v=>renderer=v};",context);
 const api=context.testApi;
 const story=api.getStory();
 assert.equal(story.length,15);
@@ -22,9 +22,17 @@ api.setState(api.newState());api.getState().relations.amca=0;
 api.applyEffects({effects:{relations:{amca:0}}},{choices:[]});assert.equal(api.getState().relations.amca,0);
 api.applyEffects({effects:{relations:{amca:-10}}},{choices:[]});assert.equal(api.getState().relations.amca,0);
 api.applyEffects({effects:{relations:{amca:500}}},{choices:[]});assert.equal(api.getState().relations.amca,100);
+api.setState(api.newState());api.getState().cash=500;
+assert.equal(api.canAfford({effects:{money:-501}}),false);
+assert.equal(api.canAfford({effects:{money:-500}}),true);
+assert.equal(api.canAfford({effects:{money:900}}),true);
 const choiceBox=document.getElementById('choices');
-const choices=['A','B','C'].map(title=>({title,detail:'detail'}));
-api.showChoices({choices});api.showChoices({choices});assert.equal(choiceBox.children.length,3);
+const choices=[{title:'Pahalı',detail:'detail',effects:{money:-501}},{title:'Uygun',detail:'detail',effects:{money:-500}},{title:'Ücretsiz',detail:'detail'}];
+api.showChoices({choices});assert.equal(choiceBox.children.length,3);assert.equal(choiceBox.children[0].disabled,true);assert.equal(choiceBox.children[1].disabled,false);assert.equal(choiceBox.children[2].disabled,false);
+api.showChoices({choices});assert.equal(choiceBox.children.length,3);
+api.getState().sceneIndex=0;api.getState().history=[];
+api.choose({age:9,title:'Test',choices},{title:'Pahalı',outcome:'Olmamalı',effects:{money:-501}});
+assert.equal(api.getState().sceneIndex,0);assert.equal(api.getState().history.length,0);
 api.setState(api.newState());let finished=0;const typed=element('story');
 api.typeText(typed,'Kısa deneme',()=>finished++);
 while(timers.size){const [id,fn]=timers.entries().next().value;fn();if(!timers.has(id))break;}
@@ -38,6 +46,6 @@ const loops=[];api.setRenderer({setAnimationLoop(fn){loops.push(fn)}});api.set3D
 document.hidden=true;api.set3DActive(true);assert.equal(loops.at(-1),null);document.hidden=false;api.set3DActive(true);assert.equal(typeof loops.at(-1),'function');
 let seed=0x12345678;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/0x100000000};
 const endings=new Set();
-for(let n=0;n<50000;n++){api.setState(api.newState());for(const scene of story){api.applyEffects(scene.choices[Math.floor(random()*3)],scene)}endings.add(api.calculateEnding().title)}
-assert.equal(endings.size,6,'All six endings must be reachable');
-console.log('PASS: campaign structure, state bounds, duplicate buttons, typewriter, saves, WebGL cleanup, render lifecycle and 50,000 simulations');
+for(let n=0;n<50000;n++){api.setState(api.newState());for(const scene of story){const legal=scene.choices.filter(api.canAfford);assert.ok(legal.length>0,`No affordable choice at age ${scene.age}`);const selected=legal[Math.floor(random()*legal.length)];api.applyEffects(selected,scene);assert.ok(api.getState().cash>=0,'Cash must never become negative')}endings.add(api.calculateEnding().title)}
+assert.equal(endings.size,6,'All six endings must be reachable using affordable choices');
+console.log('PASS: campaign structure, zero relation score, affordability UI/guard, duplicate buttons, typewriter, saves, WebGL cleanup, render lifecycle and 50,000 affordable campaigns');
