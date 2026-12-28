@@ -69,6 +69,9 @@ jobs:
           python /tmp/miras-patch_game_html.py miras-android/app/src/main/assets/index.html
           python -m py_compile miras-android/patches/patch_final_legacy.py
           python miras-android/patches/patch_final_legacy.py miras-android/app/src/main/assets/index.html
+          gzip --decompress --stdout miras-android/patches/patch_story_graph.py.gz > /tmp/miras-patch_story_graph.py
+          python -m py_compile /tmp/miras-patch_story_graph.py
+          python /tmp/miras-patch_story_graph.py miras-android/app/src/main/assets/index.html
 
       - name: Run JavaScript regression suite
         run: |
@@ -83,6 +86,7 @@ jobs:
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
 
       - name: Verify APK package, embedded source and signature
+        id: verify_apk
         run: |
           set -euo pipefail
           APK='miras-android/app/build/outputs/apk/debug/app-debug.apk'
@@ -90,39 +94,40 @@ jobs:
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-badging.txt
           grep -F "package: name='com.miras.oyun'" /tmp/miras-badging.txt
-          EXPECTED_VERSION_CODE=$((500 + GITHUB_RUN_NUMBER))
+          EXPECTED_VERSION_CODE=$((600 + GITHUB_RUN_NUMBER))
+          echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
           grep -F "versionCode='${EXPECTED_VERSION_CODE}'" /tmp/miras-badging.txt
-          grep -F "versionName='0.5.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
+          grep -F "versionName='0.6.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-v0.5-$GITHUB_RUN_NUMBER.apk"
-          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-v0.5-$GITHUB_RUN_NUMBER.apk"
+          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-v0.6-$GITHUB_RUN_NUMBER.apk"
+          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-v0.6-$GITHUB_RUN_NUMBER.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Miras-Android-v0.5-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Miras-v0.5-${{ github.run_number }}.apk
+          name: Miras-Android-v0.6-${{ github.run_number }}
+          path: miras-android/app/build/outputs/apk/debug/Miras-v0.6-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: miras-v0.5.${{ github.run_number }}
-          name: Miras Android v0.5.${{ github.run_number }}
+          tag_name: miras-v0.6.${{ github.run_number }}
+          name: Miras Android v0.6.${{ github.run_number }}
           body: |
             Miras Android debug APK.
 
-            - App version: 0.5.${{ github.run_number }} (versionCode $((500 + ${{ github.run_number }})))
+            - App version: 0.6.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
             - Built with Android Gradle Plugin 8.6.1
             - JDK 17 / Gradle 8.7 / Android SDK 35
             - Regression suite passed (including 50,000 deterministic campaign simulations)
             - Embedded HTML hash verified against the exact tested source
             - APK archive and Android debug signature verified in CI
             - Debug signing is not a stable production signing identity; updates may require uninstalling a previous debug-signed build.
-          files: miras-android/app/build/outputs/apk/debug/Miras-v0.5-${{ github.run_number }}.apk
+          files: miras-android/app/build/outputs/apk/debug/Miras-v0.6-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
