@@ -12,8 +12,8 @@ android {
         applicationId 'com.miras.oyun'
         minSdk 23
         targetSdk 35
-        versionCode 600 + ciRunNumber
-        versionName "0.6.${ciRunNumber}"
+        versionCode 700 + ciRunNumber
+        versionName "0.7.${ciRunNumber}"
     }
 
     compileOptions {
