@@ -21,7 +21,7 @@ replace_once(
     'one-shot typewriter completion')
 replace_once(
     'function showChoices(sc){',
-    "function canAfford(choice={}){const delta=Number(choice?.effects?.money??0);return !!state&&Number.isFinite(delta)&&(delta>=0||Number(state.cash||0)>=-delta)}\\nfunction showChoices(sc){",
+    "function canAfford(choice={}){const delta=Number(choice?.effects?.money??0);return !!state&&Number.isFinite(delta)&&(delta>=0||Number(state.cash||0)>=-delta)}\nfunction showChoices(sc){",
     'add money affordability guard')
 replace_once(
     "function showChoices(sc){const box=$('choices');box.classList.remove('hidden');",
