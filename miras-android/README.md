@@ -4,14 +4,14 @@ Miras is maintained in this folder as a separate Android project. Other applicat
 
 ## Build and download
 
-The workflow at `.github/workflows/miras-android.yml` restores the game source, applies the verified compatibility fixes, runs the JavaScript regression suite, builds the Android APK, and verifies its package, embedded HTML hash and APK signature.
+The workflow at `.github/workflows/miras-android.yml` restores the game source, applies the verified game and narrative fixes, runs the JavaScript regression suite, builds the Android APK, and verifies its package, embedded HTML hash and APK signature.
 
 After a successful run, download the APK from the corresponding GitHub Release or the Actions artifact named `Miras-Android-v0.5-N` (where `N` is the run number).
 
 ## Technical notes
 
 - Package: `com.miras.oyun`
-- Version: `0.4.0` (version code 4)
+- CI version: `0.5.N` (version code `500 + N`, where `N` is the GitHub Actions run number)
 - Minimum Android: 6.0 (API 23)
 - The current CI output is a debug-signed APK. The signing identity is not stable between GitHub-hosted runners, so an update may require uninstalling the previously installed debug APK. Do not use it as a Play Store production release.
 - Three.js is currently loaded from jsDelivr. The narrative interface works without that CDN, but the 3D scene requires internet access.
@@ -26,3 +26,6 @@ Choices that spend money are disabled when the current cash balance is insuffici
 ## Conditional decisions
 
 Some later decisions require earlier evidence, a family meeting, or a prior conversation with the uncle. Locked choices explain which condition has not yet been met. The decision handler enforces the same rules as the visible buttons.
+
+
+The build workflow uses the versioned compressed patch/test snapshots in `miras-android/patches/patch_game_html.py.gz` and `miras-android/tests/regressions.cjs.gz`; it decompresses them into the CI runner, syntax-checks the patch, and tests the exact HTML embedded in the APK.
