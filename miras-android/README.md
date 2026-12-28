@@ -29,3 +29,6 @@ Some later decisions require earlier evidence, a family meeting, or a prior conv
 
 
 The build workflow uses the versioned compressed patch/test snapshots in `miras-android/patches/patch_game_html.py.gz` and `miras-android/tests/regressions.cjs.gz`; it decompresses them into the CI runner, syntax-checks the patch, and tests the exact HTML embedded in the APK.
+
+
+The final chapter also reports which legacy path was chosen: transparent family foundation, centralized control, or an independent life. CI runs dedicated checks for all three outcomes.

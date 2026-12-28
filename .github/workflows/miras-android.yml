@@ -67,6 +67,8 @@ jobs:
           gzip --decompress --stdout miras-android/patches/patch_game_html.py.gz > /tmp/miras-patch_game_html.py
           python -m py_compile /tmp/miras-patch_game_html.py
           python /tmp/miras-patch_game_html.py miras-android/app/src/main/assets/index.html
+          python -m py_compile miras-android/patches/patch_final_legacy.py
+          python miras-android/patches/patch_final_legacy.py miras-android/app/src/main/assets/index.html
 
       - name: Run JavaScript regression suite
         run: |
@@ -74,6 +76,8 @@ jobs:
           gzip --decompress --stdout miras-android/tests/regressions.cjs.gz > /tmp/miras-regressions.cjs
           node --check /tmp/miras-regressions.cjs
           node /tmp/miras-regressions.cjs miras-android/app/src/main/assets/index.html
+          node --check miras-android/tests/final_legacy_regressions.cjs
+          node miras-android/tests/final_legacy_regressions.cjs miras-android/app/src/main/assets/index.html
 
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
