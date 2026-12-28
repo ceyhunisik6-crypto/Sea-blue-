@@ -21,8 +21,8 @@ replace_once(
     'one-shot typewriter completion')
 replace_once(
     'function showChoices(sc){',
-    "function canAfford(choice={}){const delta=Number(choice?.effects?.money??0);return !!state&&Number.isFinite(delta)&&(delta>=0||Number(state.cash||0)>=-delta)}\nfunction showChoices(sc){",
-    'add money affordability guard')
+    "function choiceLockReason(choice={}){if(!state)return 'Oyun durumu hazır değil.';const req=choice.requires||{};if(Array.isArray(req.anyFlags)&&req.anyFlags.length&&!req.anyFlags.some(k=>!!state.flags?.[k]))return req.reason||'Önce gerekli aile bilgisini edinmelisin.';if(req.flags&&Object.entries(req.flags).some(([k,v])=>state.flags?.[k]!==v))return req.reason||'Önce gerekli koşulu tamamlamalısın.';if(req.anyValues&&!Object.entries(req.anyValues).some(([k,values])=>Array.isArray(values)&&values.includes(state.flags?.[k])))return req.reason||'Önce gerekli gelişmeyi sağlamalısın.';const delta=Number(choice?.effects?.money??0);if(!Number.isFinite(delta))return 'Bu kararın para değeri geçersiz.';if(delta<0&&Number(state.cash||0)<-delta)return `Yetersiz nakit (gerekli ${money(-delta)})`;return ''}\\nfunction canAfford(choice={}){return choiceLockReason(choice)===''}\\nfunction showChoices(sc){",
+    'add requirements and affordability guard')
 replace_once(
     "function showChoices(sc){const box=$('choices');box.classList.remove('hidden');",
     "function showChoices(sc){const box=$('choices');box.replaceChildren();box.classList.remove('hidden');",
@@ -30,7 +30,7 @@ replace_once(
 
 replace_once(
     "const b=document.createElement('button');b.className='choice';b.innerHTML=",
-    "const b=document.createElement('button');const affordable=canAfford(choice);b.className='choice';b.disabled=!affordable;if(!affordable)b.style.opacity='.48';const detail=affordable?choice.detail:`${choice.detail} · Yetersiz nakit (gerekli ${money(-Number(choice.effects.money))})`;b.innerHTML=",
+    "const b=document.createElement('button');const lockReason=choiceLockReason(choice);const affordable=!lockReason;b.className='choice';b.disabled=!affordable;if(!affordable)b.style.opacity='.48';const detail=affordable?choice.detail:`${choice.detail} · ${lockReason}`;b.innerHTML=",
     'disable spending choices without sufficient cash')
 replace_once(
     '${esc(choice.detail)}',
@@ -41,6 +41,26 @@ replace_once(
     'b.onclick=()=>{if(canAfford(choice))choose(sc,choice)};',
     'guard the disabled choice callback')
 replace_once('state.relations[k]||40', 'state.relations[k]??40', 'preserve relation score zero')
+replace_once(
+    "title:'Babanın dosyasını masaya koy',",
+    "title:'Babanın dosyasını masaya koy',requires:{anyFlags:['strangerSeen','initialsFound','ledgerHidden','uncleNervous'],reason:'Önce aile sırrına dair bir kanıt bulmalısın.'},",
+    'gate evidence confrontation behind prior investigation')
+replace_once(
+    "title:'Yönetimi aile üyeleri arasında paylaştır',",
+    "title:'Yönetimi aile üyeleri arasında paylaştır',requires:{flags:{familyMeeting:true},reason:'Bu kararı açmak için önce aile toplantısı çağırmalısın.'},",
+    'require prior family meeting for shared governance')
+replace_once(
+    "title:'Gerçeği aile meclisinde açıklamasını iste',",
+    "title:'Gerçeği aile meclisinde açıklamasını iste',requires:{flags:{familyMeeting:true},reason:'Gerçeği aile meclisinde açıklatmak için önce toplantı düzenlemelisin.'},",
+    'require a family meeting before public confession')
+replace_once(
+    "title:'Onu yeniden aileye kabul et, geçmişi birlikte onar',",
+    "title:'Onu yeniden aileye kabul et, geçmişi birlikte onar',requires:{anyValues:{uncleTruth:['partial','public']},reason:'Amcanla yeniden bağ kurmak için önce onu dinlemeli veya gerçeği açıklatmalısın.'},",
+    'gate reconciliation behind a prior confession')
+replace_once(
+    "title:'Şeffaf bir aile şirketi ve vakıf kur',",
+    "title:'Şeffaf bir aile şirketi ve vakıf kur',requires:{anyValues:{accounts:['audit'],uncleTruth:['public'],familyMeeting:[true]},reason:'Şeffaf bir yapı kurmak için önce denetim, açık itiraf veya aile toplantısı yapmalısın.'},",
+    'gate transparent legacy behind previous transparency work')
 
 replace_once(
     'let state=null, typingTimer=null, audioCtx=null, three=null, scene3d=null, camera=null, renderer=null, actors={}, envGroup=null, rain=null, targetCamera=null, targetLook=null;',

@@ -6,7 +6,7 @@ Miras is maintained in this folder as a separate Android project. Other applicat
 
 The workflow at `.github/workflows/miras-android.yml` restores the game source, applies the verified compatibility fixes, runs the JavaScript regression suite, builds the Android APK, and verifies its package, embedded HTML hash and APK signature.
 
-After a successful run, download the APK from the corresponding GitHub Release or the Actions artifact named `Miras-Android-v0.4-N` (where `N` is the run number).
+After a successful run, download the APK from the corresponding GitHub Release or the Actions artifact named `Miras-Android-v0.5-N` (where `N` is the run number).
 
 ## Technical notes
 
@@ -20,4 +20,9 @@ After a successful run, download the APK from the corresponding GitHub Release o
 
 ## Decision economy
 
-Choices that spend money are disabled when the current cash balance is insufficient. The decision handler checks affordability again so calling the handler directly cannot spend funds the player does not have. CI app versions are `0.4.N`, where `N` is the GitHub Actions run number.
+Choices that spend money are disabled when the current cash balance is insufficient. The decision handler checks affordability again so calling the handler directly cannot spend funds the player does not have. CI app versions are `0.5.N`, where `N` is the GitHub Actions run number.
+
+
+## Conditional decisions
+
+Some later decisions require earlier evidence, a family meeting, or a prior conversation with the uncle. Locked choices explain which condition has not yet been met. The decision handler enforces the same rules as the visible buttons.
