@@ -1,0 +1,95 @@
+name: Build Miras Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'miras-android/**'
+      - '.github/workflows/miras-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and publish Miras APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+
+      - name: Restore original game HTML
+        run: |
+          set -euo pipefail
+          mkdir -p miras-android/app/src/main/assets
+          cat miras-android/payload/index.html.gz.b64.* | base64 --decode | gzip --decompress > miras-android/app/src/main/assets/index.html
+          test -s miras-android/app/src/main/assets/index.html
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          p = Path('miras-android/app/src/main/assets/index.html')
+          data = p.read_text(encoding='utf-8')
+          parser = HTMLParser()
+          parser.feed(data)
+          assert '<html' in data.lower()
+          assert 'three@0.149.0' in data
+          print(f'Restored game HTML: {len(data)} characters')
+          PY
+
+      - name: Build debug APK
+        run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
+
+      - name: Verify APK package and signature
+        run: |
+          set -euo pipefail
+          APK='miras-android/app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.miras.oyun'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          ls -lh "$APK"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Miras-Android-APK
+          path: miras-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: miras-v0.3.${{ github.run_number }}
+          name: Miras Android v0.3.${{ github.run_number }}
+          body: |
+            Miras Android APK.
+
+            - Built with Android Gradle Plugin 8.6.1
+            - JDK 17 / Gradle 8.7 / Android SDK 35
+            - WebView DOM and database storage enabled
+            - Original Miras story demo restored from source payload
+            - APK archive and Android signing verified in CI
+          files: miras-android/app/build/outputs/apk/debug/app-debug.apk
+          prerelease: true
+          overwrite_files: true
