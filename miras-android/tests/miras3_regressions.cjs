@@ -16,6 +16,16 @@ for(const name of names){
 const {MirasWorld:W,MirasConsequences:C,MirasHub:H,Miras3Content:D,Miras3Prose:P,Miras3:E}=window;
 assert.ok(W&&C&&H&&D&&P&&E,'All 3.0 modules are linked in dependency order');
 assert.ok(window.Miras3UI&&typeof window.Miras3UI.renderScene==='function','Miras 3.0 preview UI module is loaded');
+
+const gameHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const uiScriptOrder=['miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-prose.js','miras3-engine.js'];
+let lastScriptIndex=-1;
+for(const scriptName of uiScriptOrder){const nextIndex=gameHtml.indexOf('<script src="'+scriptName+'"></script>');assert.ok(nextIndex>lastScriptIndex,'Miras 3.0 content modules load in dependency order: '+scriptName);lastScriptIndex=nextIndex;}
+assert.ok(gameHtml.includes('window.Miras3UI.openCreator()'),'main menu exposes the Miras 3.0 preview creator');
+assert.ok(gameHtml.includes('function miras3PreviewMode()'),'saved Miras 3.0 preview slots use their own render dispatch');
+assert.ok(gameHtml.includes("saved.gameMode==='miras3-preview'"),'save slots identify Miras 3.0 preview careers without changing legacy saves');
+
+
 assert.equal(P.validate().ok,true,JSON.stringify(P.validate().errors));
 assert.equal(P.validate().openingExpansions,24);
 assert.equal(P.validate().outcomeExpansions,72);
@@ -89,6 +99,22 @@ assert.equal(choices,120,'40 authored chapters × 3 meaningful options each');
 
 
 // Synthetic chapter IDs below isolate publication-gate behavior; they do not count as authored narrative content.
+
+const autoPackLegacy={version:2,slot:40,playerName:'Automatic Pack Gate',firstName:'Auto',lastName:'Gate',age:18,career:{path:'underworld'}};
+const autoPackState=E.startCareer(autoPackLegacy,'underworld');
+const autoPackRoute=D.ROUTES.underworld;
+const autoPackWorld=autoPackRoute.worldIds[0];
+for(let chapterNo=1;chapterNo<=15;chapterNo++){
+ const packet= W.byId[autoPackWorld];
+ const choice={id:'auto_pack_choice_'+chapterNo,critical:true,title:'Pack gate fixture '+chapterNo,detail:'Synthetic unit-test choice, not authored story content.',outcome:'The pack gate test records this synthetic decision without adding a real chapter to the published narrative.',worldPacketId:autoPackWorld,factionId:packet.factionId,exitSeal:{opens:['test:auto_pack_door_'+chapterNo],seals:[]}};
+ const scene={id:'auto_pack_chapter_'+chapterNo,chapter:chapterNo,act:1,title:'Synthetic chapter '+chapterNo,location:'Automated test fixture',env:'city',cast:['player'],turns:[],opening:'Synthetic test scene used only to verify the automatic publication gate.',conflict:'This test scene is not an authored Miras 3.0 story chapter.',choices:[choice]};
+ const committed=E.commitChoice(autoPackLegacy,scene,choice);
+ assert.equal(committed.ok,true,'commitChoice completes synthetic pack gate fixture '+chapterNo);
+ if(chapterNo<15)assert.equal(committed.episodeResult,null,'life hub must stay locked before the fifteenth committed chapter');
+ if(chapterNo===15){assert.equal(committed.episodeResult.ok,true,'the fifteenth real commit event triggers completeReleasePack automatically');assert.equal(autoPackState.hub.unlocked,true,'the automatic release gate opens the life hub');assert.equal(autoPackState.episode.status,'hub');}
+}
+assert.equal(autoPackState.episode.completedChapterIds.length,15,'automatic release gate counts 15 unique committed scene ids');
+
 const releaseLegacy={version:2,slot:3,playerName:'Release Test',firstName:'Release',lastName:'Test',age:18,career:{path:'underworld'}};
 const releaseState=E.startCareer(releaseLegacy,'underworld');
 assert.equal(releaseState.release.packSize,15,'publication pack size is 15 chapters');
