@@ -86,6 +86,52 @@ for(const id of D.ROUTE_IDS){
 }
 assert.equal(choices,72,'24 authored chapters × 3 meaningful options each');
 
+
+const releaseLegacy={version:2,slot:3,playerName:'Release Test',firstName:'Release',lastName:'Test',age:18,career:{path:'underworld'}};
+const releaseState=E.startCareer(releaseLegacy,'underworld');
+assert.equal(releaseState.release.packSize,15,'publication pack size is 15 chapters');
+assert.equal(releaseState.release.publishedThroughChapter,15,'first publication exposes chapters 1–15');
+releaseState.flags.borrowerHasPaid=true;
+releaseState.sceneHistory.push('release_scene_01');
+releaseState.consequenceHistory.push({id:'saved_consequence',status:'pending'});
+for(let i=1;i<=15;i++)E.addChapter(releaseState,{id:'release1_chapter_'+i});
+const firstPack=H.completeReleasePack(releaseState);
+assert.equal(firstPack.ok,true,'first 15-chapter publication unlocks the life hub');
+assert.equal(firstPack.chapterEnd,15);
+assert.equal(firstPack.seasonCompleted,false,'publication completion is not the 40-chapter season finale');
+assert.equal(releaseState.hub.unlocked,true);
+const prematurePack=E.startNextReleasePack(releaseLegacy,15);
+assert.equal(prematurePack.ok,false,'the next 15 chapters cannot open until they are published');
+const secondPack=E.startNextReleasePack(releaseLegacy,30);
+assert.equal(secondPack.ok,true,'the second content publication can be opened');
+assert.equal(secondPack.chapterStart,16);
+assert.equal(secondPack.chapterEnd,30);
+assert.equal(releaseState.episode.chapterNo,16);
+assert.equal(releaseState.episode.completedChapterIds.length,15,'chapter history is preserved across publication updates');
+assert.equal(releaseState.flags.borrowerHasPaid,true,'player flags survive publication updates');
+assert.ok(releaseState.sceneHistory.includes('release_scene_01'),'scene history survives publication updates');
+assert.ok(releaseState.consequenceHistory.some(x=>x.id==='saved_consequence'),'pending consequence history survives publication updates');
+assert.equal(releaseState.hub.unlocked,false,'life hub closes when the new story pack becomes playable');
+for(let i=16;i<=30;i++)E.addChapter(releaseState,{id:'release2_chapter_'+i});
+const secondPackDone=H.completeReleasePack(releaseState);
+assert.equal(secondPackDone.ok,true);
+assert.equal(secondPackDone.chapterEnd,30);
+assert.equal(releaseState.hub.unlocked,true,'life hub returns after the second publication pack');
+const thirdPack=E.startNextReleasePack(releaseLegacy,40);
+assert.equal(thirdPack.ok,true);
+assert.equal(thirdPack.chapterStart,31);
+assert.equal(thirdPack.chapterEnd,40);
+for(let i=31;i<=40;i++)E.addChapter(releaseState,{id:'release3_chapter_'+i});
+const finalPack=H.completeReleasePack(releaseState);
+assert.equal(finalPack.ok,true);
+assert.equal(finalPack.seasonCompleted,true,'the life hub marks the season finale only at chapter 40');
+assert.equal(releaseState.episode.completed,true);
+assert.equal(releaseState.hub.unlocked,true);
+assert.equal(H.nextEpisode(releaseState).episode,2,'the next 40-chapter season starts only after the full season');
+assert.equal(releaseState.episode.completedChapterIds.length,0);
+assert.equal(releaseState.release.currentPack,1);
+assert.equal(releaseState.release.publishedThroughChapter,15,'new season starts with its first 15-chapter release');
+
 const underworldLegacy={version:2,slot:1,playerName:'Ali Kaya',firstName:'Ali',lastName:'Kaya',age:18,career:{path:'underworld'}};
 const m=E.startCareer(underworldLegacy,'underworld');
 const u=D.ROUTES.underworld;
