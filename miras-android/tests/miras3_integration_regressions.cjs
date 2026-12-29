@@ -28,6 +28,28 @@ assert.ok(W&&H&&D&&E&&Eco&&G&&Save&&I,'all Miras 3.1 integration modules loaded'
 const audit=I.validate();
 assert.equal(audit.ok,true,'all chapter 11–15 authored turns, world contracts and graph references validate: '+audit.errors.join(' | '));
 assert.equal(audit.authoredScenes,40,'eight careers each have five authored character scenes');
+assert.equal(audit.personalizedScenes,120,'all 120 scenes have a unique character-owned question and continuity card');
+assert.equal(audit.personalizedChoices,360,'all 360 choices persist a unique story branch trace');
+const questionIds=new Set(),branchIds=new Set();
+for(const routeId of D.ROUTE_IDS){
+ const route=D.ROUTES[routeId];
+ for(const scene of route.chapters){
+  assert.ok(scene.question&&scene.questionId&&scene.questionOwner,scene.id+' exposes a character-owned central question');
+  assert.ok(route.cast[scene.questionOwner],scene.id+' question owner belongs to the career cast');
+  assert.ok(scene.continuity&&scene.continuity.returningNames,scene.id+' has a continuity card');
+  assert.ok(!questionIds.has(scene.questionId),'scene question IDs are globally unique: '+scene.questionId);
+  questionIds.add(scene.questionId);
+  for(const choice of scene.choices){
+   assert.ok(choice.storyEffect&&choice.storyEffect.branchKey,choice.id+' writes a branch trace');
+   assert.ok(choice.storyEffect.flags['m31_choice_'+choice.id],choice.id+' writes a stable choice flag');
+   assert.ok(!branchIds.has(choice.storyEffect.branchKey),'branch keys are unique: '+choice.storyEffect.branchKey);
+   branchIds.add(choice.storyEffect.branchKey);
+   assert.ok(choice.outcome&&choice.outcome.trim().length>20,choice.id+' has an authored outcome');
+  }
+ }
+}
+assert.equal(questionIds.size,120);
+assert.equal(branchIds.size,360);
 
 const allLines=new Set();
 for(const routeId of D.ROUTE_IDS){
