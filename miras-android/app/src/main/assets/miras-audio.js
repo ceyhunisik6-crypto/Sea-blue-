@@ -95,7 +95,8 @@
     ambience(state.scene);if(weather==='rain')startRain();else stopRain();
   }
   function setEnabled(on){
-    state.enabled=!!on;
+    const next=!!on,changed=state.enabled!==next;state.enabled=next;
+    if(!changed)return;
     if(!state.enabled){walk(false);stopRain();if(state.ambienceGain&&state.ctx)state.ambienceGain.gain.setTargetAtTime(.0001,state.ctx.currentTime,.08)}
     else if(state.unlocked){ambience(state.scene)}
   }
