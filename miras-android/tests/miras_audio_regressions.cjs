@@ -7,7 +7,7 @@ class Param{constructor(){this.value=0}setValueAtTime(v){this.value=v}linearRamp
 class Node{constructor(){this.gain=new Param();this.frequency=new Param();this.type='';this.buffer=null;this.loop=false}connect(){}disconnect(){}start(){}stop(){}}
 class Ctx{constructor(){this.state='suspended';this.sampleRate=8000;this.currentTime=1;this.destination=new Node()}createGain(){return new Node()}createOscillator(){return new Node()}createBufferSource(){return new Node()}createBiquadFilter(){return new Node()}createBuffer(ch,len){return {getChannelData(){return new Float32Array(len)}}}async resume(){this.state='running'}async suspend(){this.state='suspended'}}
 const listeners={},timers=new Set();
-const win={AudioContext:Ctx,addEventListener(n,fn){listeners[n]=fn},removeEventListener(n){delete listeners[n]};
+const win={AudioContext:Ctx,addEventListener(n,fn){listeners[n]=fn},removeEventListener(n){delete listeners[n]}};
 const doc={hidden:false,addEventListener(){}};
 const sandbox={window:win,document:doc,setInterval(fn,ms){timers.add(ms);return ms},clearInterval(id){timers.delete(id)},setTimeout(fn){fn();return 1},clearTimeout(){}};
 vm.createContext(sandbox);vm.runInContext(src,sandbox,{timeout:5000});
