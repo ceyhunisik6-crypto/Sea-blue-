@@ -88,6 +88,7 @@ for(const id of D.ROUTE_IDS){
 assert.equal(choices,96,'32 authored chapters × 3 meaningful options each');
 
 
+// Synthetic chapter IDs below isolate publication-gate behavior; they do not count as authored narrative content.
 const releaseLegacy={version:2,slot:3,playerName:'Release Test',firstName:'Release',lastName:'Test',age:18,career:{path:'underworld'}};
 const releaseState=E.startCareer(releaseLegacy,'underworld');
 assert.equal(releaseState.release.packSize,15,'publication pack size is 15 chapters');
