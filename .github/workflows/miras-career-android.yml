@@ -62,7 +62,7 @@ jobs:
           assert 'CAREER_STORY' in html and 'MIRAS_MINI' in html
           assert 'three.min.js' in html
           assert 'miras-audio.js' in html and 'miras-narrative.js' in html and 'miras-cinematic.css' in html
-          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-prose.js','miras3-engine.js'):
+          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-prose.js','miras3-engine.js','miras3-ui.js'):
               assert f'<script src="{name}"></script>' in html, f'Missing loaded Miras 3 module: {name}'
           assert 'https://' not in html and 'http://' not in html
           assets = Path('miras-android/app/src/main/assets')
@@ -102,7 +102,7 @@ jobs:
           node --check miras-android/app/src/main/assets/miras-narrative.js
           node --check miras-android/tests/miras_narrative_regressions.cjs
           node --check miras-android/tests/miras3_regressions.cjs
-          for module in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-prose.js miras3-engine.js; do node --check "miras-android/app/src/main/assets/$module"; done
+          for module in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-prose.js miras3-engine.js miras3-ui.js; do node --check "miras-android/app/src/main/assets/$module"; done
 
       - name: Run career simulation regression suite
         run: |
