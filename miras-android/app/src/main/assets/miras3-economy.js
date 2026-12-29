@@ -79,7 +79,7 @@
   return {ok:true,requested:original,paid:round(paid),arrears:round(due),ruinTriggered:false,netWorth:netWorth(m)};
  }
  function recordSevereCost(m,amount,reason,eventId){
-  const e=ensure(m);const liquidity=num(e.liquidCash)+num(e.bankBalance),monthly=Math.max(1,num(m.hub&&m.hub.finance&&m.hub.finance.monthlyExpenses));
+  const e=ensure(m);const liquidity=num(e.liquidCash)+num(e.bankBalance)+num(e.vaultReserve),monthly=Math.max(1,num(m.hub&&m.hub.finance&&m.hub.finance.monthlyExpenses));
   if(liquidity>monthly*1.25)return {ok:true,fragile:false,chain:0};
   e.ruin.severeCostChain.push({id:String(eventId||'severe_'+e.ruin.severeCostChain.length),amount:round(amount),reason:String(reason||'Ağır maliyet'),turn:Number(m.timeline&&m.timeline.sceneAdvances)||0});
   e.ruin.severeCostChain=e.ruin.severeCostChain.slice(-3);
