@@ -17,7 +17,7 @@ let tid=0;const timers=new Map();
 const sandbox={window,document,localStorage,console,setInterval(){return ++tid},clearInterval(){},setTimeout(fn){const id=++tid;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},requestAnimationFrame(){return 0},performance:{now(){return 0}},confirm(){return true},alert(){},Intl,Date,Math,JSON,Number,String,Object,Array,Map,Set,Float32Array};
 vm.createContext(sandbox);
 const expose =
-"globalThis.__MIRAS_TEST__={CAREERS,CAREER_STORY,MIRAS_MINI,DISTRICT_DEFS,FACTION_DEFS,initialCareerState,applyCareerEffects,evaluateCareerState,rankUpCareer,careerChoiceLockReason,calculateCareerEnding,ensureWorldState,syncDistricts,applyWorldEffects,makeMiniEvent,miniChoices,takeNextMiniEvent,renderCityManagement,renderPowerCouncil,renderPropertyManagement,renderCareerMiniEvent,renderCareerScene,setState:v=>{state=v},getState:()=>state,getSagaCount:()=>CAREER_STORY.length,finishGame};";
+"globalThis.__MIRAS_TEST__={CAREERS,CAREER_STORY,MIRAS_BEATS,MIRAS_MINI,DISTRICT_DEFS,FACTION_DEFS,initialCareerState,applyCareerEffects,evaluateCareerState,rankUpCareer,careerChoiceLockReason,calculateCareerEnding,ensureWorldState,syncDistricts,applyWorldEffects,makeMiniEvent,miniChoices,takeNextMiniEvent,renderCityManagement,renderPowerCouncil,renderPropertyManagement,renderCareerMiniEvent,renderCareerScene,setState:v=>{state=v},getState:()=>state,getSagaCount:()=>CAREER_STORY.length,finishGame};";
 vm.runInContext(source+expose,sandbox,{timeout:20000});
 const api=sandbox.__MIRAS_TEST__;
 assert.ok(api,'test API is available');
@@ -42,4 +42,13 @@ s=api.initialCareerState(1,'Test','Player','politics','wealthy','male');api.setS
 s=api.initialCareerState(1,'Test','Player','underworld','middle','male');api.setState(s);api.applyCareerEffects({effects:{money:3000,law:{heat:42},flags:{bribeAccepted:true}}});assert.ok(api.getState().law.heat>=42);assert.ok(api.getState().flags.bribeAccepted);api.applyCareerEffects({effects:{law:{heat:50},life:{health:-18},flags:{streetFight:true}}});assert.ok(api.getState().law.investigation);assert.ok(api.getState().life.health<100);
 assert.equal(api.CAREER_STORY.at(-1).age,45);assert.equal(typeof api.calculateCareerEnding,'function');
 assert.match(html,/function renderCareerSceneCore\(/);assert.match(html,/function renderCareerMiniEvent\(/);assert.match(html,/function renderCityManagement\(/);assert.match(html,/function renderPowerCouncil\(/);assert.match(html,/function renderPropertyManagement\(/);assert.match(html,/sprite-leg-front/);assert.match(html,/actor-walk-arrive/);
+const wordCount=v=>(String(v||'').match(/[\\p{L}\\p{N}’'-]+/gu)||[]).length;
+const chapterWords=api.CAREER_STORY.map(scene=>wordCount(typeof scene.text==='function'?scene.text(sampleState):scene.text));
+const choiceSignatures=api.CAREER_STORY.map(scene=>scene.choices.map(c=>String(c.title||'').trim().toLowerCase()).join(' | '));
+const repeatedChoiceSets=choiceSignatures.length-new Set(choiceSignatures).size;
+api.setState(sampleState);api.ensureWorldState();
+const miniWords=Array.from({length:200},(_,i)=>wordCount(api.makeMiniEvent(i).text));
+const beatWords=api.MIRAS_BEATS.map(b=>wordCount(b.text));
+console.log('CONTENT AUDIT: chapter prose avg='+((chapterWords.reduce((a,b)=>a+b,0)/chapterWords.length)||0).toFixed(1)+' words; mini-event avg='+((miniWords.reduce((a,b)=>a+b,0)/miniWords.length)||0).toFixed(1)+' words; saga beat avg='+((beatWords.reduce((a,b)=>a+b,0)/beatWords.length)||0).toFixed(1)+' words; repeated main choice sets='+repeatedChoiceSets+'.');
+if(repeatedChoiceSets)console.warn('CONTENT WARNING: repeated choice triplets detected; this report is informational until the eight route packs replace the shared legacy story.');
 console.log('PASS: 8 careers, 72 main chapters, 200 mini-events, 8 districts, 6 factions, 720000 simulated main decisions, city/political/economy/relationship/legal/conflict checks.');
