@@ -1,6 +1,6 @@
 # MIRAS 3.1 — Data Contracts and Save Schema
 
-**Status:** Normative schema proposal for implementation. No existing production save is modified by this document.
+**Status:** Normative schema with runtime adapters implemented for the current Miras 3 save; full storage round-trip validation remains open. Migration tests run on cloned data and do not modify the source object.
 
 ## 1. Root save envelope
 
@@ -248,3 +248,12 @@ Migration functions are pure and version-stepped:
 - Unknown newer versions are read-only; never downgrade them.
 
 Migration must run on a clone. It returns `{ ok, migratedSave, errors, warnings, sourceVersion, targetVersion, checksum }`. Persist to a new storage key first. Keep the source key until reload validation succeeds.
+
+
+## 9. Runtime implementation notes
+
+The current Miras 3.1 runtime keeps the original Miras 3 `resources` and `hub` objects as the compatibility source while adding `m.economy`, `m.storyGraph` and `m.characters`. `Miras3SaveAdapter.migrateSave` is copy-on-write and is called from `migrateStorySave`. The source record is preserved; old schema data is not deleted.
+
+The current legacy bridge covers liquid cash, dirty money, bank balance, debts, heat, stains, leverage, loyalty, property, business, vehicle and investment summaries. New fields such as vault reserve, restricted reserve, grudges, scars and ruin evidence live in the new economy object.
+
+Important boundary: the save-adapter regression tests prove pure migration and source preservation. They do not yet prove an Android localStorage reload, crash recovery or full device-level save/restore cycle. Do not claim those as complete until an emulator/device persistence test passes.
