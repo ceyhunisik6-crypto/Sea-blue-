@@ -136,13 +136,13 @@ jobs:
           unzip -p "$APK" assets/THREE-LICENSE.txt | grep -F 'The MIT License'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk"
-          sha256sum "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-$GITHUB_RUN_NUMBER.apk" | tee /tmp/miras-career-apk.sha
-          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-$GITHUB_RUN_NUMBER.apk"
+          sha256sum "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk" | tee /tmp/miras-career-apk.sha
+          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Miras-Kariyer-Android-v1.1-${{ github.run_number }}
+          name: Miras-Kariyer-Android-v2.0-${{ github.run_number }}
           path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
@@ -153,7 +153,7 @@ jobs:
           tag_name: miras-kariyer-v2.0.${{ github.run_number }}
           name: Miras Kariyer Android v2.0.${{ github.run_number }}
           body: |
-            Standalone Miras Career simulation Android APK.
+            Standalone Miras 2.0 cinematic preview Android APK.
 
             - App ID: com.miras.kariyer (installs alongside the earlier Miras app)
             - Version: 2.0.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
@@ -165,6 +165,6 @@ jobs:
             - Embedded HTML source hash, scene assets, APK archive and Android debug signature verified
             - Debug-signed test build; signing is not a stable Play Store release identity. Keep the previous Miras app installed.
 
-          files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-${{ github.run_number }}.apk
+          files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
