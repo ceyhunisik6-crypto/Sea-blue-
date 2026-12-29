@@ -92,7 +92,7 @@
   let episodeResult=null;
   const releaseEnd=Number(m.release&&m.release.currentPackEnd)||m.episode.expectedChapters;
   if(m.episode.completedChapterIds.length>=releaseEnd)episodeResult=root.MirasHub.completeReleasePack(m);
-  return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
+  return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,narrativeResult:clone(narrativeResult),activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
  }
  function visibleTurns(m,scene){
   return (scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
