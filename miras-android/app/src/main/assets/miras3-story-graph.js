@@ -47,7 +47,7 @@
    const id=eventId+'::echo';
    if(!g.pendingEchoes.some(x=>x.id===id)&&!g.echoHistory.some(x=>x.id===id))g.pendingEchoes.push({id,sourceSceneId:scene.id,sourceChoiceId:choice.id,triggerAtAdvance:Number(m.timeline&&m.timeline.sceneAdvances||0)+delay,turn:clone(fx.delayedTurn),status:'pending',branchKey:fx.branchKey||null});
   }
-  g.decisionJournal.push({id:eventId,sceneId:scene.id,choiceId:choice.id,title:choice.title,branchKey:fx.branchKey||null,questionOwner:scene.questionOwner||null,atAdvance:Number(m.timeline&&m.timeline.sceneAdvances||0),stainsAdd:clone(fx.stainsAdd||[]),grudgesAdd:clone(fx.grudgesAdd||[]),exitSeal:clone(seal)});
+  g.decisionJournal.push({id:eventId,sceneId:scene.id,choiceId:choice.id,title:choice.title,branchKey:fx.branchKey||null,narrativeType:fx.narrativeType||null,questionOwner:scene.questionOwner||null,atAdvance:Number(m.timeline&&m.timeline.sceneAdvances||0),stainsAdd:clone(fx.stainsAdd||[]),grudgesAdd:clone(fx.grudgesAdd||[]),exitSeal:clone(seal)});
   return {ok:true,applied:true,branchKey:fx.branchKey||null,grudgesAdded:clone(fx.grudgesAdd||[])};
  }
  function nextScene(route,m){
