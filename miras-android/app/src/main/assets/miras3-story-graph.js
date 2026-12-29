@@ -20,9 +20,13 @@
   const e=m.economy;
   e.stain=[...new Set([...(e.stain||[]),...(fx.stainsAdd||[])])];
   e.grudges=e.grudges||[];
+  (fx.grudgesAdd||[]).forEach(row=>{if(row&&row.id&&!e.grudges.some(x=>x.id===row.id))e.grudges.push(clone(row))});
   if(fx.grudge&&!e.grudges.some(x=>x.id===fx.grudge.id))e.grudges.push(clone(fx.grudge));
   e.loyalty=e.loyalty||{};
   Object.keys(fx.loyalty||{}).forEach(k=>{e.loyalty[k]=Math.max(-100,Math.min(100,(Number(e.loyalty[k])||0)+Number(fx.loyalty[k]||0)))});
+  m.characters=m.characters||{relationships:{},grudges:[],knowledge:{},secrets:{}};
+  m.characters.relationships=m.characters.relationships||{};
+  Object.keys(fx.relationships||{}).forEach(k=>{m.characters.relationships[k]=Math.max(0,Math.min(100,(Number(m.characters.relationships[k])||50)+Number(fx.relationships[k]||0)))});
   const seal=fx.exitSeal||{};
   (seal.unlocks||[]).forEach(x=>{if(!g.openDoors.includes(x))g.openDoors.push(x);g.sealedDoors=g.sealedDoors.filter(y=>y!==x)});
   (seal.locksForever||[]).forEach(x=>{if(!g.sealedDoors.includes(x))g.sealedDoors.push(x);g.openDoors=g.openDoors.filter(y=>y!==x)});
@@ -33,8 +37,8 @@
    const id=eventId+'::echo';
    if(!g.pendingEchoes.some(x=>x.id===id)&&!g.echoHistory.some(x=>x.id===id))g.pendingEchoes.push({id,sourceSceneId:scene.id,sourceChoiceId:choice.id,triggerAtAdvance:Number(m.timeline&&m.timeline.sceneAdvances||0)+delay,turn:clone(fx.delayedTurn),status:'pending',branchKey:fx.branchKey||null});
   }
-  g.decisionJournal.push({id:eventId,sceneId:scene.id,choiceId:choice.id,title:choice.title,branchKey:fx.branchKey||null,atAdvance:Number(m.timeline&&m.timeline.sceneAdvances||0),stainsAdd:clone(fx.stainsAdd||[]),exitSeal:clone(seal)});
-  return {ok:true,applied:true,branchKey:fx.branchKey||null};
+  g.decisionJournal.push({id:eventId,sceneId:scene.id,choiceId:choice.id,title:choice.title,branchKey:fx.branchKey||null,questionOwner:scene.questionOwner||null,atAdvance:Number(m.timeline&&m.timeline.sceneAdvances||0),stainsAdd:clone(fx.stainsAdd||[]),grudgesAdd:clone(fx.grudgesAdd||[]),exitSeal:clone(seal)});
+  return {ok:true,applied:true,branchKey:fx.branchKey||null,grudgesAdded:clone(fx.grudgesAdd||[])};
  }
  function nextScene(route,m){
   const g=ensure(m),done=new Set(m.episode&&m.episode.completedChapterIds||[]);
