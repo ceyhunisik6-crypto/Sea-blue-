@@ -1,5 +1,5 @@
 /* MIRAS 3.0 — authored route identities and first vertical-slice chapters.
- * Status is intentionally explicit: 3 of 40 chapters per route are authored here.
+ * The base route data defines three chapters; pack1 additions append chapter four per route.
  */
 (function(root){
  'use strict';
@@ -387,7 +387,7 @@
    });
    if(route.episodeArcs.length!==5)errors.push(id+': 40-chapter season requires five authored eight-chapter acts');
   });
-  return {ok:errors.length===0&&lineConflicts.length===0,errors,lineConflicts,routeCount:ROUTE_IDS.length,authoredChapters:allChapters().length,plannedSeasonChapters:ROUTE_IDS.length*40,contentStatus:'vertical-slice-3-of-40-per-route'};
+  return {ok:errors.length===0&&lineConflicts.length===0,errors,lineConflicts,routeCount:ROUTE_IDS.length,authoredChapters:allChapters().length,plannedSeasonChapters:ROUTE_IDS.length*40,contentStatus:'vertical-slice-4-of-40-per-route'};
  }
  root.Miras3Content={ROUTES,ROUTE_IDS,ENVIRONMENTS,allChapters,validate};
 })(window);
