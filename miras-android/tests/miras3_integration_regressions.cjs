@@ -199,6 +199,10 @@ for(const routeId of D.ROUTE_IDS){
    const legacy={version:2,slot:1,playerName:'Hikâye Testi',firstName:'Hikâye',lastName:'Testi',age:18};
    const m=E.startCareer(legacy,routeId);
    m.episode.completedChapterIds=route.chapters.filter(ch=>ch.chapter<scene.chapter).map(ch=>ch.id);
+   // This loop validates a choice's mutation effects in isolation; premium lock/unlock reachability is tested separately below.
+   Object.assign(m.flags,choice.requires&&choice.requires.flags||{});
+   if(choice.requires&&choice.requires.requiredSceneIds)m.sceneHistory=choice.requires.requiredSceneIds.slice();
+   if(choice.requires&&choice.requires.sceneId)m.sceneHistory.push(choice.requires.sceneId);
    const result=E.commitChoice(legacy,scene,choice);
    assert.equal(result.ok,true,routeId+'/'+scene.chapter+' authored decision commits: '+choice.title);
    const scenePeople=scene.cast.filter(id=>id!=='player');
