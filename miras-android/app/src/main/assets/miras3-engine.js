@@ -95,10 +95,20 @@
   return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,narrativeResult:clone(narrativeResult),activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
  }
  function visibleTurns(m,scene){
-  return (scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
+  const turns=(scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
+  if(root.Miras3CharacterArcs){
+   const route=root.Miras3Content&&root.Miras3Content.ROUTES[m&&m.careerId];
+   if(route)turns.push(...root.Miras3CharacterArcs.sceneTurns(m,route,scene));
+  }
+  return turns;
  }
  function availableChoices(m,scene){
-  return (scene.choices||[]).map(c=>({choice:c,available:req(c,m).ok,reason:req(c,m).reason}));
+  const route=root.Miras3Content&&root.Miras3Content.ROUTES[m&&m.careerId];
+  return (scene.choices||[]).map(c=>{
+   const requirement=req(c,m);
+   const arc=root.Miras3CharacterArcs&&route?root.Miras3CharacterArcs.choiceAvailability(m,route,scene,c):{ok:true,reason:''};
+   return {choice:c,available:requirement.ok&&arc.ok,reason:requirement.reason||arc.reason||''};
+  });
  }
  function startNextEpisode(legacyState){
   const m=legacyState&&legacyState.miras3;if(!m)throw new Error('Miras 3.0 save missing');
