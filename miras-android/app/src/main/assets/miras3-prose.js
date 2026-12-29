@@ -1,4 +1,4 @@
-/* MIRAS 3.0 — authored long-form prose pass for the first 24 chapter slice. */
+/* MIRAS 3.0 — authored long-form prose pass for the first 24 base chapters; pack one adds eight more. */
 (function(root){
  'use strict';
  const OPENINGS={
