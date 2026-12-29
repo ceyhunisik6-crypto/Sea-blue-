@@ -4,6 +4,7 @@
  const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
  function startCareer(legacyState,careerId){
   if(!legacyState)throw new Error('Legacy save object is required');
+  if(legacyState.miras3&&legacyState.miras3.enabled){if(legacyState.miras3.careerId===careerId)return legacyState.miras3;throw new Error('An existing Miras 3 career occupies this save. Use a separate career slot to start another route.')}
   const route=root.Miras3Content&&root.Miras3Content.ROUTES[careerId];
   if(!route)throw new Error('Unknown Miras 3.0 career: '+careerId);
   const base=root.MirasWorld.createState(careerId,route.initialResources.cleanMoney);
@@ -52,7 +53,10 @@
  function commitChoice(legacyState,scene,choice){
   const m=legacyState&&legacyState.miras3;
   if(!m||!m.enabled)throw new Error('Miras 3.0 career is not initialized');
+  if(m.episode.status==='hub')return {ok:false,reason:'Bu sezon tamamlandı. Yaşam merkezinden sonraki sezona geçmelisin.'};
+  if(scene&&m.episode.completedChapterIds.includes(scene.id))return {ok:false,reason:'Bu bölüm daha önce tamamlandı; seçimin tekrar uygulanamaz.'};
   if(!scene||!choice||!scene.choices||!scene.choices.some(c=>c.id===choice.id))throw new Error('Choice does not belong to the active scene');
+  if(!choice.worldPacketId||!root.MirasWorld.byId[choice.worldPacketId])return {ok:false,reason:'Bu seçim için tanımlı kariyer dünyası bulunamadı.'};
   const check=req(choice,m);if(!check.ok)return {ok:false,reason:check.reason};
   if(root.MirasConsequences){const audit=root.MirasConsequences.validateChoice(choice);if(audit.length)throw new Error(audit.join('; '))}
   const effect=choice.effects||{};
