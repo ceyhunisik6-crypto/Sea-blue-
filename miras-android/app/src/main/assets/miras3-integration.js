@@ -450,7 +450,7 @@
      const oldTurn=oldPending&&oldPending.event&&(oldPending.event.turns||[])[0];
      const effect={
       branchKey:routeId+'.'+suffix+'.'+choice.id,
-      flags,stainsAdd:stains,loyalty,grudgesAdd,
+      flags,stainsAdd:stains,loyalty,relationships:relationshipChanges,grudgesAdd,
       exitSeal:{unlocks:clone(oldSeal.opens||oldSeal.unlocks||[]),locksForever:clone(oldSeal.seals||oldSeal.locksForever||[])}
      };
      if(Number(ch.chapter)>=11&&Number(ch.chapter)<=15){
@@ -494,7 +494,8 @@
  function afterChoice(m,scene,choice){
   if(root.Miras3StoryGraph)root.Miras3StoryGraph.applyChoice(m,scene,choice);
   if(root.Miras3Economy)root.Miras3Economy.syncFromLegacy(m);
-  return {ok:true,branchKey:choice&&choice.storyEffect&&choice.storyEffect.branchKey||null};
+  const affected=[...new Set([scene&&scene.questionOwner,...(choice&&choice.storyEffect&&choice.storyEffect.grudgesAdd||[]).map(x=>x.personId)].filter(Boolean))];
+  return {ok:true,branchKey:choice&&choice.storyEffect&&choice.storyEffect.branchKey||null,affectedCharacters:affected,questionOwner:scene&&scene.questionOwner||null};
  }
  function protectHubCashflow(){
   if(!root.MirasHub||root.MirasHub.__miras31CashflowGuard)return;
