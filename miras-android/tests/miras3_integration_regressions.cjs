@@ -12,7 +12,7 @@ const modules=[
  'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js',
  'miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js',
  'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
- 'miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-depth-authored-a.js','miras3-depth-authored-b.js','miras3-depth-authored-c.js','miras3-integration.js','miras3-engine.js'
+ 'miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-depth-authored-a.js','miras3-depth-authored-b.js','miras3-depth-authored-c.js','miras3-depth-authored-d.js','miras3-integration.js','miras3-engine.js'
 ];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
@@ -327,6 +327,9 @@ assert.equal(window.Miras3PremiumChoices.choiceCount,6,'six special premium choi
 assert.equal(window.Miras3DepthAuthoredA.applied,80,'underworld, law, public-service and athlete chapters receive 40 authored depth expansions');
 assert.equal(window.Miras3DepthAuthoredB.applied,80,'commerce, corporate, creator and politics chapters receive 40 authored depth expansions');
 assert.equal(window.Miras3DepthAuthoredC.applied,6,'all six premium branches receive bespoke aftermath prose');
+assert.equal(window.Miras3DepthAuthoredD.openings,11,'eleven short scene openings receive route-specific continuity');
+assert.equal(window.Miras3DepthAuthoredD.outcomes,98,'ninety-eight short choice outcomes receive route-specific consequences');
+assert.equal(window.Miras3DepthAuthoredD.audit.ok,true,'all 120 scenes and 360 base choice outcomes meet the full narrative depth contract');
 const proseAudit=window.Miras3Prose.validate();
 assert.equal(proseAudit.ok,true,'every chapter opening has 180+ words and every choice outcome has 75+ words: '+proseAudit.errors.join(' | '));
 
