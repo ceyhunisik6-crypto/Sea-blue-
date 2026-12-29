@@ -13,8 +13,8 @@ android {
         applicationId 'com.miras.kariyer.preview'
         minSdk 23
         targetSdk 36
-        versionCode 2000 + ciRunNumber
-        versionName "2.0.${ciRunNumber}"
+        versionCode 3000 + ciRunNumber
+        versionName "3.0.${ciRunNumber}"
     }
 
     compileOptions {
