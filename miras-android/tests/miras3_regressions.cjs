@@ -25,6 +25,15 @@ for(const scriptName of uiScriptOrder){const nextIndex=gameHtml.indexOf('<script
 assert.ok(gameHtml.includes('window.Miras3UI.openCreator()'),'main menu exposes the Miras 3.0 preview creator');
 assert.ok(gameHtml.includes('function miras3PreviewMode()'),'saved Miras 3.0 preview slots use their own render dispatch');
 assert.ok(gameHtml.includes("saved.gameMode==='miras3-preview'"),'save slots identify Miras 3.0 preview careers without changing legacy saves');
+assert.ok(gameHtml.includes('<script src="miras3-ui.js"></script>')&&gameHtml.includes('<script src="miras3-life-hub.js"></script>'),'preview and life hub UI scripts are included in the Android page');
+assert.ok(gameHtml.indexOf('<script src="miras3-ui.js"></script>')<gameHtml.indexOf('<script src="miras3-life-hub.js"></script>'),'life hub loads after preview UI');
+assert.ok(window.Miras3UI&&window.Miras3LifeHub,'both user-facing Miras 3.0 UI modules are loaded');
+sandbox.state={gameMode:'miras3-preview',miras3:{enabled:true,hub:{unlocked:false}}};
+assert.equal(window.Miras3LifeHub.isUnlocked(),false,'life hub remains locked before release-pack completion');
+sandbox.state.miras3.hub.unlocked=true;
+assert.equal(window.Miras3LifeHub.isUnlocked(),true,'life hub is gated by the saved release completion state');
+sandbox.state={};
+
 
 
 assert.equal(P.validate().ok,true,JSON.stringify(P.validate().errors));
