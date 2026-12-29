@@ -79,7 +79,8 @@ for(const routeId of D.ROUTE_IDS){
   assert.equal(scene.dialogueAuthoredBy,'miras3-1-character-pack',scene.id+' must use hand-authored character dialogue');
   assert.ok(scene.question&&scene.question===scene.conflict,scene.id+' has a route-specific central question');
   assert.equal(scene.turns.length,3,scene.id+' has three character turns');
-  assert.equal(scene.choices.length,3,scene.id+' has three authored decisions');
+  const premiumCount=scene.choices.filter(choice=>!!choice.storyKind).length;
+   assert.equal(scene.choices.length,3+premiumCount,scene.id+' keeps three authored decisions and only explicitly gated premium additions');
   for(const turn of scene.turns){
    assert.ok(route.cast[turn.speaker],scene.id+' speaker belongs to this career cast: '+turn.speaker);
    const key=turn.line.trim().toLocaleLowerCase('tr-TR');
