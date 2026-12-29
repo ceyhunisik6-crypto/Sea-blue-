@@ -79,7 +79,7 @@
   if(!req)return {ok:true,reason:''};
   const m=state&&state.miras3||state||{},r=m.resources||{};
   for(const k of Object.keys(req.flags||{}))if((m.flags||{})[k]!==req.flags[k])return {ok:false,reason:'Önceki kararın gerekli koşulu henüz oluşmadı.'};
-  if(req.anyFlags&&!req.anyFlags.some(k=>(m.flags||{})[k]===true))return {ok:false,reason:'Gerekli geçmiş kararların hiçbirine sahip değilsin.'};
+  if(req.anyFlags&&req.anyFlags.length&&!req.anyFlags.some(k=>(m.flags||{})[k]===true))return {ok:false,reason:'Gerekli geçmiş kararların hiçbirine sahip değilsin.'};
   if(req.requiredStains&&!req.requiredStains.every(k=>(r.stain||[]).includes(k)))return {ok:false,reason:'Bu kapı için geçmişindeki ilgili iz bulunmuyor.'};
   if(req.forbiddenStains&&req.forbiddenStains.some(k=>(r.stain||[]).includes(k)))return {ok:false,reason:'Geçmişindeki bir iz bu kapıyı kapatıyor.'};
   if(req.minCleanMoney!=null&&num(r.cleanMoney)<num(req.minCleanMoney))return {ok:false,reason:'Yasal bakiyen bu karar için yeterli değil.'};
@@ -88,6 +88,8 @@
   if(req.minLeverage){for(const k of Object.keys(req.minLeverage))if(num((r.leverage||{})[k])<num(req.minLeverage[k]))return {ok:false,reason:'Gerekli koz elinde değil.'}}
   if(req.minLoyalty){for(const k of Object.keys(req.minLoyalty))if(num((r.loyalty||{})[k])<num(req.minLoyalty[k]))return {ok:false,reason:'Bu grubun güvenini henüz kazanmadın.'}}
   if(req.maxDebt!=null&&totalDebt(m)>num(req.maxDebt))return {ok:false,reason:'Açık borcun bu karar için fazla yüksek.'};
+  if(req.minimumDebt!=null&&totalDebt(m)<num(req.minimumDebt))return {ok:false,reason:'Gerekli borç ilişkisi henüz oluşmadı.'};
+  if(req.requiredSceneIds&&req.requiredSceneIds.some(id=>!(m.sceneHistory||[]).includes(id)))return {ok:false,reason:'Bu dünya henüz hikâyende açılmadı.'};
   if(req.sceneId&&!((m.sceneHistory||[]).includes(req.sceneId)))return {ok:false,reason:'Önce ilgili sahneyi yaşamış olmalısın.'};
   return {ok:true,reason:''};
  }
