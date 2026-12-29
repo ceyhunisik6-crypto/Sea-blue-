@@ -13,8 +13,8 @@ android {
         applicationId 'com.miras.kariyer'
         minSdk 23
         targetSdk 35
-        versionCode 1100 + ciRunNumber
-        versionName "1.1.${ciRunNumber}"
+        versionCode 2000 + ciRunNumber
+        versionName "2.0.${ciRunNumber}"
     }
 
     compileOptions {
