@@ -1,7 +1,7 @@
 # MİRAS 3.0 — Yaşam, Kariyer ve Nedensel Hikâye Üretim Kitabı
 
 **Durum:** Üretim adayı / oynanabilir mimari dikey dilimi.  
-**Kapsam notu:** Bu branch'te 8 ayrı kariyer kimliği, 24 kurum/aile dünyası, 24 ayrıntılı açılış bölümü ve 216 seçim yazılmıştır. Her kariyerin 40 bölümlük ilk sezonu tasarlanıyor; şu an 24/320 bölüm yazılıdır. Kalan 296 bölüm bu sürümde tamamlanmış değildir. Tamamlanmamış içerik tamamlanmış gibi sunulamaz.
+**Kapsam notu:** Bu branch'te 8 ayrı kariyer kimliği, 24 kurum/aile dünyası, 24 ayrıntılı açılış bölümü ve 72 seçim yazılmıştır. Her kariyerin 40 bölümlük ilk sezonu tasarlanıyor; şu an 24/320 bölüm yazılıdır. Kalan 296 bölüm bu sürümde tamamlanmış değildir. Tamamlanmamış içerik tamamlanmış gibi sunulamaz.
 
 ## 1. Ürün vaadi
 
