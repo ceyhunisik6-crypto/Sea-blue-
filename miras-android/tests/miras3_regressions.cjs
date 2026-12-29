@@ -135,6 +135,7 @@ assert.equal(sold.ok,true);
 assert.equal(hm.hub.finance.portfolio.KENT.shares,5);
 hm.resources.cleanMoney=-5000;
  assert.equal(H.action(hm,{id:'impossible-home',type:'home.purchase',name:'Yanlış',amount:1000}).ok,false,'negative wallet cash cannot be offset against bank funds');
+hm.resources.cleanMoney=15000;
  assert.equal(H.action(hm,{id:'home-1',type:'home.purchase',name:'İlk Ev',amount:6000}).ok,true);
 assert.equal(hm.hub.assets.home.name,'İlk Ev');
 assert.equal(H.action(hm,{id:'family-help',type:'family.gift',personId:'mother',amount:500}).ok,true);
