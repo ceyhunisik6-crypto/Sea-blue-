@@ -7,7 +7,6 @@ on:
       - miras-2-0-cinematic-2026-12-29
       - miras-3-0-production-candidate-2026-12-29
       - miras-3-0-fix-pass-2026-12-29
-      - miras-3-1-diverse-careers-2026-12-29
     paths:
       - 'miras-android/**'
       - '.github/workflows/miras-career-android.yml'
