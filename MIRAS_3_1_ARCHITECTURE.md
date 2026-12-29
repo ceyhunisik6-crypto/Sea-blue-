@@ -1,6 +1,6 @@
 # MIRAS 3.1 — Narrative, World, Economy and Presentation Architecture
 
-**Status:** Architecture baseline — implementation not yet wired into the live game.
+**Status:** Runtime integration baseline implemented and CI-verified for the 15-chapter first pack; full 40-chapter weave and device QA remain open.
 **Base:** Miras 3.0 branch `miras-3-0-fix-pass-2026-12-29`, commit `3fe5c6c0437a125d511266796b73c00d9319b0e5`.
 **Principle:** Decisions change allegiance, evidence, access, identity and future scenes before they change money.
 
@@ -190,3 +190,25 @@ If any check fails, retain the original save and open recovery mode. Never silen
 - Gate 7: release candidate build, migration rehearsal against copied real saves, full regression and APK verification.
 
 A gate cannot be marked complete by documentation alone. It requires executable tests and an auditable result.
+
+
+## 11. Integration status (29 December 2026)
+
+Implemented on branch `miras-3-1-diverse-careers-2026-12-29`:
+- Runtime contracts and legacy world-packet adapter are loaded by the Android page.
+- Protected wealth/economy module is connected through a Miras 3.1 compatibility layer.
+- History graph decision journal, branch keys, permanent seals and delayed personal character echoes are connected to choice commits.
+- Copy-on-write Miras 3 save migration is called from the existing slot migration boundary.
+- Every one of the 120 first-pack authored scenes has a distinct question, route-cast question owner and stable branch trace.
+- Chapters 11–15 across eight careers use 40 individually authored NPC dialogue scenes and 120 unique character lines.
+- All 120 choices across those 40 scenes were simulated in the Miras 3.1 regression suite; each queued and fired its own delayed character reaction.
+- The legacy 3.0 release workflow is excluded from this integration branch. The 3.1 workflow builds a test artifact only and does not publish a release.
+
+Verified CI run: `52622417021`, commit `4822ab4f9a12018eee39cb8e0c39c200b68f023c`. Test APK: `3.1.17`, versionCode `3117`, package `com.miras.kariyer.preview`, label `Miras 3.1 Integration Test`.
+
+Still open:
+- The 6–8 major bottleneck network and history-conditioned scene variants across the full 40 chapters are not fully authored. Current branch keys, seals and delayed turns form the first causal layer; they are not the finished weave graph.
+- The full season remains 120/320 authored chapters; 200 chapters are still planned.
+- Physical Android device visual/touch/performance QA has not been performed.
+- Real slot storage round-trip migration and recovery rehearsal remains to be tested in Android runtime.
+- This APK is a debug-signed integration test artifact, not a production or Play Store build.
