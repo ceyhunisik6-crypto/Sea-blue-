@@ -400,6 +400,69 @@
   creator:['kaynak_guvenligi','sponsor_baskisi','duzeltme_yayini','topluluk_krizi','kanalin_yonu'],
   politics:['butce_komisyonu','ittifak_sinavi','kriz_aciklamasi','vatandasin_sozu','liderlik_mirasi']
  };
+ const CHOICE_TYPES={
+  underworld:[
+   ['clean','compromise','protective'],
+   ['clean','compromise','mediation'],
+   ['protective','pragmatic','independent'],
+   ['transparent','concession','legal_exit'],
+   ['community','negotiation','relocation']
+  ],
+  law:[
+   ['due_process','shortcut','alternate_evidence'],
+   ['proportional_objection','overreach','expert_review'],
+   ['ethical_refusal','privacy_breach','independent_evidence'],
+   ['transparent','overpromise','settlement'],
+   ['specialist','big_firm','independent_practice']
+  ],
+  public:[
+   ['audit','concealment','independent_audit'],
+   ['urgent_need','political_priority','participatory_budget'],
+   ['accountability','scapegoat','service_first'],
+   ['public_truth','institutional_denial','wait_for_audit'],
+   ['service_calendar','overpromise','community_oversight']
+  ],
+  athlete:[
+   ['recovery','reckless_load','independent_review'],
+   ['term_review','salary_pressure','development_plan'],
+   ['team_support','self_promotion','quiet_performance'],
+   ['balanced_goal','individual_pressure','sustainable_development'],
+   ['leadership','transfer','stay_and_develop']
+  ],
+  entrepreneur:[
+   ['customer_notice','rush_purchase','supplier_review'],
+   ['fair_hiring','nepotism','process_reform'],
+   ['transparent_pricing','race_to_bottom','pilot_segment'],
+   ['responsible_credit','max_credit','delay_investment'],
+   ['stabilize','second_branch','partner_growth']
+  ],
+  corporate:[
+   ['refresh_data','false_report','risk_acceptance'],
+   ['joint_review','public_defense','independent_manager'],
+   ['transparent_report','coverup','phased_delivery'],
+   ['declare_and_reject','accept_gift','team_event'],
+   ['team_leadership','expert_track','executive_role']
+  ],
+  creator:[
+   ['protect_source','expose_source','conditional_interview'],
+   ['sponsor_disclosure','sponsor_control','end_contract'],
+   ['visible_correction','silent_edit','live_correction'],
+   ['moderate','ragebait','pause_and_explain'],
+   ['research_channel','trend_growth','independent_team']
+  ],
+  politics:[
+   ['publish_need','favor_supporters','participatory_budget'],
+   ['transparent_compromise','vote_trade','consultation'],
+   ['publish_documents','attack_claimants','independent_audit'],
+   ['accountability','change_subject','citizen_oversight'],
+   ['institutional_model','seek_higher_office','local_service']
+  ]
+ };
+ const STAIN_TYPES=new Set(['privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
+ const GRUDGE_TYPES=new Set(['privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
+ const ALT_DOOR_TYPES=new Set(['mediation','protective','independent','legal_exit','independent_audit','expert_review','alternate_evidence','settlement','independent_practice','development_plan','quiet_performance','sustainable_development','supplier_review','process_reform','pilot_segment','delay_investment','phased_delivery','team_event','expert_track','end_contract','conditional_interview','independent_evidence','live_correction','pause_and_explain','independent_team','consultation','participatory_budget','citizen_oversight','local_service','relocation','stay_and_develop']);
+ const HIGH_PRESSURE_TYPES=new Set(['reckless_load','max_credit','rush_purchase','race_to_bottom','overpromise','individual_pressure','self_promotion','political_priority','salary_pressure','trend_growth']);
+ const PERMANENT_SEAL_TYPES=new Set([...STAIN_TYPES]);
  function installContent(){
   const C=root.Miras3Content;if(!C)return;
   C.ROUTE_IDS.forEach(routeId=>{
@@ -455,19 +518,27 @@
      };
      if(Number(ch.chapter)>=11&&Number(ch.chapter)<=15){
       const row=rows[Number(ch.chapter)-11],speaker=row.speakers[i%row.speakers.length];
-      effect.branchKey=routeId+'.'+suffix+'.'+['principled','compromised','repositioned'][i%3]+'.'+choice.id;
-      effect.delayedTurn={speaker,emotion:i===1?'hostile':i===2?'guarded':'serious',stance:i===1?'hostile':i===2?'transactional':'guarded',cameraFocus:speaker,line:row.followups[i%row.followups.length]};
+      const choiceType=(CHOICE_TYPES[routeId]&&CHOICE_TYPES[routeId][Number(ch.chapter)-11]&&CHOICE_TYPES[routeId][Number(ch.chapter)-11][i])||'authored_choice';
+      const stainChoice=STAIN_TYPES.has(choiceType),grudgeChoice=GRUDGE_TYPES.has(choiceType),alternatePath=ALT_DOOR_TYPES.has(choiceType);
+      effect.branchKey=routeId+'.'+suffix+'.'+choiceType+'.'+choice.id;
+      effect.delayedTurn={speaker,emotion:grudgeChoice?'hostile':alternatePath?'guarded':'serious',stance:grudgeChoice?'hostile':alternatePath?'transactional':'guarded',cameraFocus:speaker,line:row.followups[i%row.followups.length]};
       effect.delay=Math.max(2,Math.min(6,2+i));
-      if(i===1)effect.stainsAdd=[...new Set([...effect.stainsAdd,meta.stain])];
-      if(i===1)effect.loyalty[meta.dirtyFaction]=(Number(effect.loyalty[meta.dirtyFaction])||0)+8;
-      if(i===1)effect.loyalty[meta.faction]=(Number(effect.loyalty[meta.faction])||0)-10;
-      if(i===2&&!effect.grudgesAdd.some(g=>g.personId===meta.grudge)){
+      effect.narrativeType=choiceType;
+      if(stainChoice)effect.stainsAdd=[...new Set([...effect.stainsAdd,meta.stain])];
+      if(stainChoice)effect.heatDelta=(Number(effect.heatDelta)||0)+3;
+      if(HIGH_PRESSURE_TYPES.has(choiceType))effect.heatDelta=(Number(effect.heatDelta)||0)+2;
+      if(['compromise','concession','negotiation','pragmatic','political_priority','salary_pressure','partner_growth','second_branch'].includes(choiceType)){
+       effect.leverageDelta=Object.assign({},effect.leverageDelta||{},{[routeId+'_negotiation']:4});
+      }
+      if(grudgeChoice&&!effect.grudgesAdd.some(g=>g.personId===meta.grudge)){
        const person=route.cast[meta.grudge];
        effect.grudgesAdd.push({id:routeId+'_grudge_'+ch.chapter+'_'+i,personId:meta.grudge,personName:person&&person.name||meta.grudge,causeId:choice.id,severity:45,reason:choice.title});
+       effect.loyalty[meta.dirtyFaction]=(Number(effect.loyalty[meta.dirtyFaction])||0)+8;
+       effect.loyalty[meta.faction]=(Number(effect.loyalty[meta.faction])||0)-10;
       }
-      effect.exitSeal.unlocks.push(meta.doors[i===2?1:0]+'_'+ch.chapter);
-      if(i===1||i===2)effect.exitSeal.locksForever.push(meta.doors[0]);
-      choice.narrativeOutcomeType=['principled','compromised','repositioned'][i%3];
+      effect.exitSeal.unlocks.push(meta.doors[alternatePath?1:0]+'_'+ch.chapter);
+      if(PERMANENT_SEAL_TYPES.has(choiceType))effect.exitSeal.locksForever.push(meta.doors[0]);
+      choice.narrativeOutcomeType=choiceType;
       choice.dialogueReactionOwner=speaker;choice.dialogueReaction=effect.delayedTurn.line;
      }else if(oldTurn&&oldPending){
       choice.dialogueReactionOwner=oldTurn.speaker;choice.dialogueReaction=oldTurn.line;
