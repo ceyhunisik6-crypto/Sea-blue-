@@ -6,12 +6,13 @@ def ciRunNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
 
 android {
     namespace 'com.miras.oyun'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         // Separate app identity keeps the previously installed Miras and its saves intact.
         applicationId 'com.miras.kariyer'
         minSdk 23
+        targetSdk 36
         targetSdk 35
         versionCode 2000 + ciRunNumber
         versionName "2.0.${ciRunNumber}"
