@@ -1,0 +1,120 @@
+name: Miras 3.1 Integration Validation
+
+on:
+  push:
+    branches:
+      - miras-3-1-diverse-careers-2026-12-29
+    paths:
+      - 'miras-android/**'
+      - 'MIRAS_3_1_*.md'
+      - '.github/workflows/miras31-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Audit Miras 3.1, run regressions and build test APK
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+
+      - name: Validate loaded Miras 3.1 modules
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          html = Path('miras-android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          modules = (
+            'miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js',
+            'miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js',
+            'miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js',
+            'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js',
+            'miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js',
+            'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
+            'miras3-prose.js','miras3-integration.js','miras3-engine.js',
+            'miras3-ui.js','miras3-life-hub.js'
+          )
+          for name in modules:
+            assert f'<script src="{name}"></script>' in html, f'Module not loaded: {name}'
+            file = Path('miras-android/app/src/main/assets') / name
+            assert file.is_file() and file.stat().st_size > 1000, f'Module missing/empty: {name}'
+          order = [html.index(f'<script src="{name}"></script>') for name in modules]
+          assert order == sorted(order), 'Miras 3.1 modules load in dependency order'
+          print('PASS: all Miras 3.1 runtime modules are present and loaded in dependency order')
+          PY
+
+      - name: Syntax-check JavaScript
+        run: |
+          set -euo pipefail
+          for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-pack1-chapters11-15.js miras3-pack1-chapters11-15-prose.js miras3-prose.js miras3-engine.js miras3-ui.js miras3-life-hub.js; do
+            node --check "miras-android/app/src/main/assets/$module"
+          done
+          node --check miras-android/tests/miras3_regressions.cjs
+          node --check miras-android/tests/miras3_integration_regressions.cjs
+          node --check miras-android/tests/career_depth_regressions.cjs
+          node --check miras-android/tests/career_android_smoke.cjs
+          node --check miras-android/tests/miras_audio_regressions.cjs
+          node --check miras-android/tests/miras_narrative_regressions.cjs
+
+      - name: Run legacy and Miras 3.1 regression suites
+        run: |
+          set -euo pipefail
+          node miras-android/tests/career_depth_regressions.cjs miras-android/app/src/main/assets/index.html
+          node miras-android/tests/career_android_smoke.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/assets
+          node miras-android/tests/miras_audio_regressions.cjs miras-android/app/src/main/assets/miras-audio.js
+          node miras-android/tests/miras_narrative_regressions.cjs miras-android/app/src/main/assets/miras-narrative.js
+          node miras-android/tests/miras3_regressions.cjs miras-android/app/src/main/assets
+          node miras-android/tests/miras3_integration_regressions.cjs miras-android/app/src/main/assets
+
+      - name: Build Android integration test APK
+        run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
+
+      - name: Verify APK package and embedded Miras 3.1 modules
+        run: |
+          set -euo pipefail
+          APK='miras-android/app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/miras31-badging.txt
+          grep -F "package: name='com.miras.kariyer.preview'" /tmp/miras31-badging.txt
+          for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js; do
+            unzip -l "$APK" "assets/$module" | grep -F "assets/$module"
+          done
+          sha256sum "$APK" | tee /tmp/miras31-apk.sha256
+          echo "APK_SHA256=$(cut -d' ' -f1 /tmp/miras31-apk.sha256)" >> "$GITHUB_ENV"
+
+      - name: Upload integration test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Miras-3.1-Integration-Test-APK
+          path: miras-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
