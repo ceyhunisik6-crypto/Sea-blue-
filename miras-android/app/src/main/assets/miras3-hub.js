@@ -289,14 +289,14 @@
   const expenseRows=(h.finance.expenses||[]).filter(x=>x.active!==false);
   expenseRows.forEach(expense=>{
    const id=String(expense.creditorId||'bill_'+expense.id),oldDebt=r.debt&&r.debt[id],oldBalance=Math.max(0,num(oldDebt&&oldDebt.balance));
-   const due=oldBalance+Math.max(0,num(expense.amount));totalDue+=Math.max(0,num(expense.amount));
+   const due=Math.max(0,num(expense.amount));totalDue+=due;
    const payment=debitFunds(m,due,true);
    totalPaid+=payment.paid;
    if(payment.shortfall>0){
-    r.debt=r.debt||{};r.debt[id]={...(oldDebt||{}),creditorId:id,balance:Math.round(payment.shortfall*100)/100,interestRate:clamp(expense.interestRate==null?0.03:expense.interestRate,0,0.5),note:expense.label,latePeriods:0};
+    r.debt=r.debt||{};r.debt[id]={...(oldDebt||{}),creditorId:id,balance:Math.round((oldBalance+payment.shortfall)*100)/100,interestRate:clamp(expense.interestRate==null?0.03:expense.interestRate,0,0.5),note:expense.label,latePeriods:Math.max(0,num(oldDebt&&oldDebt.latePeriods))};
     totalArrears+=payment.shortfall;
     notify(h,'bill_'+id+'_p'+period,'bill_overdue',expense.label+' ödenemedi','Bu dönem '+payment.shortfall.toFixed(2)+' tutarındaki gider karşılanamadı. Açık tutar borç kaydına işlendi.',id);
-   }else if(r.debt&&r.debt[id])delete r.debt[id];
+   }
   });
   const debtRows=Object.entries(r.debt||{}).filter(([,x])=>num(x.balance)>0);
   debtRows.forEach(([id,row])=>{
