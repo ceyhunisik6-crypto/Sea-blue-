@@ -29,6 +29,7 @@
  }
  function renderScene(){
   if(!isOpen())return menu();
+  if(state.miras3.hub&&state.miras3.hub.unlocked&&root.Miras3LifeHub)return root.Miras3LifeHub.render();
   if(state.miras3PreviewOutcome)return renderOutcome();
   var m=state.miras3,r=route(),index=(m.episode.completedChapterIds||[]).length;
   if(index>=r.chapters.length)return completePreview();
@@ -71,6 +72,7 @@
  }
  function completePreview(){
   var r=route(),m=state.miras3,done=m.episode.completedChapterIds.length;
+  if(m.hub&&m.hub.unlocked&&root.Miras3LifeHub)return root.Miras3LifeHub.render();
   setTop(false);$('stage').style.display='block';$('stage').style.backgroundImage="url('art/city.webp'),url('art/city.svg')";$('stage').innerHTML='<div class="stage-atmosphere" aria-hidden="true"></div><div class="stage-menu-copy"><span class="overline">MİRAS 3.0 · İÇERİK ÖNİZLEMESİ</span><strong>İLK EŞİK</strong><em>HİKÂYE ŞİMDİLİK BURADA DURUYOR</em></div>';
   $('ui').style.maxHeight='100%';
   $('in').innerHTML='<div class="eyebrow">'+esc(r.name)+' · ÖNİZLEME TAMAMLANDI</div><div class="panel-title">'+esc(state.playerName)+', ilk beş bölüm tamamlandı.</div><p class="scene-text">Bu, tam kariyer finali değil. Bu kariyer yolunda şu anda beş bölüm yazılmış durumda; ilk yayın hedefi 15 bölüm. Kalan 10 bölüm tamamlanmadan yaşam merkezi açılmayacak ve kariyer tamamlandı sayılmayacak. Kaydın, kararların, borçların ve dünya ilişkilerin korunuyor.</p><div class="two-col"><div class="info-card"><small>Yazılmış bölüm</small><strong>'+done+'/15</strong></div><div class="info-card"><small>Toplam borç</small><strong>'+money(root.MirasWorld.totalDebt(m))+'</strong></div></div><div class="panel-actions"><button class="primary" id="miras3PreviewStatus">Kayıt durumunu gör</button><button class="secondary" id="miras3PreviewMenu">Ana menü</button></div><p class="hint">Bu önizleme yeni yayın paketi değildir. Sonraki paket yayımlandığında aynı karakter ve karar geçmişiyle devam eder.</p>';
@@ -78,6 +80,7 @@
  }
  function showStatus(fromOutcome){
   if(!isOpen())return;
+  if(state.miras3.hub&&state.miras3.hub.unlocked&&root.Miras3LifeHub)return root.Miras3LifeHub.render();
   var m=state.miras3,d=root.MirasHub.dashboard(m),r=route(),done=m.episode.completedChapterIds.length;
   $('stage').style.display='none';$('w').dataset.view='career';
   var familyHtml=m.hub.family.members.map(function(x){return '<div class="relation"><span>'+esc(x.name)+'</span><div class="track"><div class="fill" style="width:'+x.relation+'%"></div></div><b>'+x.relation+'</b></div>'}).join('');
