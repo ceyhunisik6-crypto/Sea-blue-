@@ -111,7 +111,7 @@ jobs:
           node miras-android/tests/miras_audio_regressions.cjs miras-android/app/src/main/assets/miras-audio.js
           node miras-android/tests/miras_narrative_regressions.cjs miras-android/app/src/main/assets/miras-narrative.js
           node miras-android/tests/miras3_regressions.cjs miras-android/app/src/main/assets
-          echo 'Miras 3.0 validation includes long-form prose, household relationships, faction worlds and cash integrity.'
+          echo 'Miras 3.0 validation includes long-form prose, household relationships, faction worlds, family trust and cash integrity.'
 
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
