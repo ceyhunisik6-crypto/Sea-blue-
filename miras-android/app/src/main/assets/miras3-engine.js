@@ -1,0 +1,115 @@
+/* MIRAS 3.0 — career narrative orchestrator, isolated from legacy v2 saves. */
+(function(root){
+ 'use strict';
+ const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
+ function startCareer(legacyState,careerId){
+  if(!legacyState)throw new Error('Legacy save object is required');
+  const route=root.Miras3Content&&root.Miras3Content.ROUTES[careerId];
+  if(!route)throw new Error('Unknown Miras 3.0 career: '+careerId);
+  const base=root.MirasWorld.createState(careerId,route.initialResources.cleanMoney);
+  Object.assign(base.resources,clone(route.initialResources));
+  base.resources.ledger=[];
+  base.flags={};
+  base.activeWorldId=null;
+  base.routeWorldIds=clone(route.worldIds);
+  base.profile={displayName:legacyState.playerName||legacyState.firstName||'Yeni Kariyer',profession:route.name,age:legacyState.age||18};
+  base.relationships={};
+  base.storyMemory={facts:{},promises:[],events:[],choices:[]};
+  base.episode={number:1,chapterNo:1,expectedChapters:40,completedChapterIds:[],status:'active'};
+  base.timeline={sceneAdvances:0,episode:1,chapter:1};
+  base.pendingConsequences=[];
+  base.consequenceHistory=[];
+  base.sceneHistory=[];
+  base.hub=root.MirasHub.create({displayName:base.profile.displayName,profession:route.name},base.resources.cleanMoney);
+  base.hub.family.members=[
+   {id:'mother',name:route.cast.mother?route.cast.mother.name:route.cast.anne?route.cast.anne.name:'Anne',relation:55,health:90,trust:55,notes:[]},
+   {id:'sibling',name:route.cast.cem?route.cast.cem.name:route.cast.baran?route.cast.baran.name:'Yakın arkadaş',relation:48,health:95,trust:48,notes:[]}
+  ];
+  base.hub.phone.contacts=Object.keys(route.cast).filter(k=>k!=='player').map(k=>({id:k,name:route.cast[k].name,relationship:50,careerRole:careerId}));
+  base.hub.social.handle='@'+String(legacyState.firstName||'yenihayat').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9_]/g,'')+'_miras';
+  base.contentStatus=route.contentStatus;
+  base.enabled=true;
+  legacyState.miras3=base;
+  return base;
+ }
+ function req(choice,m){
+  const c=choice&&choice.requires||{};
+  const result=root.MirasWorld.evaluateRequirements(c,m);
+  if(!result.ok)return result;
+  if(c.maxHeat!=null&&m.resources.heat>c.maxHeat)return {ok:false,reason:'Baskı seviyesi bu seçeneği kapatıyor.'};
+  return {ok:true,reason:''};
+ }
+ function recordMemory(m,scene,choice){
+  const mem=choice.memory||{};
+  Object.assign(m.storyMemory.facts,clone(mem.facts||{}));
+  Object.assign(m.flags,clone(mem.flags||{}));
+  (mem.promises||[]).forEach(p=>m.storyMemory.promises.push({...clone(p),sourceSceneId:scene.id,sourceChoiceId:choice.id,status:'open'}));
+  m.storyMemory.choices.push({sceneId:scene.id,choiceId:choice.id,episode:m.episode.number,chapter:scene.chapter,atAdvance:m.timeline.sceneAdvances});
+  m.storyMemory.events.push({type:'choice',sceneId:scene.id,choiceId:choice.id});
+ }
+ function commitChoice(legacyState,scene,choice){
+  const m=legacyState&&legacyState.miras3;
+  if(!m||!m.enabled)throw new Error('Miras 3.0 career is not initialized');
+  if(!scene||!choice||!scene.choices||!scene.choices.some(c=>c.id===choice.id))throw new Error('Choice does not belong to the active scene');
+  const check=req(choice,m);if(!check.ok)return {ok:false,reason:check.reason};
+  if(root.MirasConsequences){const audit=root.MirasConsequences.validateChoice(choice);if(audit.length)throw new Error(audit.join('; '))}
+  const effect=choice.effects||{};
+  if(effect.resources)root.MirasWorld.applyEffects(m,effect.resources,'choice:'+choice.id);
+  Object.assign(m.flags,clone(effect.flags||{}));
+  Object.keys(effect.relationships||{}).forEach(k=>m.relationships[k]=Math.max(0,Math.min(100,(Number(m.relationships[k])||50)+Number(effect.relationships[k]||0))));
+  if(choice.exitSeal)root.MirasWorld.applyDoorChanges(m,choice.exitSeal);
+  recordMemory(m,scene,choice);
+  const queued=root.MirasConsequences?root.MirasConsequences.enqueue(m,choice,scene.id):[];
+  const priorActive=m.activeWorldId;
+  (m.routeWorldIds||[]).forEach(id=>{
+   const p=root.MirasWorld.byId[id];
+   if(p&&root.MirasWorld.evaluateRequirements(p.entryTrigger,m).ok){
+    const opened=root.MirasWorld.activatePacket(m,id);
+    if(opened.ok)m.activeWorldId=id;
+   }
+  });
+  const fired=root.MirasConsequences?root.MirasConsequences.advance(m,scene.id):[];
+  root.MirasHub.recordChapter(m,scene.id);
+  m.episode.chapterNo=Math.min(40,m.episode.completedChapterIds.length+1);
+  m.lastChoice={id:choice.id,sceneId:scene.id,outcome:choice.outcome,atAdvance:m.timeline.sceneAdvances};
+  m.history=m.history||[];m.history.push({sceneId:scene.id,choiceId:choice.id,title:choice.title,outcome:choice.outcome,episode:m.episode.number});
+  const echoes=[];
+  (m.routeWorldIds||[]).forEach(id=>{
+   const lines=root.MirasWorld.collectEchoes(m,id);
+   lines.forEach(t=>echoes.push({...t,worldId:id}));
+  });
+  let episodeResult=null;
+  if(m.episode.completedChapterIds.length>=m.episode.expectedChapters)episodeResult=root.MirasHub.completeEpisode(m,m.episode.expectedChapters);
+  return {ok:true,queued,fired,echoes,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
+ }
+ function visibleTurns(m,scene){
+  return (scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
+ }
+ function availableChoices(m,scene){
+  return (scene.choices||[]).map(c=>({choice:c,available:req(c,m).ok,reason:req(c,m).reason}));
+ }
+ function startNextEpisode(legacyState){
+  const m=legacyState&&legacyState.miras3;if(!m)throw new Error('Miras 3.0 save missing');
+  return root.MirasHub.nextEpisode(m);
+ }
+ function addChapter(m,chapter){
+  if(!m||!chapter||!chapter.id)throw new Error('Chapter id required');
+  if(!m.episode.completedChapterIds.includes(chapter.id))m.episode.completedChapterIds.push(chapter.id);
+  return m.episode.completedChapterIds.length;
+ }
+ function validate(){
+  const errors=[];
+  const worlds=root.MirasWorld.validatePackets();errors.push(...worlds.errors);
+  const content=root.Miras3Content.validate();errors.push(...content.errors);
+  root.Miras3Content.ROUTE_IDS.forEach(id=>{
+   const route=root.Miras3Content.ROUTES[id];
+   route.worldIds.forEach(w=>{if(!root.MirasWorld.byId[w])errors.push(id+': unknown world packet '+w)});
+   route.chapters.forEach(ch=>{
+    if(ch.chapter<1||ch.chapter>40)errors.push(ch.id+': chapter outside 1..40');
+    if(ch.turns.some(t=>!route.cast[t.speaker]))errors.push(ch.id+': undefined speaker');
+   });
+  });
+  return {ok:errors.length===0,errors,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
+ }
+ root.Miras3={startCareer,commitChoice,visibleTurns,availableChoices,startNextEpisode,addChapter,validate};
+})(window);
