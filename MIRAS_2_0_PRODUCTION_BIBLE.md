@@ -227,3 +227,14 @@ Not yet implemented:
 - Final recorded Foley, composed music and voiced dialogue. Procedural audio is a prototype.
 - Actual ad SDK, consent, billing and store listing assets.
 - Physical Android device QA and production signing.
+
+## Measured legacy-content baseline (CI run 37)
+
+The automated content audit against the actual shipped HTML produced:
+
+- Average main-scene prose: 27.8 words.
+- Average mini-event text: 6.7 words.
+- Average appended saga beat text: 14.3 words.
+- Repeated main-story choice triplets: 55 of 72 chapter choice sets.
+
+These are measured values, not estimates. They confirm that the old story must be rewritten; the 72/200 item counts do not represent 72 substantial chapters or 200 unique decision trees. The report is currently informational so the legacy prototype can still build while the replacement content is authored. Once the eight career packs are integrated, minimum prose/choice-diversity and graph-coverage checks become blocking CI gates.
