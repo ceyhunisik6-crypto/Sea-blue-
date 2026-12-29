@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-prose.js','miras3-engine.js','miras3-ui.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
