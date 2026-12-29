@@ -92,7 +92,8 @@
   let episodeResult=null;
   const releaseEnd=Number(m.release&&m.release.currentPackEnd)||m.episode.expectedChapters;
   if(m.episode.completedChapterIds.length>=releaseEnd)episodeResult=root.MirasHub.completeReleasePack(m);
-  return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,narrativeResult:clone(narrativeResult),activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
+  const careerEnding=m.episode&&m.episode.completed&&root.Miras3CharacterArcs?root.Miras3CharacterArcs.resolveCareer(m,root.Miras3Content.ROUTES[m.careerId]):null;
+  return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,narrativeResult:clone(narrativeResult),careerEnding:clone(careerEnding),activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
  }
  function visibleTurns(m,scene){
   const turns=(scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
