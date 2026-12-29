@@ -17,6 +17,7 @@
   base.relationships={};
   base.storyMemory={facts:{},promises:[],events:[],choices:[]};
   base.episode={number:1,chapterNo:1,expectedChapters:40,completedChapterIds:[],status:'active'};
+  base.release={schemaVersion:1,packSize:15,publishedThroughChapter:15,currentPack:1,currentPackStart:1,currentPackEnd:15,completedPackIds:[]};
   base.timeline={sceneAdvances:0,episode:1,chapter:1};
   base.pendingConsequences=[];
   base.consequenceHistory=[];
@@ -52,7 +53,7 @@
  function commitChoice(legacyState,scene,choice){
   const m=legacyState&&legacyState.miras3;
   if(!m||!m.enabled)throw new Error('Miras 3.0 career is not initialized');
-  if(m.episode.status==='hub')return {ok:false,reason:'Bu sezon tamamlandı. Yaşam merkezinden sonraki sezona geçmelisin.'};
+  if(m.episode.status==='hub')return {ok:false,reason:'Bu yayın paketi tamamlandı. Yeni paket yayımlanana kadar yaşam merkezinde devam edebilirsin.'};
   if(scene&&m.episode.completedChapterIds.includes(scene.id))return {ok:false,reason:'Bu bölüm daha önce tamamlandı; seçimin tekrar uygulanamaz.'};
   if(!scene||!choice||!scene.choices||!scene.choices.some(c=>c.id===choice.id))throw new Error('Choice does not belong to the active scene');
   if(!choice.worldPacketId||!root.MirasWorld.byId[choice.worldPacketId])return {ok:false,reason:'Bu seçim için tanımlı kariyer dünyası bulunamadı.'};
@@ -86,7 +87,8 @@
    lines.forEach(t=>echoes.push({...t,worldId:id}));
   });
   let episodeResult=null;
-  if(m.episode.completedChapterIds.length>=m.episode.expectedChapters)episodeResult=root.MirasHub.completeEpisode(m,m.episode.expectedChapters);
+  const releaseEnd=Number(m.release&&m.release.currentPackEnd)||m.episode.expectedChapters;
+  if(m.episode.completedChapterIds.length>=releaseEnd)episodeResult=root.MirasHub.completeReleasePack(m);
   return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
  }
  function visibleTurns(m,scene){
@@ -98,6 +100,10 @@
  function startNextEpisode(legacyState){
   const m=legacyState&&legacyState.miras3;if(!m)throw new Error('Miras 3.0 save missing');
   return root.MirasHub.nextEpisode(m);
+ }
+ function startNextReleasePack(legacyState,publishedThroughChapter){
+  const m=legacyState&&legacyState.miras3;if(!m)throw new Error('Miras 3.0 save missing');
+  return root.MirasHub.startNextReleasePack(m,publishedThroughChapter);
  }
  function addChapter(m,chapter){
   if(!m||!chapter||!chapter.id)throw new Error('Chapter id required');
@@ -150,5 +156,5 @@
   Object.values(root.MirasWorld.byId).forEach(packet=>['threatForms','excusePatterns','praisePatterns'].forEach(field=>(packet.lexicon&&packet.lexicon[field]||[]).forEach(phrase=>{const key=phrase.trim().toLocaleLowerCase('tr-TR');if(phrases.has(key)&&phrases.get(key)!==packet.id)errors.push('reused world lexicon phrase across '+phrases.get(key)+' and '+packet.id+': '+phrase);else phrases.set(key,packet.id)})));
   return {ok:errors.length===0,errors,warnings,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
  }
- root.Miras3={startCareer,commitChoice,visibleTurns,availableChoices,startNextEpisode,addChapter,validate};
+ root.Miras3={startCareer,commitChoice,visibleTurns,availableChoices,startNextReleasePack,startNextEpisode,addChapter,validate};
 })(window);
