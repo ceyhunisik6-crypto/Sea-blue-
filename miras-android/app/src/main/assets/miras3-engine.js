@@ -30,6 +30,8 @@
   base.contentStatus=route.contentStatus;
   base.enabled=true;
   legacyState.miras3=base;
+  root.MirasAudio&&root.MirasAudio.setCareerProfile&&root.MirasAudio.setCareerProfile(careerId);
+  root.MirasAudio&&root.MirasAudio.careerCue&&root.MirasAudio.careerCue();
   return base;
  }
  function req(choice,m){
