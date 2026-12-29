@@ -76,6 +76,7 @@ for(const id of D.ROUTE_IDS){
  assert.equal(result.ok,true,id+' first authored choice is playable');
  assert.ok(m.sceneHistory.includes(route.chapters[0].id));
  assert.ok(m.activeFactionIds.includes(route.chapters[0].choices[0].factionId),id+' has the selected primary/family world reachable after chapter 1');
+ assert.equal(E.startCareer(legacy,id),m,'reopening the same save resumes instead of resetting the career');
  assert.equal(m.episode.completedChapterIds.length,1);
  for(const ch of route.chapters){
   const options=E.availableChoices(m,ch);
@@ -91,6 +92,8 @@ const accepted=u.chapters[0].choices.find(x=>x.id==='uw01_accept_advance');
 const c1=E.commitChoice(underworldLegacy,u.chapters[0],accepted);
 assert.equal(c1.ok,true);
 assert.equal(m.resources.dirtyMoney,4500,'underworld advance is tracked as dirty money');
+assert.equal(E.commitChoice(underworldLegacy,u.chapters[0],accepted).ok,false,'a completed chapter cannot apply the same choice twice');
+assert.equal(m.resources.dirtyMoney,4500,'duplicate chapter submission cannot duplicate cash');
 assert.equal(W.totalDebt(m),24000,'creditor-specific debt increases from 18000 to 24000');
 assert.ok(m.resources.stain.includes('accepted_crew_advance'));
 assert.equal(m.flags.crewAdvanceAccepted,true,'choice memory/flags are carried into world state');
