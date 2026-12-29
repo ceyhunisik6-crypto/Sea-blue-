@@ -24,7 +24,7 @@ After a successful run, use the matching prerelease or Actions artifact named `M
 
 ## Android details
 
-- Application ID: `com.miras.kariyer`
+- Application ID: `com.miras.kariyer.preview` (isolated preview; production package identity will be fixed before Play Console release)
 - Namespace/activity: `com.miras.oyun.M`
 - CI version: `2.0.N` (version code `2000 + N`)
 - Compile/target SDK: Android 16 / API 36
