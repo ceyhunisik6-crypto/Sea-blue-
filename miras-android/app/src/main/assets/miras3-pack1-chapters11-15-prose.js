@@ -109,7 +109,7 @@ const OUTCOME_TAILS={
   const route=root.Miras3Content.ROUTES[routeId],tails=OUTCOME_TAILS[routeId];
   route.chapters.filter(function(ch){return ch.chapter>=11&&ch.chapter<=15}).forEach(function(ch){
    const index=ch.chapter-11,castNames=Object.keys(route.cast).filter(function(key){return key!=='player'}).map(function(key){return route.cast[key].name});
-   ch.opening+='\n\n'+CHAPTER_DEPTH[routeId]+' Bölümün özel gerilimi: '+ch.conflict;
+   ch.opening+='\n\n'+CHAPTER_DEPTH[routeId]+' Bölümün özel gerilimi: '+ch.conflict+' Bu nedenle bölüm sonunda yalnızca hangi seçeneği işaretlediğin değil, seçiminin hangi kişiyi etkilediği, hangi yükümlülüğü doğurduğu ve hangi kapıyı açıp kapattığı da kayıt altında kalacak.';
    ch.choices.forEach(function(choice,choiceIndex){
     const rememberedBy=castNames[(index+choiceIndex)%castNames.length]||'yakın çevren';
     choice.outcome+='\n\n'+tails[choiceIndex]+' Bölüm: '+ch.title+'. Seçimin: '+choice.title+'. '+rememberedBy+', bu tercihin sonuçlarını sonraki karşılaşmada hatırlayacak; senden tutarlı bir açıklama ve verdiğin sözlerle uyumlu yeni bir adım bekleyecek.';
