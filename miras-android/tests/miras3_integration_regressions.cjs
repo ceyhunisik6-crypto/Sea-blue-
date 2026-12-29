@@ -12,7 +12,7 @@ const modules=[
  'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js',
  'miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js',
  'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
- 'miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-integration.js','miras3-engine.js'
+ 'miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-depth-authored-a.js','miras3-depth-authored-b.js','miras3-depth-authored-c.js','miras3-integration.js','miras3-engine.js'
 ];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
@@ -324,6 +324,12 @@ function verifyPremiumGate(routeId,sourceChapter,sourceChoiceIndex,targetChapter
  assert.ok(state.miras3.economy.stain.length>0,routeId+' premium dark option leaves a persistent stain');
 }
 assert.equal(window.Miras3PremiumChoices.choiceCount,6,'six special premium choices are installed');
+assert.equal(window.Miras3DepthAuthoredA.applied,80,'underworld, law, public-service and athlete chapters receive 40 authored depth expansions');
+assert.equal(window.Miras3DepthAuthoredB.applied,80,'commerce, corporate, creator and politics chapters receive 40 authored depth expansions');
+assert.equal(window.Miras3DepthAuthoredC.applied,6,'all six premium branches receive bespoke aftermath prose');
+const proseAudit=window.Miras3Prose.validate();
+assert.equal(proseAudit.ok,true,'every chapter opening has 180+ words and every choice outcome has 75+ words: '+proseAudit.errors.join(' | '));
+
 verifyPremiumGate('underworld',11,3,13,'uw13_open_fathers_letter','underworld_letter_blackmail','sarp');
 // The letter itself is secured by the fourth choice in chapter eleven before chapter thirteen can expose it.
 {
