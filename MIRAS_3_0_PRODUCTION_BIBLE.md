@@ -1,11 +1,13 @@
 # MİRAS 3.0 — Yaşam, Kariyer ve Nedensel Hikâye Üretim Kitabı
 
 **Durum:** Üretim adayı / oynanabilir mimari dikey dilimi.  
-**Kapsam notu:** Bu branch'te 8 ayrı kariyer kimliği, 24 kurum/aile dünyası, 24 ayrıntılı açılış bölümü ve 72 seçim yazılmıştır. Her kariyerin 40 bölümlük ilk sezonu tasarlanıyor; şu an 24/320 bölüm yazılıdır. Kalan 296 bölüm bu sürümde tamamlanmış değildir. Tamamlanmamış içerik tamamlanmış gibi sunulamaz.
+**Kapsam notu (29 Aralık 2026):** Bu geliştirme dalında 8 ayrı kariyer kimliği, 24 kurum/aile dünyası, 32 ayrıntılı bölüm ve 96 seçim yazılıdır (kariyer başına 4 bölüm). Her kariyerin 40 bölümlük sezonu planlıdır: 32/320 bölüm yazılıdır. İlk yayın paketinin 15 bölüm hedefi için kariyer başına 11 bölüm daha gerekir. Tamamlanmamış içerik tamamlanmış gibi sunulamaz.
+
+**Mevcut üretim durumu:** İlk üç bölüm temel içerik dosyasında; dördüncü kariyer bölümleri `miras3-pack1-additions.js` ve uzun metin ekleri `miras3-pack1-prose.js` içinde tanımlıdır. Oynanabilir menü girişi şu an dört yazılmış bölümü önizleme olarak sunar; bu önizleme 15 bölümlük yayın paketi değildir ve yaşam merkezini açmaz. 15 bölüm yayın kilidi testleri sentetik bölüm kimlikleriyle mekanizma testi yapar; bu test içerik tamamlanmışlığının kanıtı değildir.
 
 ## 1. Ürün vaadi
 
-Miras 3.0, kariyer seçmeli bir metin oyunu değil; **birbirine bağlı hayat dönemleri** simülasyonudur. Oyuncu bir mesleğe girer, o dünyanın kurallarını öğrenir, karakterlerle ilişki kurar ve kararlarının kısa/uzun vadeli sonuçlarını taşır. Her 40 bölümlük sezon tamamlandığında hikâye bir yaşam merkezine bağlanır. Oyuncu burada biriktirdiği para, borç, itibar, ilişkiler, mülkler ve dijital kimliği yönetir; sonraki sezona bu durumla başlar.
+Miras 3.0, kariyer seçmeli bir metin oyunu değil; **birbirine bağlı hayat dönemleri** simülasyonudur. Oyuncu bir mesleğe girer, o dünyanın kurallarını öğrenir, karakterlerle ilişki kurar ve kararlarının kısa/uzun vadeli sonuçlarını taşır. Her yayımlanmış 15 bölümlük içerik paketi tamamlandığında hikâye aynı kayıtla yaşam merkezine bağlanır. Oyuncu burada para, borç, itibar, ilişkiler, araçlar, mülkler, aile ve dijital kimliği yönetir. Sonraki paket yayımlandığında aynı karakter, seçimler ve birikmiş sonuçlarla yeniden hikâyeye döner. 40. bölüm sezonun asıl finalidir.
 
 Kariyerler ortak bir motor kullanabilir ama ortak bir kimlik kullanamaz. Açılış, aile, meslek basamakları, soru biçimi, karakter sesi, kurumlar, baskı türü, görsel dünya, ses dünyası ve başarı ölçütü ayrı yazılmalıdır.
 
