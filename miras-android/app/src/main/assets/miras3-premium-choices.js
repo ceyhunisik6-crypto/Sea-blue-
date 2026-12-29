@@ -18,11 +18,24 @@
  function add(routeId,n,choice){
   const scene=chapter(routeId,n);
   if(scene.choices.some(x=>x.id===choice.id))return;
-  const base=scene.choices[0];
+  const base=scene.choices[0],speaker=choice.storyEchoSpeaker;
   choice.worldPacketId=base.worldPacketId;
   choice.factionId=base.factionId;
   choice.critical=true;
   choice.effects=choice.effects||{flags:{},resources:{}};
+  const sourceFlag=Object.keys(choice.effects.flags||{})[0];
+  choice.exitSeal={opens:[routeId+':premium:'+choice.id],seals:[]};
+  choice.pendingConsequences=[{
+   id:choice.id+'_delayed_consequence',factionId:choice.factionId,
+   dueAfterSceneAdvances:4,maxDeferral:2,
+   condition:{flags:sourceFlag?{[sourceFlag]:true}:{}},
+   event:{sceneId:choice.id+'_aftermath',cast:['player',speaker],turns:[{
+    speaker,emotion:'guarded',
+    line:choice.storyEchoLine+' Bu kararın kaydı kapanmadı; bir sonraki hesaplaşmada bu tercihin kime ne kaybettirdiği yeniden konuşulacak.'
+   }]},
+   effects:{flags:{[choice.id+'_consequence_fired']:true},relationships:{[speaker]:-2}},
+   exitSeal:{opens:[routeId+':consequence:'+choice.id],seals:[]}
+  }];
   scene.choices.push(choice);
  }
  // A sealed family letter is a persistent clue, not an automatic criminal path.
