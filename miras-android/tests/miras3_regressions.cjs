@@ -331,5 +331,5 @@ assert.equal(vehicleState.hub.finance.bankBalance,5500,'vehicle sale proceeds ar
 assert.equal(upkeep.active,false,'selling a vehicle stops its recurring upkeep');
 assert.equal(H.validate(vehicleState).ok,true,'vehicle ownership changes preserve hub validity');
 
-console.log('PASS: 8 distinct careers, 24 world packets, 120 authored chapters, 360 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
+console.log('PASS: 8 distinct careers, 24 legacy world packets, 120 authored chapters, 360 base choices + 6 gated premium choices, 366 scene/choice worldPackets, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
 console.log('CONTENT STATUS: 120/320 chapters authored; 200 season chapters remain to be written and tested.');
