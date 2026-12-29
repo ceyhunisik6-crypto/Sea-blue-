@@ -56,7 +56,7 @@ Bir bölüm kaydı şu alanlara sahip olmalıdır:
 - **playerKnowledge:** oyuncunun bildiği, şüphelendiği ve henüz bilmediği şeyler.
 - **turns:** {speaker, emotion, line, echoRef?, reactionFlag?} biçiminde ayrı diyalog vuruşları. Tek bir anlatıcı paragrafı bütün sahnenin yerini tutmaz.
 - **choices:** çoğunlukla 2–4 farklı strateji. Her seçimin id, requires, detail, outcome, effects, memory, pendingConsequences veya exitSeal verisi bulunur.
-- **outcome:** normal seçimde hedef 100–220 kelime; hangi nedenin hangi sonucu doğurduğu açıklanır.
+- **outcome:** normal seçimde hedef 75–220 kelime; hangi nedenin hangi sonucu doğurduğu açıklanır.
 - **continuityHooks:** sonraki bölümlere taşınan borç, söz, ilişki, delil, leke, vaat veya kurum kaydı.
 - **qa:** erişilebilirlik, kaynak aralıkları, karakter ve ortam kayıtları, yaş/meslek tutarlılığı, içerik uyarısı ve test kimlikleri.
 
