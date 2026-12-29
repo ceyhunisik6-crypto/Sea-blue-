@@ -95,12 +95,24 @@ const OUTCOME_TAILS={
    "Bu kararın etkisi yalnızca meclis aritmetiğinde görülmeyecek. Mahallelerin beklentisi, proje takvimi ve kurum içindeki güven de değişecek. Can veriyi güncel tutacak; Zeynep vatandaşların sesini taşımaya devam edecek. Turan ile siyasi ilişkin farklılaşabilir, Elif ise denetim ve şeffaflık konusunda seni takip edecek. Liderlik, kararın sonuçlarını sahiplenmeyi gerektirir."
   ]
  };
+ const CHAPTER_DEPTH={
+  underworld:"Bu çevrede hiçbir söz tek başına kalmaz. Bir karakterin bugün söylediği, yarın başka bir masada farklı biçimde anlatılabilir. Bu nedenle yalnızca kimin ne dediğine değil, hangi tarihte, hangi kayıtla ve hangi çıkarla konuştuğuna bakmalısın. Yakınlarının güvenliği ile kendi kararlarının sorumluluğu aynı anda devam ediyor. Bir seçeneği tercih ettiğinde diğer ihtimaller ortadan kalkmayabilir; fakat ilişkilerin ve borçların yeni bir dengeye oturur. Sonraki sahnelerde bugünkü tavrının sonuçlarını göreceksin.",
+  law:"Dosyadaki her bilginin kaynağı, tarihi ve kullanılma amacı ayrı ayrı önem taşıyor. Müvekkilin beklentisi değişebilir, karşı taraf yeni belge sunabilir veya mahkeme ek açıklama isteyebilir. Bu nedenle bugünkü kararın yalnızca duruşma sonucuna değil, dosyanın nasıl hazırlandığına da etki ediyor. Mesleki sınırları korumak bazen hızlı bir kazanımdan vazgeçmek anlamına gelir. Ancak güvenilir bir dosya, sonraki aşamada yeni iddialar geldiğinde de ayakta kalabilir.",
+  public:"Kamu hizmetinde kararın etkisi toplantı salonunda bitmez. Vatandaş, verilen tarihin tutulup tutulmadığını; çalışan, görev dağılımının adil olup olmadığını; kurum ise kaydın denetlenebilir kalıp kalmadığını takip eder. Bu nedenle bugünkü tercihin yalnızca bir kişinin sorununu değil, aynı sürecin başka mahallelerde nasıl işleyeceğini de belirliyor. Bir sonraki aşamada aynı kararın bütçe, personel ve kamu güveni üzerindeki etkisi yeniden karşına çıkacak.",
+  athlete:"Profesyonel sporda her kararın bir performans ve toparlanma karşılığı vardır. Teknik ekip yalnızca maçtaki son hareketini değil, antrenman disiplinini, takım arkadaşlarınla iletişimini ve sezon boyunca gösterdiğin istikrarı da değerlendirir. Bugünkü tercih, bir sonraki kadro kararını tek başına belirlemese bile teknik ekibin sana hangi sorumluluğu vereceğini etkileyebilir. Kariyerini tek maçlık övgü veya eleştiri yerine uzun dönemli gelişimle yönetmelisin.",
+  entrepreneur:"İşletmede kararın gerçek sonucu çoğu zaman aynı gün görünmez. Bir tedarik seçimi stokta, bir fiyat değişikliği müşteri davranışında, bir işe alım kararı ise aylık giderlerde etkisini gösterir. Bu yüzden bugünkü tercihi yalnızca satış rakamıyla değerlendirme. Kayıtların doğru tutulması, çalışanların koşulları ve müşteriye verdiğin söz aynı planın parçalarıdır. Sonraki dönemde nakit akışı ve itibar, bu kararın ne kadar sürdürülebilir olduğunu gösterecek.",
+  corporate:"Kurumsal hayatta alınan karar, ekipler ve süreçler arasında iz bırakır. Bir teslim tarihi, bir risk kaydı veya bir görev tanımı sonraki projelerde referans olarak kullanılabilir. Bugünkü tercihin yalnızca yöneticinin senden memnun kalmasını değil, ekip arkadaşlarının kararlarına güvenip güvenmeyeceğini de etkiliyor. Sonuçları ölçmek, eksikleri kayda geçirmek ve sorumluluğu adil dağıtmak liderliğin parçasıdır. Bir sonraki değerlendirmede bu standartların karşılığını göreceksin.",
+  creator:"Dijital içerik yayımlandıktan sonra kontrol tamamen sende kalmaz; izleyiciler yorum yapar, yeni belgeler gelir ve eski kesitler tekrar dolaşıma girebilir. Bu nedenle bugünkü kararın doğrulama, mahremiyet, sponsor ilişkisi ve topluluk güveni açısından uzun süre hatırlanacak. Hızlı etkileşim kısa vadeli kazanç sağlayabilir ama güveni yeniden kurmak daha zordur. Sonraki içeriklerde hangi standardı koruduğun, kanalın kimliğini belirleyecek.",
+  politics:"Siyasi kararların etkisi yalnızca oylama sonucuyla ölçülmez. Vatandaşlar hizmetin gerçekleşmesini, kurumlar bütçenin doğru kullanılmasını, meclis üyeleri ise verilen sözlerin tutarlı olmasını bekler. Bugünkü tercihin sonraki toplantılarda nasıl karşılanacağını ve kamuoyunun sana ne kadar güveneceğini etkileyebilir. Bir ittifak veya açıklama kısa vadede destek sağlayabilir; fakat uzun vadeli meşruiyet için gerekçelerin açık ve denetlenebilir kalması gerekir."
+ };
  Object.keys(root.Miras3Content.ROUTES).forEach(function(routeId){
   const route=root.Miras3Content.ROUTES[routeId],tails=OUTCOME_TAILS[routeId];
   route.chapters.filter(function(ch){return ch.chapter>=11&&ch.chapter<=15}).forEach(function(ch){
-   const index=ch.chapter-11;
+   const index=ch.chapter-11,castNames=Object.keys(route.cast).filter(function(key){return key!=='player'}).map(function(key){return route.cast[key].name});
+   ch.opening+='\n\n'+CHAPTER_DEPTH[routeId]+' Bölümün özel gerilimi: '+ch.conflict;
    ch.choices.forEach(function(choice,choiceIndex){
-    choice.outcome+='\n\n'+tails[choiceIndex]+' Bölüm: '+ch.title+'. Seçimin: '+choice.title+'.';
+    const rememberedBy=castNames[(index+choiceIndex)%castNames.length]||'yakın çevren';
+    choice.outcome+='\n\n'+tails[choiceIndex]+' Bölüm: '+ch.title+'. Seçimin: '+choice.title+'. '+rememberedBy+', bu tercihin sonuçlarını sonraki karşılaşmada hatırlayacak; senden tutarlı bir açıklama ve verdiğin sözlerle uyumlu yeni bir adım bekleyecek.';
    });
   });
  });
