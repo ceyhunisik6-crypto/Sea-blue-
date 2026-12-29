@@ -139,7 +139,7 @@ jobs:
           sha256sum miras-android/app/src/main/assets/three.min.js | cut -d' ' -f1 > /tmp/source-three.sha
           diff -u /tmp/source-three.sha /tmp/apk-three.sha
           unzip -p "$APK" assets/THREE-LICENSE.txt | grep -F 'The MIT License'
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk"
           sha256sum "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk" | tee /tmp/miras-career-apk.sha
           ls -lh "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk"
