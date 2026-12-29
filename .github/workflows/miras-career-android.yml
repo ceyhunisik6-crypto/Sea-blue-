@@ -62,14 +62,14 @@ jobs:
           assert 'CAREER_STORY' in html and 'MIRAS_MINI' in html
           assert 'three.min.js' in html
           assert 'miras-audio.js' in html and 'miras-narrative.js' in html and 'miras-cinematic.css' in html
-          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'):
+          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'):
               assert f'<script src="{name}"></script>' in html, f'Missing loaded Miras 3 module: {name}'
           assert 'https://' not in html and 'http://' not in html
           assets = Path('miras-android/app/src/main/assets')
           assert (assets / 'miras-audio.js').is_file() and (assets / 'miras-audio.js').stat().st_size > 1000
           assert (assets / 'miras-narrative.js').is_file() and (assets / 'miras-narrative.js').stat().st_size > 1000
           assert (assets / 'miras-cinematic.css').is_file() and (assets / 'miras-cinematic.css').stat().st_size > 1000
-          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'):
+          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'):
               assert (assets / name).is_file() and (assets / name).stat().st_size > 1000, f'Missing Miras 3 module: {name}'
           assert Path('miras-android/tests/miras3_regressions.cjs').is_file()
           for name in ('city','office','garage','court','stadium','street','restaurant','council','home','press'):
