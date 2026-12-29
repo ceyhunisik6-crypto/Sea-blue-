@@ -19,7 +19,7 @@ const audit=E.validate();
 if(!audit.ok)console.error('MIRAS 3.0 CONTENT VALIDATION',JSON.stringify(audit,null,2));
 assert.equal(audit.ok,true,'world and content validators must pass');
 assert.equal(audit.routes,8);
-assert.equal(audit.worlds,16);
+assert.equal(audit.worlds,24);
 assert.equal(audit.authoredChapters,24,'Only the explicitly authored 3-scene vertical slice per career is counted');
 assert.equal(audit.plannedChapters,320,'Eight separate 40-chapter seasons are planned');
 assert.equal(D.ROUTE_IDS.length,8);
@@ -51,6 +51,8 @@ for(const id of D.ROUTE_IDS){
    choices++;
    assert.equal(C.validateChoice(choice).length,0,ch.id+'/'+choice.id+' causal trace is valid');
    assert.ok(choice.pendingConsequences.length||choice.exitSeal.opens.length||choice.exitSeal.seals.length);
+   assert.ok(choice.worldPacketId&&W.byId[choice.worldPacketId],choice.id+' is linked to a world packet');
+   assert.equal(choice.factionId,W.byId[choice.worldPacketId].factionId);
    for(const p of choice.pendingConsequences){
     assert.ok(p.dueAfterSceneAdvances>=2&&p.dueAfterSceneAdvances<=6);
     assert.ok(p.event.sceneId&&p.event.turns.length);
@@ -68,7 +70,7 @@ for(const id of D.ROUTE_IDS){
  const result=E.commitChoice(legacy,route.chapters[0],route.chapters[0].choices[0]);
  assert.equal(result.ok,true,id+' first authored choice is playable');
  assert.ok(m.sceneHistory.includes(route.chapters[0].id));
- assert.ok(m.activeFactionIds.length>=1,id+' has a reachable primary faction packet after chapter 1');
+ assert.ok(m.activeFactionIds.includes(route.chapters[0].choices[0].factionId),id+' has the selected primary/family world reachable after chapter 1');
  assert.equal(m.episode.completedChapterIds.length,1);
  for(const ch of route.chapters){
   const options=E.availableChoices(m,ch);
@@ -97,6 +99,10 @@ const fired=m.consequenceHistory.filter(x=>x.id==='uw01_accept_advance__three_ni
 assert.equal(fired.length,1,'delayed collection consequence fires exactly once on third scene advance');
 assert.equal(fired[0].firedAtAdvance,3);
 assert.equal(W.totalDebt(m),24900,'delayed creditor balance is applied');
+assert.equal(m.readyConsequences.length,1,'fired story event remains in the saved presentation queue');
+assert.equal(m.readyConsequences[0].id,'uw01_accept_advance__three_nights_collection');
+assert.ok(C.consumeReady(m,'uw01_accept_advance__three_nights_collection'));
+assert.equal(m.readyConsequences.length,0,'story UI can consume the event once');
 assert.ok(m.resources.heat>=11,'delayed heat effect is applied');
 assert.ok(m.resources.stain.includes('family_exposed_to_crew_debt'));
 assert.ok(m.sealedDoors.includes('underworld:quiet_family_life'),'delayed door seal is recorded');
@@ -141,5 +147,5 @@ const retryState=W.createState('test',1000);
 const critical={id:'critical',critical:true,title:'Test',detail:'Test',outcome:'Test',pendingConsequences:[{id:'later',dueAfterSceneAdvances:3,event:{sceneId:'later_scene',turns:[{speaker:'x',emotion:'calm',line:'later'}]}}]};
 assert.equal(C.enqueue(retryState,critical,'start').length,1);
 assert.equal(C.enqueue(retryState,critical,'start').length,0,'same choice cannot duplicate pending consequences');
-console.log('PASS: 8 distinct careers, 16 world packets, 24 authored chapters, 216 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
+console.log('PASS: 8 distinct careers, 24 world packets, 24 authored chapters, 216 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
 console.log('CONTENT STATUS: 24/320 chapters authored; 296 episode chapters remain to be written and tested.');
