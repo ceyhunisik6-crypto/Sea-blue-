@@ -68,7 +68,7 @@ for(const routeId of D.ROUTE_IDS){
 }
 assert.equal(questionIds.size,120);
 assert.equal(questionTexts.size,120,'all 120 career questions are textually distinct');
-assert.equal(branchIds.size,360);
+assert.equal(branchIds.size,366,'360 base decisions plus six gated premium branches are globally unique');
 
 const allLines=new Set();
 for(const routeId of D.ROUTE_IDS){
