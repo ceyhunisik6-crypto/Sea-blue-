@@ -144,7 +144,18 @@
   (e.stainAdd||[]).forEach(x=>{if(x&&!r.stain.includes(x))r.stain.push(String(x))});
   (e.stainRemove||[]).forEach(x=>{r.stain=r.stain.filter(y=>y!==x)});
   Object.keys(e.leverage||{}).forEach(k=>r.leverage[k]=clamp(num(r.leverage[k])+num(e.leverage[k]),0,100));
-  Object.keys(e.loyalty||{}).forEach(k=>r.loyalty[k]=clamp(num(r.loyalty[k])+num(e.loyalty[k]),-100,100));
+  Object.keys(e.loyalty||{}).forEach(k=>{
+   const delta=num(e.loyalty[k]);r.loyalty[k]=clamp(num(r.loyalty[k])+delta,-100,100);
+   if(state.hub&&state.hub.family){
+    const family=state.hub.family.members||[];
+    family.forEach(person=>{
+     if(k==='family'||k===person.id||k===person.name){
+      person.relation=clamp(num(person.relation)+delta*.6,0,100);
+      person.trust=clamp(num(person.trust)+delta*.5,0,100);
+     }
+    });
+   }
+  });
   const entry={id:'ledger_'+(r.ledger.length+1),source:source||'unknown',cleanDelta:clean,dirtyDelta:dirty,heatDelta:num(e.heat),cleanAfter:r.cleanMoney,dirtyAfter:r.dirtyMoney,debtAfter:totalDebt(state),atScene:state.sceneHistory.length};
   r.ledger.push(entry);if(r.ledger.length>2000)r.ledger.splice(0,r.ledger.length-2000);
   return {before,after:{cleanMoney:r.cleanMoney,dirtyMoney:r.dirtyMoney,heat:r.heat,debt:totalDebt(state)},entry};
