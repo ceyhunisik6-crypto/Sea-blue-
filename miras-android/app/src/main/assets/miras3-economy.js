@@ -52,9 +52,17 @@
   return syncFromLegacy(m);
  }
  function marketValue(list){return (list||[]).reduce((sum,x)=>sum+num(x.marketValue||x.value),0)}
+ function rowTotal(obj){
+  return Object.values(obj||{}).reduce((sum,row)=>sum+num(row&&row.balance!=null?row.balance:row),0);
+ }
  function debtTotal(e){
-  const groups=[e.liabilities&&e.liabilities.debts,e.liabilities&&e.liabilities.guarantees,e.liabilities&&e.liabilities.arrears];
-  return groups.reduce((sum,obj)=>sum+Object.values(obj||{}).reduce((n,row)=>n+num(row&&row.balance!=null?row.balance:row),0),0);
+  const debtTotalValue=rowTotal(e.liabilities&&e.liabilities.debts);
+  const guaranteeTotal=rowTotal(e.liabilities&&e.liabilities.guarantees);
+  const liabilityArrears=rowTotal(e.liabilities&&e.liabilities.arrears);
+  const operationalArrears=rowTotal(Object.fromEntries((e.arrears||[]).filter(x=>x&&x.status!=='paid').map(x=>[x.id||String(x.createdAtTurn)+'_'+String(x.reason||''),x])));
+  // The operational arrears list and liability sub-ledger mirror the same receivable.
+  // Count whichever is more complete, never both, so the same unpaid bill cannot be double charged.
+  return debtTotalValue+guaranteeTotal+Math.max(liabilityArrears,operationalArrears);
  }
  function netWorth(m){
   const e=ensure(m),assets=num(e.liquidCash)+num(e.dirtyMoney)+num(e.vaultReserve)+num(e.restrictedVaultReserve)+num(e.bankBalance);
