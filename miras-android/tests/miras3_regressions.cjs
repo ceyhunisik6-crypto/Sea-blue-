@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-prose.js','miras3-engine.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-prose.js','miras3-engine.js','miras3-ui.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
@@ -15,6 +15,7 @@ for(const name of names){
 }
 const {MirasWorld:W,MirasConsequences:C,MirasHub:H,Miras3Content:D,Miras3Prose:P,Miras3:E}=window;
 assert.ok(W&&C&&H&&D&&P&&E,'All 3.0 modules are linked in dependency order');
+assert.ok(window.Miras3UI&&typeof window.Miras3UI.renderScene==='function','Miras 3.0 preview UI module is loaded');
 assert.equal(P.validate().ok,true,JSON.stringify(P.validate().errors));
 assert.equal(P.validate().openingExpansions,24);
 assert.equal(P.validate().outcomeExpansions,72);
