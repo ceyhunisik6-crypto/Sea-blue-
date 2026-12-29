@@ -1,0 +1,97 @@
+/* Miras 3.0 authored-route preview UI. Loaded after the legacy game script. */
+(function(root){
+ 'use strict';
+ function isOpen(){return !!(state&&state.gameMode==='miras3-preview'&&state.miras3&&state.miras3.enabled)}
+ function route(){return isOpen()?root.Miras3Content.ROUTES[state.miras3.careerId]:null}
+ function updateHud(){
+  if(!isOpen())return;
+  var m=state.miras3,r=route(),done=(m.episode.completedChapterIds||[]).length;
+  var items=[['₺','Temiz para',money(m.resources.cleanMoney)],['◈','Kirli para',money(m.resources.dirtyMoney)],['▤','Borç',money(root.MirasWorld.totalDebt(m))],['⚑','Baskı',m.resources.heat+'/100']];
+  $('hud').innerHTML='<div class="hud-progress-row"><span class="hud-progress-label">MİRAS 3.0 · '+esc(r.name)+'</span><b class="hud-progress-value">İLK PAKET · '+done+'/15</b></div><div class="hud-progress-track" role="progressbar" aria-label="İlk yayın paketi ilerlemesi" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+Math.min(done,15)+'"><span class="hud-progress-fill" style="width:'+Math.round(Math.min(done,15)/15*100)+'%"></span></div><div class="hud-chips">'+items.map(function(x,i){return '<span class="chip" style="--chip-i:'+i+'"><i>'+x[0]+'</i>'+x[1]+'<b>'+x[2]+'</b></span>'}).join('')+'</div>';
+ }
+ function openCreator(){
+  var slot=[1,2,3,4].find(function(i){return !readSlot(i)});
+  if(!slot){alert('Dört kayıt yuvası dolu. Önce bir yuvayı boşalt veya mevcut kariyeri yedekle.');return}
+  stopTyping();set3DActive(false);setTop(false);$('w').dataset.view='creator';$('stage').style.display='block';$('stage').style.backgroundImage="url('art/city.webp'),url('art/city.svg')";
+  $('stage').innerHTML='<div class="stage-atmosphere" aria-hidden="true"></div><div class="stage-menu-copy"><span class="overline">MİRAS 3.0 · YENİ NESİL KARİYER</span><strong>YENİ BİR YOL</strong><em>HER KARARIN HAFIZASI VAR</em></div>';
+  $('ui').style.maxHeight='100%';
+  var routeCards=root.Miras3Content.ROUTE_IDS.map(function(id,i){var x=root.Miras3Content.ROUTES[id];return '<button type="button" class="choice miras3-route-option '+(i===0?'is-selected':'')+'" data-miras3-route="'+esc(id)+'"><span class="choice-title">'+esc(x.name)+'</span><span class="choice-detail">'+esc(x.tone)+'</span></button>'}).join('');
+  $('in').innerHTML='<div class="career-creator"><div class="eyebrow">MİRAS 3.0 · ÖNİZLEME · KAYIT '+slot+'</div><h2 class="creator-title">Karakterini oluştur</h2><p class="creator-copy">Sekiz ayrı kariyer dünyasından birini seç. Şu anda her kariyerin ilk üç yazılmış bölümü oynanabilir. İlk yayın hedefi 15 gerçek bölüm; yaşam merkezi ancak bu paket tamamlandığında açılacak.</p><div class="creator-fields"><div><label for="miras3FirstName">Ad</label><input id="miras3FirstName" maxlength="18" placeholder="Adın" autocomplete="off"></div><div><label for="miras3LastName">Soyad</label><input id="miras3LastName" maxlength="20" placeholder="Soyadın" autocomplete="off"></div></div><div class="status-section">KARİYER DÜNYANI SEÇ</div><div class="miras3-route-grid">'+routeCards+'</div><p class="hint">Önizleme üç bölümle sınırlıdır. 15 bölümlük ilk yayın paketi tamamlanmadan kariyer bitmiş sayılmaz.</p><div class="panel-actions"><button class="primary" id="miras3PreviewStart">Kariyeri başlat</button><button class="secondary" id="miras3PreviewCancel">Ana menü</button></div></div>';
+  var selected=root.Miras3Content.ROUTE_IDS[0];
+  document.querySelectorAll('[data-miras3-route]').forEach(function(b){b.onclick=function(){selected=b.dataset.miras3Route;document.querySelectorAll('[data-miras3-route]').forEach(function(x){x.classList.toggle('is-selected',x===b)})}});
+  $('miras3PreviewStart').onclick=function(){
+   var first=$('miras3FirstName').value.trim(),last=$('miras3LastName').value.trim();
+   if(!first||!last){alert('Ad ve soyad alanlarını doldur.');return}
+   try{state=initialCareerState(slot,first,last,selected,'middle','male');state.gameMode='miras3-preview';root.Miras3.startCareer(state,selected);writeSave();renderScene()}
+   catch(error){console.error(error);alert('Miras 3.0 kariyeri başlatılamadı: '+error.message)}
+  };
+  $('miras3PreviewCancel').onclick=menu;
+ }
+ function renderScene(){
+  if(!isOpen())return menu();
+  if(state.miras3PreviewOutcome)return renderOutcome();
+  var m=state.miras3,r=route(),index=(m.episode.completedChapterIds||[]).length;
+  if(index>=r.chapters.length)return completePreview();
+  var chapter=r.chapters[index],cast=(chapter.cast||[]).map(function(key){return r.cast[key]&&r.cast[key].sprite||'ally'});
+  state.age=18+index;setTop(true);$('ui').style.maxHeight='66%';$('ui').style.background='linear-gradient(180deg,rgba(5,8,14,.03),rgba(5,8,14,.93) 12%,#070a10 100%)';
+  setCareerStage({env:chapter.env||'city',weather:'clear',place:chapter.location,title:chapter.title,cast:cast});
+  root.MirasAudio&&root.MirasAudio.setScene(chapter.env||'city','clear');root.MirasAudio&&root.MirasAudio.walk(false);updateHud();
+  var turns=root.Miras3.visibleTurns(m,chapter),choices=root.Miras3.availableChoices(m,chapter),box=$('in');
+  box.classList.remove('scene-enter');
+  var turnHtml=turns.map(function(t){return '<div class="ledger-item"><b>'+esc(r.cast[t.speaker]&&r.cast[t.speaker].name||t.speaker)+'</b><p>'+esc(t.line)+'</p></div>'}).join('');
+  box.innerHTML='<div class="scene-meta"><span>18 yaş · MİRAS 3.0</span><span>'+esc(chapter.location)+'</span><span>ÖNİZLEME '+(index+1)+'/3 · PAKET HEDEFİ 15</span></div><div class="eyebrow">'+esc(r.name)+'</div><h1 class="scene-title">'+esc(chapter.title)+'</h1><p class="scene-text">'+esc(chapter.opening)+'</p>'+(chapter.conflict?'<div class="risk-banner">'+esc(chapter.conflict)+'</div>':'')+'<div class="status-section">SAHNEDEKİ KONUŞMALAR</div>'+turnHtml+'<div class="status-section">KARARINI VER</div><div class="choice-list" id="miras3Choices"></div><p class="hint">Seçimlerin borç, aile güveni, itibar, baskı, dünya ilişkileri ve sonraki sahnelerdeki yankıları değiştirir.</p>';
+  void box.offsetWidth;box.classList.add('scene-enter');
+  choices.forEach(function(entry,i){
+   var c=entry.choice,b=document.createElement('button');b.className='choice';b.disabled=!entry.available;
+   b.innerHTML='<span class="choice-mark">'+(['A','B','C','D'][i]||String(i+1))+'</span><span class="choice-title">'+esc(c.title)+'</span><span class="choice-detail">'+esc(c.detail||'')+(entry.reason?' · '+esc(entry.reason):'')+'</span>';
+   b.onclick=function(){
+    if(b.disabled)return;
+    try{
+     var result=root.Miras3.commitChoice(state,chapter,c);
+     if(!result.ok){alert(result.reason||'Bu karar şu anda uygulanamıyor.');return}
+     state.miras3PreviewOutcome={chapterId:chapter.id,chapterTitle:chapter.title,choiceId:c.id,choiceTitle:c.title,outcome:c.outcome,readyConsequences:result.readyConsequences||[],echoes:result.echoes||[]};
+     state.history.push({age:state.age,title:chapter.title,choice:c.title,outcome:c.outcome,impact:'Miras 3.0 kalıcı dünya sonucu'});
+     writeSave();renderOutcome();
+    }catch(error){console.error(error);alert('Karar kaydedilemedi: '+error.message)}
+   };
+   $('miras3Choices').appendChild(b);
+  });
+  writeSave();
+ }
+ function renderOutcome(){
+  var out=state.miras3PreviewOutcome;if(!isOpen()||!out)return renderScene();
+  var r=route(),items=[];
+  (out.readyConsequences||[]).forEach(function(item){(item.event&&item.event.turns||[]).forEach(function(t){items.push({label:item.event.consequenceLabel||item.event.sceneId,speaker:t.speaker,line:t.line})})});
+  (out.echoes||[]).forEach(function(t){items.push({label:'Geçmiş kararının yankısı',speaker:t.speaker,line:t.line})});
+  updateHud();setTop(true);$('stage').style.display='block';$('ui').style.maxHeight='66%';
+  var responseHtml=items.length?'<div class="status-section">GEÇMİŞİN CEVABI</div>'+items.map(function(x){return '<div class="ledger-item"><small>'+esc(x.label)+'</small><b>'+esc(r.cast[x.speaker]&&r.cast[x.speaker].name||x.speaker)+'</b><p>'+esc(x.line)+'</p></div>'}).join(''):'<div class="safe-banner">Bu seçim kayda geçti. Gecikmiş sonuçlar, koşulları oluştuğunda ilerleyen sahnelerde gösterilecek.</div>';
+  $('in').innerHTML='<div class="eyebrow">MİRAS 3.0 · KARAR KAYDEDİLDİ</div><h1 class="scene-title">'+esc(out.choiceTitle)+'</h1><p class="scene-text">'+esc(out.outcome)+'</p>'+responseHtml+'<div class="two-col"><div class="info-card"><small>Toplam borç</small><strong>'+money(root.MirasWorld.totalDebt(state.miras3))+'</strong></div><div class="info-card"><small>Tamamlanan bölüm</small><strong>'+state.miras3.episode.completedChapterIds.length+'/15</strong></div></div><div class="panel-actions"><button class="primary" id="miras3OutcomeContinue">Devam et</button><button class="secondary" id="miras3OutcomeStatus">Durumu gör</button></div><p class="hint">Kararın kayıt dosyasına yazıldı. Oyunu kapatıp açsan da aynı kariyer yuvasından devam edebilirsin.</p>';
+  $('miras3OutcomeContinue').onclick=function(){(out.readyConsequences||[]).forEach(function(x){root.MirasConsequences&&root.MirasConsequences.consumeReady(state.miras3,x.id)});state.miras3PreviewOutcome=null;writeSave();renderScene()};
+  $('miras3OutcomeStatus').onclick=function(){showStatus(true)};
+ }
+ function completePreview(){
+  var r=route(),m=state.miras3,done=m.episode.completedChapterIds.length;
+  setTop(false);$('stage').style.display='block';$('stage').style.backgroundImage="url('art/city.webp'),url('art/city.svg')";$('stage').innerHTML='<div class="stage-atmosphere" aria-hidden="true"></div><div class="stage-menu-copy"><span class="overline">MİRAS 3.0 · İÇERİK ÖNİZLEMESİ</span><strong>İLK EŞİK</strong><em>HİKÂYE ŞİMDİLİK BURADA DURUYOR</em></div>';
+  $('ui').style.maxHeight='100%';
+  $('in').innerHTML='<div class="eyebrow">'+esc(r.name)+' · ÖNİZLEME TAMAMLANDI</div><div class="panel-title">'+esc(state.playerName)+', ilk üç bölüm tamamlandı.</div><p class="scene-text">Bu, tam kariyer finali değil. Bu kariyer yolunda şu anda üç bölüm yazılmış durumda; ilk yayın hedefi 15 bölüm. Kalan 12 bölüm tamamlanmadan yaşam merkezi açılmayacak ve kariyer tamamlandı sayılmayacak. Kaydın, kararların, borçların ve dünya ilişkilerin korunuyor.</p><div class="two-col"><div class="info-card"><small>Yazılmış bölüm</small><strong>'+done+'/15</strong></div><div class="info-card"><small>Toplam borç</small><strong>'+money(root.MirasWorld.totalDebt(m))+'</strong></div></div><div class="panel-actions"><button class="primary" id="miras3PreviewStatus">Kayıt durumunu gör</button><button class="secondary" id="miras3PreviewMenu">Ana menü</button></div><p class="hint">Bu önizleme yeni yayın paketi değildir. Sonraki paket yayımlandığında aynı karakter ve karar geçmişiyle devam eder.</p>';
+  $('miras3PreviewStatus').onclick=function(){showStatus(false)};$('miras3PreviewMenu').onclick=function(){writeSave();menu()};
+ }
+ function showStatus(fromOutcome){
+  if(!isOpen())return;
+  var m=state.miras3,d=root.MirasHub.dashboard(m),r=route(),done=m.episode.completedChapterIds.length;
+  $('stage').style.display='none';$('w').dataset.view='career';
+  var familyHtml=m.hub.family.members.map(function(x){return '<div class="relation"><span>'+esc(x.name)+'</span><div class="track"><div class="fill" style="width:'+x.relation+'%"></div></div><b>'+x.relation+'</b></div>'}).join('');
+  $('in').innerHTML='<div class="eyebrow">MİRAS 3.0 · YAŞAM DOSYASI</div><div class="panel-title">'+esc(state.playerName)+' · '+esc(r.name)+'</div><div class="status-grid"><div class="status-card"><small>Temiz para</small><strong>'+money(d.cleanMoney)+'</strong></div><div class="status-card"><small>Kirli para</small><strong>'+money(d.dirtyMoney)+'</strong></div><div class="status-card"><small>Banka</small><strong>'+money(d.bankBalance)+'</strong></div><div class="status-card"><small>Toplam borç</small><strong>'+money(d.debt)+'</strong></div><div class="status-card"><small>Baskı</small><strong>'+m.resources.heat+'/100</strong></div><div class="status-card"><small>Hikâye</small><strong>'+done+'/15</strong></div></div><div class="status-section">AİLE VE YAKIN ÇEVRE</div>'+(familyHtml||'<p class="hint">Henüz aile kaydı yok.</p>')+'<div class="status-section">DÜNYA VE BORÇ KAYDI</div><p class="panel-sub">Aktif dünya: '+esc(m.activeWorldId||'Henüz belirlenmedi')+' · Kaydedilmiş karar: '+m.storyMemory.choices.length+' · Bekleyen gecikmiş sonuç: '+m.pendingConsequences.length+'</p><div class="panel-actions"><button class="secondary" id="miras3StatusBack">Hikâyeye dön</button><button class="primary" id="miras3StatusSave">Kaydet</button></div>';
+  $('miras3StatusBack').onclick=function(){if(fromOutcome&&state.miras3PreviewOutcome)renderOutcome();else renderScene()};
+  $('miras3StatusSave').onclick=function(){writeSave();$('miras3StatusSave').textContent='Kaydedildi'};
+ }
+ function showLedger(){
+  if(!isOpen())return;
+  var m=state.miras3,history=(m.history||[]).slice().reverse();
+  $('stage').style.display='none';$('w').dataset.view='career';
+  var entries=history.map(function(x){return '<div class="ledger-item"><b>'+esc(x.title)+'</b><p>'+esc(x.outcome)+'</p></div>'}).join('');
+  $('in').innerHTML='<div class="eyebrow">MİRAS 3.0 · HAFIZA DEFTERİ</div><div class="panel-title">Kararların ve sonuçların</div><div class="two-col"><div class="info-card"><small>Karar sayısı</small><strong>'+m.storyMemory.choices.length+'</strong></div><div class="info-card"><small>Açık vaat</small><strong>'+m.storyMemory.promises.filter(function(x){return x.status==='open'}).length+'</strong></div><div class="info-card"><small>Bekleyen sonuç</small><strong>'+m.pendingConsequences.length+'</strong></div><div class="info-card"><small>Kapalı yollar</small><strong>'+m.sealedDoors.length+'</strong></div></div><div class="status-section">GEÇMİŞ</div>'+(entries||'<p class="hint">Henüz bir karar verilmedi.</p>')+'<div class="panel-actions"><button class="secondary" id="miras3LedgerBack">Geri dön</button><button class="primary" id="miras3LedgerSave">Kaydet</button></div>';
+  $('miras3LedgerBack').onclick=renderScene;$('miras3LedgerSave').onclick=function(){writeSave();$('miras3LedgerSave').textContent='Kaydedildi'};
+ }
+ root.Miras3UI={openCreator:openCreator,renderScene:renderScene,updateHud:updateHud,showStatus:showStatus,showLedger:showLedger,completePreview:completePreview};
+})(window);
