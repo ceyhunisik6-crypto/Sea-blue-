@@ -189,7 +189,7 @@ assert.equal(reckless.economy.ruin.status,'dark_break','a deliberately burned ma
 assert.ok(reckless.economy.scars.includes('ruin_scar'),'dark break leaves a persistent scar');
 assert.equal(Eco.validate(reckless).ok,true);
 
-const darkTypes=new Set(['privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
+const darkTypes=new Set(['underworld_letter_blackmail','law_client_sale','police_file_bribe','trade_shell_company','creator_source_sale','privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
 let checkedChoices=0,checkedEchoes=0,checkedDarkOutcomes=0;
 for(const routeId of D.ROUTE_IDS){
  const route=D.ROUTES[routeId];
@@ -235,8 +235,8 @@ for(const routeId of D.ROUTE_IDS){
   }
  }
 }
-assert.equal(checkedChoices,120,'every authored chapter 11–15 choice is simulated');
-assert.equal(checkedEchoes,120,'every authored choice has a unique firing personal consequence');
+assert.equal(checkedChoices,126,'120 base decisions and six gated premium decisions are simulated');
+assert.equal(checkedEchoes,126,'every base and premium decision has a unique firing personal consequence');
 assert.ok(checkedDarkOutcomes>=10,'dark/compromised choices are explicitly represented across careers');
 
 // Same character, different repeated choices: personal trust, later dialogue and endings must diverge.
