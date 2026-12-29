@@ -4,7 +4,7 @@
  const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
  function startCareer(legacyState,careerId){
   if(!legacyState)throw new Error('Legacy save object is required');
-  if(legacyState.miras3&&legacyState.miras3.enabled){if(legacyState.miras3.careerId===careerId)return legacyState.miras3;throw new Error('An existing Miras 3 career occupies this save. Use a separate career slot to start another route.')}
+  if(legacyState.miras3&&legacyState.miras3.enabled){if(legacyState.miras3.careerId===careerId){const existing=legacyState.miras3;if(root.Miras3SaveAdapter)root.Miras3SaveAdapter.attachRuntime(existing,root.Miras3Content.ROUTES[careerId]);if(root.Miras3Integration)root.Miras3Integration.onStart(existing,root.Miras3Content.ROUTES[careerId]);return existing}throw new Error('An existing Miras 3 career occupies this save. Use a separate career slot to start another route.')}
   const route=root.Miras3Content&&root.Miras3Content.ROUTES[careerId];
   if(!route)throw new Error('Unknown Miras 3.0 career: '+careerId);
   const base=root.MirasWorld.createState(careerId,route.initialResources.cleanMoney);
@@ -31,6 +31,8 @@
   base.contentStatus=route.contentStatus;
   base.enabled=true;
   legacyState.miras3=base;
+  if(root.Miras3SaveAdapter)root.Miras3SaveAdapter.attachRuntime(base,route);
+  if(root.Miras3Integration)root.Miras3Integration.onStart(base,route);
   root.MirasAudio&&root.MirasAudio.setCareerProfile&&root.MirasAudio.setCareerProfile(careerId);
   root.MirasAudio&&root.MirasAudio.careerCue&&root.MirasAudio.careerCue();
   return base;
@@ -80,6 +82,7 @@
   m.episode.chapterNo=Math.min(40,m.episode.completedChapterIds.length+1);
   m.lastChoice={id:choice.id,sceneId:scene.id,outcome:choice.outcome,atAdvance:m.timeline.sceneAdvances};
   m.history=m.history||[];m.history.push({sceneId:scene.id,choiceId:choice.id,title:choice.title,outcome:choice.outcome,episode:m.episode.number});
+  const narrativeResult=root.Miras3Integration?root.Miras3Integration.afterChoice(m,scene,choice):null;
   if(choice.worldPacketId){m.activeWorldId=choice.worldPacketId;m.activeFactionId=choice.factionId||null;m.choiceWorldHistory=m.choiceWorldHistory||[];m.choiceWorldHistory.push({choiceId:choice.id,worldPacketId:choice.worldPacketId,factionId:choice.factionId||null,sceneId:scene.id})}
   const echoes=[];
   (m.routeWorldIds||[]).forEach(id=>{
@@ -115,6 +118,8 @@
   const worlds=root.MirasWorld.validatePackets();errors.push(...worlds.errors);
   const content=root.Miras3Content.validate();errors.push(...content.errors);if(content.lineConflicts&&content.lineConflicts.length)errors.push(...content.lineConflicts);
   if(root.Miras3Prose){const prose=root.Miras3Prose.validate();errors.push(...prose.errors)}else errors.push('missing Miras3Prose long-form pack');
+  if(root.Miras3Integration){const narrative=root.Miras3Integration.validate();errors.push(...narrative.errors)}else errors.push('missing Miras3Integration');
+  if(root.Miras3Economy){const sample=root.Miras3Content.ROUTES[root.Miras3Content.ROUTE_IDS[0]];if(sample){const probe=root.MirasWorld.createState(sample.id,0);probe.hub=root.MirasHub.create({},0);root.Miras3Economy.ensure(probe);const audit=root.Miras3Economy.validate(probe);errors.push(...audit.errors)}}
   const warnings=[];
   const sprites=new Set(['ben','mentor','partner','rival','police','ally','mother']),choiceIds=new Set(),eventIds=new Set();
   root.Miras3Content.ROUTE_IDS.forEach(id=>{
@@ -156,5 +161,5 @@
   Object.values(root.MirasWorld.byId).forEach(packet=>['threatForms','excusePatterns','praisePatterns'].forEach(field=>(packet.lexicon&&packet.lexicon[field]||[]).forEach(phrase=>{const key=phrase.trim().toLocaleLowerCase('tr-TR');if(phrases.has(key)&&phrases.get(key)!==packet.id)errors.push('reused world lexicon phrase across '+phrases.get(key)+' and '+packet.id+': '+phrase);else phrases.set(key,packet.id)})));
   return {ok:errors.length===0,errors,warnings,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
  }
- root.Miras3={startCareer,commitChoice,visibleTurns,availableChoices,startNextReleasePack,startNextEpisode,addChapter,validate};
+ root.Miras3={startCareer,commitChoice,visibleTurns,availableChoices,startNextReleasePack,startNextEpisode,addChapter,nextScene:function(legacyState){const m=legacyState&&legacyState.miras3,r=m&&root.Miras3Content.ROUTES[m.careerId];return r&&root.Miras3StoryGraph?root.Miras3StoryGraph.nextScene(r,m):null},collectDueEchoTurns:function(legacyState){const m=legacyState&&legacyState.miras3,r=m&&root.Miras3Content.ROUTES[m.careerId];return r&&root.Miras3StoryGraph?root.Miras3StoryGraph.collectDueEchoTurns(m,r):[]},validate};
 })(window);
