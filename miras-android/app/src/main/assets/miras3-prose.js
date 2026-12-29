@@ -101,6 +101,45 @@
   pol03_no_comment_until_review:"Açıklamayı kısa tutman bazı gazetecileri tatmin etmiyor. Buna rağmen kesinleşmemiş bir iddiayı doğrulanmış gibi sunmadın. Turan bu temkinli yaklaşımı olumlu buluyor; Elif ise inceleme bittiğinde belgelerin eksiksiz açıklanmasını bekliyor. Bu karar seni manşetin merkezine taşımadı, fakat sonraki açıklama için güvenilir bir zemin bıraktı. Şimdi inceleme sonucunu takip etmen gerekecek.",
   pol03_accuse_publicly:"Açıklaman akşam haberlerinde öne çıkıyor ve siyasi gündem bir anda değişiyor. Elif senden sözünü destekleyen belgeyi göstermeni istiyor; Turan ise kendisine yöneltilen suçlamayı kabul etmiyor. Henüz kesinleşmeyen bilgiyi kamu önünde iddia hâline getirdin. Bu, gündem ve görünürlük kazandırabilir ama kanıt bulunamazsa geri adım atman ve güven kaybını onarman gerekir. İttifak kapısı daraldı; hesap verme dönemi başladı."
  };
+
+ const EXTRA_OPENINGS={
+  underworld_03_evin_onundeki_arac:"Dışarıdaki aracın motoru kapanınca sokak daha da sessizleşiyor. Cem, apartmanın karşısındaki bakkalın kamerasının çalışıp çalışmadığını merak ediyor; annen ise komşuların bu gerilimi duymasından utanıyor. Senin için mesele artık yalnızca borç miktarı değil. Evin içinde kimin neyi bilmeye hakkı olduğunu belirlemek zorundasın. Bu kararın ailede bırakacağı iz, Sarp'ın vereceği cevaptan daha uzun sürebilir.",
+  law_03_tutanaktaki_tarih:"Dosyanın kenarına aldığın notlar, ileride bir staj değerlendirmesinde nasıl çalıştığını gösterebilir. Selin sana her uyuşmazlığın bir tarafı haklı, diğerini haksız çıkarmak zorunda olmadığını söylüyor. Bazen mesleki başarı, dosyanın eksik kısmını dürüstçe gösterebilmektir. Bu yaklaşım daha yavaş sonuç verir; fakat güvenilir bir hukukçu olmanın temelini oluşturur.",
+  athlete_02_soyunma_odasi:"Takımın günlük düzenine uyum sağlamak, maçta top ayağına geldiğinde ne yapacağın kadar belirleyici olabilir. Bir oyuncu sakatlandığında onun yerine kimin görev alacağına teknik ekip karar verirken yalnızca yeteneğe değil, çalışma alışkanlığına da bakar. Bugün kurduğun ilişki, sezonun yoğun döneminde senden yardım isteyip istemeyeceklerini belirleyecek.",
+  athlete_03_ilk_kadro:"Kadro listesi açıklandıktan sonra telefonuna birkaç mesaj geliyor. Bazıları seni tebrik ediyor, bazıları neden ilk on birde olmadığını soruyor. Dışarıdan gelen beklenti, içerideki gelişim takviminden daha hızlı ilerliyor. Bir maçın seni yıldız yapmayacağını, bir yedek kararının da kariyerini bitirmeyeceğini öğrenmen gerekiyor. Önemli olan, bu dönemi nasıl çalışarak geçireceğin.",
+  entrepreneur_02_iade:"Akşam kepengi indirdiğinde iade edilen ürünün parti numarasını deftere geçiriyorsun. Esra, bu kaydın yalnızca bugünkü müşteriye cevap vermeyeceğini, yarın aynı sorun yaşanırsa tüm partiyi durdurmanızı sağlayabileceğini söylüyor. Küçük işletmede güven, çoğu zaman kimsenin görmediği bu kontrollerle kurulur. Bugünkü kararın maliyeti sınırlı olsa da alışkanlığın uzun vadeli etkisi büyük olabilir.",
+  entrepreneur_03_vade_defteri:"Ödeme takvimi yalnızca Nihat'a verilen bir söz değil; evin giderleri, çalışanların ücreti ve dükkânın devamlılığı için de bir sınır olacak. Her hafta kasadan ne kadar para çıkabileceğini önceden bilmen gerekiyor. Bu planı bozarsan bir sonraki sevkiyatın durması mümkün. Ailenin emeğini korumak için önce işletmenin gerçeğini kabul etmelisin.",
+  corporate_01_ilk_toplanti:"Toplantı bittikten sonra Okan sana eski raporun hangi ekipten geldiğini gösterebileceğini söylüyor. Bu bilgi sorunu hızla çözebilir, fakat onu tek kaynak gibi kullanmadan önce veri sahibini teyit etmelisin. Didem'in senden beklediği yalnızca teslim edilen dosya değil; gerektiğinde kendi kararının dayanağını açıklayabilmen. İlk haftanda kuracağın çalışma alışkanlığı, ileride sana verilecek sorumluluğun sınırını belirleyecek.",
+  corporate_02_ekip_kredisi:"Ekipteki herkes kendi hedefleriyle değerlendiriliyor, ancak müşterinin gördüğü sonuç ortak bir ürün. Bu nedenle emeğin doğru yazılması yalnızca nezaket değil, sonraki teslimlerde kimin sorumlu tutulacağını da belirleyen bir kayıt. Bugün Okan'a nasıl davrandığın, yarın kritik bir tarihte onun sana bilgi verip vermeyeceğini etkileyebilir. Kurum içindeki güven günlük küçük kararlarla birikir.",
+  corporate_03_performans_gorusmesi:"Görüşme notları dosyaya girdikten sonra aynı değerlendirme, sonraki dönemde terfi veya görev değişikliği konuşulurken yeniden açılabilir. Bu nedenle itirazın da kabulün de somut örneklerle desteklenmeli. Burcu sana yalnızca kurumun beklentisini anlatmıyor; kendi çalışma biçimini dışarıdan görmen için bir fırsat sunuyor. Bugünkü tutumun bir sonraki değerlendirmeye kadar seninle gelecek.",
+  creator_01_ilk_yayin:"Kamera kapandığında görüntüyü yeniden izliyorsun. Anlatımındaki bazı cümleleri kısaltmak, dükkân sahibinin sözünü bağlamından koparmadan vermek ve kendi yorumunu açıkça ayırmak gerekiyor. Bu düzeltmeler videonun hızını düşürebilir ama izleyicinin neyin gerçek bilgi, neyin kişisel değerlendirme olduğunu anlamasını sağlar. Kanalının itibarı ilk günden itibaren bu ayrım üzerine kurulacak.",
+  creator_02_yorumlar:"Ekrandaki rakamlar bir anda büyüse de yorum yazan herkesin arkasında gerçek bir kişi var. Bir paylaşımın hedef aldığı insanın hayatında neye dönüşebileceğini düşünmeden etkileşim hesabı yapmak kolaydır. Kanalını yönetirken yalnızca izleyiciyi değil, hakkında konuştuğun kişiyi de hesaba katman gerekiyor. Bugün koyduğun moderasyon kuralı, ileride daha büyük bir yayın krizinde başvuracağın ölçü olacak.",
+  creator_03_sponsor_mesaji:"Sözleşmenin yayın takvimi kadar düzeltme hakkını ve reklam açıklamasını da okumalısın. Bir marka, içeriğin üzerinde son sözü kendisinin söylemesini isterse izleyiciye karşı sorumluluğun zayıflar. Ücretin yüksek olması bu riski ortadan kaldırmaz. İlk iş birliğinde koyduğun sınırlar, sonraki markaların seni hangi şartlarla arayacağını belirleyecek.",
+  politics_02_komisyon_gundemi:"Komisyon salonundan çıktığında aynı sorunun mahallede nasıl karşılandığını da takip etmen gerekiyor. Resmî kayıtta eksik görünen bir belge, vatandaşın günlük hayatında tamamlanmamış bir hizmet anlamına gelebilir. Siyasi sorumluluk yalnızca grup toplantısında doğru cümleyi kurmak değil, kararın sahadaki sonucunu izlemek. Bu nedenle hangi belgeyi ne zaman isteyeceğin kadar, sonucu kime anlatacağın da önem taşıyor.",
+  politics_03_basina_aciklama:"Basın açıklaması kısa sürse de söylenen her cümle kesilip ayrı bir başlık hâline gelebilir. Bu nedenle sözünün bağlamını yazılı açıklamada da korumalı, bilmediğin ayrıntıyı biliyormuş gibi sunmamalısın. Kamuoyu güveni yalnızca doğru çıkmakla değil, hata yaptığında bunu açıkça düzeltmekle de kurulur. Bugünkü açıklama sonraki seçim döneminde yeniden hatırlatılabilir."
+ };
+ const EXTRA_OUTCOMES={
+  athlete02_support_role:"Bu görev, ilk maçta daha az görünür olman anlamına gelebilir; ancak teknik ekip artık seni tek bir mevkiye sıkıştırmıyor. Yeni rolün için düzenli çalışma planı hazırlanacak.",
+  athlete03_reject_agent_pressure:"Arda'nın geri çekilmesi, oyuncu temsilinin tamamen bittiği anlamına gelmiyor. İleride başka bir menajerle görüşürsen bu kez hizmet bedelini, sözleşme süresini ve karar yetkisini baştan netleştirmen gerekecek.",
+  corp01_use_previous_report:"Raporun dipnotuna yazdığın belirsizlik, sorumluluğu ortadan kaldırmıyor. Yönetici senden kaynak dosyasını da isteyebilir; önceki çalışanın hatası varsa bile bunu belgeyle ayırman gerekecek.",
+  corp02_credit_team:"Okan'ın desteği artarken senin kendi katkını görünür kılman da önemli. Bir sonraki değerlendirmede bireysel hedeflerin ile takım çıktısının nasıl dengelendiği ayrıca konuşulacak.",
+  corp02_take_ownership:"Bireysel görünürlük elde ettin fakat ekip içi bilgi akışını zayıflattın. Okan'ın katkısını daha sonra düzeltmek istersen yalnızca sözlü özür değil, resmî proje kaydında değişiklik yapman gerekecek.",
+  corp02_ask_manager_to_resolve:"Yeni görev matrisi, herkesin sorumluluğunu görünür kıldığı için hata olduğunda kimin neyi teslim etmediği de anlaşılacak. Artık proje sahibi olarak bu açıklığı korumak senin görevin.",
+  corp03_accept_feedback:"Burcu planı sisteme işledi. İlk kontrol tarihinde hedeflerin ne kadarını tamamladığın görülecek; bu nedenle bugün kabul ettiğin maddeleri günlük çalışma düzenine gerçekten eklemelisin.",
+  corp03_reject_all_feedback:"Deneme süresinin uzaması yalnızca takvimde gecikme değil, maaş ve sorumluluk görüşmelerinin de ertelenmesi demek. Bu dönemde güveni yeniden kurman için somut davranış değişikliği göstermen gerekecek.",
+  creator02_moderate_and_verify:"Yorum alanını yeniden açtığında aynı bilgilerin tekrar yayımlanmaması için filtre kuracaksın. Moderasyon kararı takipçi kaybettirebilir, fakat kişisel bilgiyi korumak kanalının temel sorumluluğu olarak kalacak.",
+  creator02_pin_controversy:"Düzeltme yayımlandığında ilk paylaşımın erişimi çoktan büyümüş olacak. Bu nedenle açıklamayı aynı görünürlükte sunman ve yanlış bilginin dolaşımını azaltmak için eski yorumu sabitlemeyi bırakman gerekiyor.",
+  creator02_close_comments:"Yorumları tekrar açtığında eleştiriye izin verecek, kişisel bilgi ve doğrulanmamış suçlama içeren paylaşımları sınırlandıracaksın. Bu kuralı izleyiciye açıklamazsan kararın keyfî sansür gibi algılanabilir.",
+  creator03_reject_sponsor:"Marka başka biriyle çalışsa da ajans teklifini ve şartlarını kayıt altında tut. Bir sonraki anlaşmada hangi maddeleri kabul etmeyeceğini önceden bilmek, acele imza atmanı engelleyecek.",
+  pol01_collect_needs_first:"Topladığın ihtiyaç listesi mahallede beklentiyi yükseltti. Şimdi verileri güncel tutmalı ve önceliği değişen talepleri de not etmelisin; aksi hâlde hazırladığın dosya kısa sürede eskiyebilir.",
+  pol02_request_audit:"Denetim talebinin sonucu hemen çıkmayacak. Komisyon belgeyi beklerken mahalle sakinlerine sürecin hangi aşamada olduğunu açıklamak, verdiğin şeffaflık sözünün devamı olacak.",
+  pol02_defend_group_first:"Grubun açıklamasını dinlemek sana içeriden bilgi sağladı; fakat kamuya verilecek cevapta eksik kalan noktaları saklayamazsın. Açıklama belgeyle doğrulanmazsa ilk savunduğun tutum yeniden sorgulanacak.",
+  pol02_ignore_question:"Soru tutanağa geçtiği için gündemden tamamen çıkmadı. Bir sonraki toplantıda aynı konu daha ayrıntılı sorulabilir; bu kez yalnızca erteleme değil, belge ve gerekçe sunman gerekecek.",
+  pol03_commit_to_publish_records:"Takvimi kamuya açıkladığın için belge hazırlığını takip etmek zorundasın. Paylaşılabilecek bölümleri hukuki incelemeden geçirirken gecikmenin nedenini de açık biçimde duyurmalısın.",
+  pol03_no_comment_until_review:"İnceleme tamamlandığında ilk açıklamanla yeni bulguların arasındaki farkı anlatman gerekecek. Temkinli kalman güven sağladı; şimdi aynı ölçüde açık bir sonuç paylaşmalısın.",
+  pol03_accuse_publicly:"İddianın dayanağı bulunamazsa açıklamanı düzeltmek zorunda kalacaksın. Siyasi bedel yalnızca rakiplerin eleştirisi değil; verdiğin sözlere inanan mahalle sakinlerinin güvenini yeniden kazanmak olacak."
+ };
+
  function words(s){return String(s||'').trim().split(/\s+/).filter(Boolean).length}
 
  const QUALITY_PATCHES={
@@ -173,5 +212,13 @@
   errors.push(...missing);
   return {ok:errors.length===0,errors,openingExpansions:Object.keys(OPENINGS).length,outcomeExpansions:Object.keys(OUTCOMES).length};
  }
- root.Miras3Prose={OPENINGS,OUTCOMES,words,validate};
+ Object.keys(EXTRA_OPENINGS).forEach(id=>{
+  let found=false;Object.values(root.Miras3Content.ROUTES).forEach(route=>{const ch=route.chapters.find(x=>x.id===id);if(ch){ch.opening+='\\n\\n'+EXTRA_OPENINGS[id];ch.openingWordCount=words(ch.opening);found=true}});
+  if(!found)missing.push('unknown extra opening '+id);
+ });
+ Object.keys(EXTRA_OUTCOMES).forEach(id=>{
+  let found=false;Object.values(root.Miras3Content.ROUTES).forEach(route=>route.chapters.forEach(ch=>{const choice=ch.choices.find(x=>x.id===id);if(choice){choice.outcome+='\\n\\n'+EXTRA_OUTCOMES[id];choice.outcomeWordCount=words(choice.outcome);found=true}}));
+  if(!found)missing.push('unknown extra outcome '+id);
+ });
+  root.Miras3Prose={OPENINGS,OUTCOMES,EXTRA_OPENINGS,EXTRA_OUTCOMES,words,validate};
 })(window);
