@@ -19,7 +19,7 @@ assert.match(html,/MIRAS 2D WALK TRANSITION/);
 assert.ok(html.includes('miras-audio.js'));
 assert.ok(html.includes('miras-narrative.js'));
 assert.ok(html.includes('miras-cinematic.css'));
-assert.ok(html.includes('data-atmosphere'));
+assert.ok(html.includes('dataset.atmosphere'));
 assert.ok(html.includes('stage-atmosphere'));
 assert.ok(html.includes('MirasNarrative?.record'));
 
