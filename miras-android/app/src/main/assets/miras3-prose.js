@@ -213,11 +213,11 @@
   return {ok:errors.length===0,errors,openingExpansions:Object.keys(OPENINGS).length,outcomeExpansions:Object.keys(OUTCOMES).length};
  }
  Object.keys(EXTRA_OPENINGS).forEach(id=>{
-  let found=false;Object.values(root.Miras3Content.ROUTES).forEach(route=>{const ch=route.chapters.find(x=>x.id===id);if(ch){ch.opening+='\\n\\n'+EXTRA_OPENINGS[id];ch.openingWordCount=words(ch.opening);found=true}});
+  let found=false;Object.values(root.Miras3Content.ROUTES).forEach(route=>{const ch=route.chapters.find(x=>x.id===id);if(ch){ch.opening+='\n\n'+EXTRA_OPENINGS[id];ch.openingWordCount=words(ch.opening);found=true}});
   if(!found)missing.push('unknown extra opening '+id);
  });
  Object.keys(EXTRA_OUTCOMES).forEach(id=>{
-  let found=false;Object.values(root.Miras3Content.ROUTES).forEach(route=>route.chapters.forEach(ch=>{const choice=ch.choices.find(x=>x.id===id);if(choice){choice.outcome+='\\n\\n'+EXTRA_OUTCOMES[id];choice.outcomeWordCount=words(choice.outcome);found=true}}));
+  let found=false;Object.values(root.Miras3Content.ROUTES).forEach(route=>route.chapters.forEach(ch=>{const choice=ch.choices.find(x=>x.id===id);if(choice){choice.outcome+='\n\n'+EXTRA_OUTCOMES[id];choice.outcomeWordCount=words(choice.outcome);found=true}}));
   if(!found)missing.push('unknown extra outcome '+id);
  });
   root.Miras3Prose={OPENINGS,OUTCOMES,EXTRA_OPENINGS,EXTRA_OUTCOMES,words,validate};
