@@ -25,7 +25,7 @@ assert.equal(window.Miras3Integration.validate().personalizedScenes,120,'every s
 assert.equal(window.Miras3Integration.validate().personalizedChoices,366,'all authored and premium choices have a unique persistent narrative branch key');
 
 const gameHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const uiScriptOrder=['miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-depth-authored-a.js','miras3-depth-authored-b.js','miras3-depth-authored-c.js','miras3-integration.js','miras3-engine.js'];
+const uiScriptOrder=['miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-depth-authored-a.js','miras3-depth-authored-b.js','miras3-depth-authored-c.js','miras3-depth-authored-d.js','miras3-integration.js','miras3-engine.js'];
 let lastScriptIndex=-1;
 for(const scriptName of uiScriptOrder){const nextIndex=gameHtml.indexOf('<script src="'+scriptName+'"></script>');assert.ok(nextIndex>lastScriptIndex,'Miras 3.0 content modules load in dependency order: '+scriptName);lastScriptIndex=nextIndex;}
 assert.ok(gameHtml.includes('window.Miras3UI.openCreator()'),'main menu exposes the Miras 3.0 preview creator');
@@ -114,7 +114,7 @@ for(const id of D.ROUTE_IDS){
   assert.ok(options.some(x=>x.available),id+'/'+ch.id+' has at least one reachable choice');
  }
 }
-assert.equal(choices,360,'120 authored chapters × 3 meaningful options each');
+assert.equal(choices,366,'120 authored scenes have 360 base choices plus six gated premium story branches');
 
 for(const routeId of D.ROUTE_IDS){
  const route=D.ROUTES[routeId],legacy={version:2,slot:90,playerName:'Pack One Integration',firstName:'Pack',lastName:'Integration',age:18,career:{path:routeId}};
