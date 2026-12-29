@@ -250,6 +250,33 @@ const badEnd=A.resolvePack(badState,arcRoute).find(x=>x.personId==='sarp');
 assert.notEqual(goodEnd.id,badEnd.id,'the same character can reach different personal endings from the choice history');
 assert.equal(badEnd.id,'broken_bond','repeated harmful choices can permanently break character trust');
 assert.equal(goodEnd.id,'trusted_ally','repeated constructive choices can build a trusted character alliance');
+
+// Character-specific trust gates must open and close with remembered choices.
+const gateRoute=D.ROUTES.underworld;
+const gatedEntry=gateRoute.chapters.flatMap(scene=>scene.choices.map(choice=>({scene,choice}))).find(x=>x.choice.storyEffect.characterGate);
+assert.ok(gatedEntry,'a route contains a character-gated cooperative path');
+const gateLegacy={version:2,slot:1,playerName:'Güven Kapısı',firstName:'Güven',lastName:'Kapısı',age:18};
+const gateState=E.startCareer(gateLegacy,'underworld');
+A.ensure(gateState,gateRoute);
+const gateProfile=gateState.characters.profiles[gatedEntry.choice.storyEffect.characterGate.personId];
+gateProfile.trust=0;gateProfile.resentment=100;
+assert.equal(A.choiceAvailability(gateState,gateRoute,gatedEntry.scene,gatedEntry.choice).ok,false,'a broken relationship closes the cooperative path');
+gateProfile.trust=90;gateProfile.resentment=0;
+assert.equal(A.choiceAvailability(gateState,gateRoute,gatedEntry.scene,gatedEntry.choice).ok,true,'repaired trust reopens the cooperative path');
+
+// A character's hidden information stays hidden until evidence decisions uncover it.
+const secretLegacy={version:2,slot:1,playerName:'Sır Dosyası',firstName:'Sır',lastName:'Dosyası',age:18};
+const secretState=E.startCareer(secretLegacy,'underworld');
+A.ensure(secretState,arcRoute);
+const secretBefore=A.sceneCards(secretState,arcRoute,arcScene).find(x=>x.id==='sarp');
+assert.equal(secretBefore.secret,null,'character secrets do not leak before discovery');
+A.applyChoice(secretState,arcRoute,arcScene,{id:'evidence_document_first',title:'Belge kaydını incele',storyEffect:{characterImpacts:[{personId:'sarp',priority:'primary',kind:'constructive'}]}});
+assert.equal(secretState.characters.profiles.sarp.secretRevealed,false,'one clue is not enough to reveal a personal secret');
+A.applyChoice(secretState,arcRoute,{...arcScene,id:'underworld_evidence_followup'},{id:'evidence_document_second',title:'İkinci kanıtı doğrula',storyEffect:{characterImpacts:[{personId:'sarp',priority:'primary',kind:'constructive'}]}});
+const secretAfter=A.sceneCards(secretState,arcRoute,arcScene).find(x=>x.id==='sarp');
+assert.equal(secretAfter.secretRevealed,true,'two evidence decisions reveal the character secret');
+assert.ok(secretAfter.secret&&secretAfter.secret.length>20,'the revealed secret becomes visible in the scene character card');
+
 const blockedLegacy={version:2,slot:1,playerName:'Nakit Akışı',firstName:'Nakit',lastName:'Akışı',age:18};
 const blockedState=E.startCareer(blockedLegacy,'entrepreneur');
 blockedState.hub.unlocked=true;
