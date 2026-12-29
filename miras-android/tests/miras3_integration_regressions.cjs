@@ -382,7 +382,7 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  const result=Eco.applyRoutineCost(state,200,'Küçük bakım faturası','routine-arrear-ledger');
  assert.equal(result.paid,100);
  assert.equal(result.arrears,100);
- assert.equal(economy.liabilities.arrears.routine-arrear-ledger_arrears.balance,100,'unpaid routine amount is represented in liabilities');
+ assert.equal(economy.liabilities.arrears['routine-arrear-ledger_arrears'].balance,100,'unpaid routine amount is represented in liabilities');
  assert.equal(Eco.netWorth(state),-100,'net worth includes the unpaid routine liability');
 }
 
