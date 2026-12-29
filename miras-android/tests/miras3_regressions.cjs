@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-character-arcs.js','miras3-integration.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-integration.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
@@ -22,10 +22,10 @@ const integrationAudit=window.Miras3Integration.validate();
 assert.equal(integrationAudit.ok,true,'Miras 3.1 authored character pack, world contract and graph references validate: '+integrationAudit.errors.join(' | '));
 assert.equal(window.Miras3Integration.validate().authoredScenes,40,'all eight careers have five hand-authored chapter 11–15 dialogue scenes');
 assert.equal(window.Miras3Integration.validate().personalizedScenes,120,'every scene has its own central question and character owner');
-assert.equal(window.Miras3Integration.validate().personalizedChoices,360,'every authored choice has a unique persistent narrative branch key');
+assert.equal(window.Miras3Integration.validate().personalizedChoices,366,'all authored and premium choices have a unique persistent narrative branch key');
 
 const gameHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const uiScriptOrder=['miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-integration.js','miras3-engine.js'];
+const uiScriptOrder=['miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-integration.js','miras3-engine.js'];
 let lastScriptIndex=-1;
 for(const scriptName of uiScriptOrder){const nextIndex=gameHtml.indexOf('<script src="'+scriptName+'"></script>');assert.ok(nextIndex>lastScriptIndex,'Miras 3.0 content modules load in dependency order: '+scriptName);lastScriptIndex=nextIndex;}
 assert.ok(gameHtml.includes('window.Miras3UI.openCreator()'),'main menu exposes the Miras 3.0 preview creator');
