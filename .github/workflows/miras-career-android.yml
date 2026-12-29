@@ -185,7 +185,7 @@ jobs:
             - 2D articulated character movement, footstep/scene ambience/dialogue cues, walk-to-arrival transitions and reduced-motion support
             - Embedded HTML source hash, scene assets, APK archive and Android debug signature verified
             - Debug-signed test build; signing is not a stable Play Store release identity. Keep the previous Miras app installed.
-            - Content completeness: 80 of 320 planned 40-chapter season scenes authored in this vertical slice; do not treat the story packs as complete.
+            - Content completeness: 120 of 320 planned 40-chapter season scenes authored; the first 15-chapter release pack is complete across all eight careers (360 authored choices). The remaining 200 season chapters are not yet written.
 
           files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v3.0-${{ github.run_number }}.apk
           prerelease: true
