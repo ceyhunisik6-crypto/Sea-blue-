@@ -67,7 +67,8 @@
  function netWorth(m){
   const e=ensure(m),assets=num(e.liquidCash)+num(e.dirtyMoney)+num(e.vaultReserve)+num(e.restrictedVaultReserve)+num(e.bankBalance);
   const investments=(e.investments||[]).reduce((n,x)=>n+num(x.marketValue||x.value||x.shares&&x.lastPrice*x.shares),0);
-  return round(assets+investments+marketValue(e.assets.property)+marketValue(e.assets.business)+marketValue(e.assets.vehicles)-debtTotal(e));
+  const total=assets+investments+marketValue(e.assets.property)+marketValue(e.assets.business)+marketValue(e.assets.vehicles)-debtTotal(e);
+  return Number.isFinite(total)?Math.round(total*100)/100:0;
  }
  function log(e,kind,sourceId,amount,reason,before,after){
   e.journal.push({id:String(sourceId||kind)+'_'+(e.journal.length+1),kind,sourceEventId:String(sourceId||kind),amount:round(amount),reason:String(reason||kind),before:round(before),after:round(after),turn:0});
