@@ -20,7 +20,7 @@
   base.pendingConsequences=[];
   base.consequenceHistory=[];
   base.sceneHistory=[];
-  base.hub=root.MirasHub.create({displayName:base.profile.displayName,profession:route.name},base.resources.cleanMoney);
+  base.hub=root.MirasHub.create({displayName:base.profile.displayName,profession:route.name},0);
   base.hub.family.members=[
    {id:'mother',name:route.cast.mother?route.cast.mother.name:route.cast.anne?route.cast.anne.name:'Anne',relation:55,health:90,trust:55,notes:[]},
    {id:'sibling',name:route.cast.cem?route.cast.cem.name:route.cast.baran?route.cast.baran.name:'Yakın arkadaş',relation:48,health:95,trust:48,notes:[]}
@@ -61,6 +61,7 @@
   recordMemory(m,scene,choice);
   const queued=root.MirasConsequences?root.MirasConsequences.enqueue(m,choice,scene.id):[];
   const priorActive=m.activeWorldId;
+  const fired=root.MirasConsequences?root.MirasConsequences.advance(m,scene.id):[];
   (m.routeWorldIds||[]).forEach(id=>{
    const p=root.MirasWorld.byId[id];
    if(p&&root.MirasWorld.evaluateRequirements(p.entryTrigger,m).ok){
@@ -68,7 +69,6 @@
     if(opened.ok)m.activeWorldId=id;
    }
   });
-  const fired=root.MirasConsequences?root.MirasConsequences.advance(m,scene.id):[];
   root.MirasHub.recordChapter(m,scene.id);
   m.episode.chapterNo=Math.min(40,m.episode.completedChapterIds.length+1);
   m.lastChoice={id:choice.id,sceneId:scene.id,outcome:choice.outcome,atAdvance:m.timeline.sceneAdvances};
