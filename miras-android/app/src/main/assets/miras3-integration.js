@@ -458,10 +458,10 @@
    ['institutional_model','seek_higher_office','local_service']
   ]
  };
- const STAIN_TYPES=new Set(['privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
- const GRUDGE_TYPES=new Set(['privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
- const ALT_DOOR_TYPES=new Set(['mediation','protective','independent','legal_exit','independent_audit','expert_review','alternate_evidence','settlement','independent_practice','development_plan','quiet_performance','sustainable_development','supplier_review','process_reform','pilot_segment','delay_investment','phased_delivery','team_event','expert_track','end_contract','conditional_interview','independent_evidence','live_correction','pause_and_explain','independent_team','consultation','participatory_budget','citizen_oversight','local_service','relocation','stay_and_develop']);
- const HIGH_PRESSURE_TYPES=new Set(['reckless_load','max_credit','rush_purchase','race_to_bottom','overpromise','individual_pressure','self_promotion','political_priority','salary_pressure','trend_growth']);
+ const STAIN_TYPES=new Set(['underworld_letter_blackmail','law_client_sale','police_file_bribe','trade_shell_company','creator_source_sale','privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
+ const GRUDGE_TYPES=new Set(['underworld_letter_blackmail','law_client_sale','police_file_bribe','trade_shell_company','creator_source_sale','privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
+ const ALT_DOOR_TYPES=new Set(['underworld_letter_seal','underworld_letter_blackmail','law_client_sale','police_file_bribe','trade_shell_company','creator_source_sale','mediation','protective','independent','legal_exit','independent_audit','expert_review','alternate_evidence','settlement','independent_practice','development_plan','quiet_performance','sustainable_development','supplier_review','process_reform','pilot_segment','delay_investment','phased_delivery','team_event','expert_track','end_contract','conditional_interview','independent_evidence','live_correction','pause_and_explain','independent_team','consultation','participatory_budget','citizen_oversight','local_service','relocation','stay_and_develop']);
+ const HIGH_PRESSURE_TYPES=new Set(['police_file_bribe','trade_shell_company','law_client_sale','reckless_load','max_credit','rush_purchase','race_to_bottom','overpromise','individual_pressure','self_promotion','political_priority','salary_pressure','trend_growth']);
  const PERMANENT_SEAL_TYPES=new Set([...STAIN_TYPES]);
  function installContent(){
   const C=root.Miras3Content;if(!C)return;
@@ -517,12 +517,12 @@
       exitSeal:{unlocks:clone(oldSeal.opens||oldSeal.unlocks||[]),locksForever:clone(oldSeal.seals||oldSeal.locksForever||[])}
      };
      if(Number(ch.chapter)>=11&&Number(ch.chapter)<=15){
-      const row=rows[Number(ch.chapter)-11],speaker=row.speakers[i%row.speakers.length];
-      const choiceType=(CHOICE_TYPES[routeId]&&CHOICE_TYPES[routeId][Number(ch.chapter)-11]&&CHOICE_TYPES[routeId][Number(ch.chapter)-11][i])||'authored_choice';
+      const row=rows[Number(ch.chapter)-11],speaker=choice.storyEchoSpeaker||row.speakers[i%row.speakers.length];
+      const choiceType=choice.storyKind||(CHOICE_TYPES[routeId]&&CHOICE_TYPES[routeId][Number(ch.chapter)-11]&&CHOICE_TYPES[routeId][Number(ch.chapter)-11][i])||'authored_choice';
       const stainChoice=STAIN_TYPES.has(choiceType),grudgeChoice=GRUDGE_TYPES.has(choiceType),alternatePath=ALT_DOOR_TYPES.has(choiceType);
       effect.branchKey=routeId+'.'+suffix+'.'+choiceType+'.'+choice.id;
-      effect.delayedTurn={speaker,emotion:grudgeChoice?'hostile':alternatePath?'guarded':'serious',stance:grudgeChoice?'hostile':alternatePath?'transactional':'guarded',cameraFocus:speaker,line:row.followups[i%row.followups.length]};
-      effect.delay=Math.max(2,Math.min(6,2+i));
+      effect.delayedTurn={speaker,emotion:grudgeChoice?'hostile':alternatePath?'guarded':'serious',stance:grudgeChoice?'hostile':alternatePath?'transactional':'guarded',cameraFocus:speaker,line:choice.storyEchoLine||row.followups[i%row.followups.length]};
+      effect.delay=Math.max(2,Math.min(6,Math.floor(Number(choice.storyEchoDelay)||2+i)));
       effect.narrativeType=choiceType;
       if(stainChoice)effect.stainsAdd=[...new Set([...effect.stainsAdd,meta.stain])];
       if(stainChoice)effect.heatDelta=(Number(effect.heatDelta)||0)+3;
@@ -577,17 +577,12 @@
   function preparePeriod(m){
    if(!m||!(m.enabled||m.miras3&&m.miras3.enabled))return {ok:true,bypass:true};
    const e=root.Miras3Economy.syncFromLegacy(m),h=m.hub||{},finance=h.finance||{};
-   const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>{
-    const creditor=String(x.creditorId||'bill_'+x.id),old=m.resources&&m.resources.debt&&m.resources.debt[creditor];
-    const principal=Math.max(0,Number(old&&old.balance)||0),rate=Math.max(0,Math.min(.5,Number(old&&old.interestRate)||0));
-    const dueInterest=Math.round(principal*rate*100)/100;
-    return sum+Math.max(0,Number(x.amount)||0)+principal+dueInterest;
-   },0);
+   const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>sum+Math.max(0,Number(x.amount)||0),0);
    const income=Math.max(0,Number(finance.monthlyIncome)||0)+Math.max(0,Number(finance.monthlyRentalIncome)||0);
-   const reserveDraw=Math.min(e.vaultReserve,e.vaultReserve*.005);
+   const reserveDraw=Math.min(e.vaultReserve,e.vaultReserve*0.05);
    const available=e.liquidCash+e.bankBalance+income+reserveDraw;
    if(expenses>available){
-    return {ok:false,reason:'Bu dönem giderleri mevcut likit kaynakları aşıyor. Otomatik yeni borç açılmadı; önce giderleri azalt, gelir oluştur veya açıkça bir finansman kararı ver.',required:expenses,available:Math.round(available*100)/100,shortfall:Math.round((expenses-available)*100)/100};
+    return {ok:false,reason:'Bu dönem giderleri mevcut likit kaynakları aşıyor. Eski borç anaparası otomatik tahsil edilmedi ve yeni borç açılmadı; önce giderleri azalt, gelir oluştur veya açıkça bir finansman kararı ver.',required:expenses,available:Math.round(available*100)/100,shortfall:Math.round((expenses-available)*100)/100};
    }
    const reserveNeeded=Math.max(0,expenses-(e.liquidCash+e.bankBalance+income));
    if(reserveNeeded>0){
