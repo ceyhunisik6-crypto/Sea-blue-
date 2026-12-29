@@ -107,5 +107,3 @@ const OUTCOME_TAILS={
  root.Miras3Pack1Chapters11To15Prose={continuations:CONTINUATIONS,outcomeTails:OUTCOME_TAILS,missing:[]};
 })(window);
 
- root.Miras3Pack1Chapters11To15Prose={continuations:CONTINUATIONS,outcomeTails:OUTCOME_TAILS,missing};
-})(window);
