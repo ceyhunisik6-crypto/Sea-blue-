@@ -386,6 +386,7 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  const arrearKey='routine-arrear-ledger_arrears',arrear=economy.liabilities.arrears[arrearKey],netWorthWithArrear=Eco.netWorth(state);
  delete economy.liabilities.arrears[arrearKey];
  const netWorthWithoutArrear=Eco.netWorth(state);
+ console.log('ARREAR_NET_WORTH_DEBUG',JSON.stringify({netWorthWithArrear,netWorthWithoutArrear,arrear,arrears:economy.liabilities.arrears,debts:economy.liabilities.debts,liquidCash:economy.liquidCash,bankBalance:economy.bankBalance,vaultReserve:economy.vaultReserve,economyKeys:Object.keys(economy)}));
  economy.liabilities.arrears[arrearKey]=arrear;
  assert.equal(netWorthWithoutArrear-netWorthWithArrear,100,'net worth subtracts the recorded unpaid routine liability');
 }
