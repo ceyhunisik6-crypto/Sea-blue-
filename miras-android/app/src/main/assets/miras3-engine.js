@@ -109,6 +109,7 @@
   const errors=[];
   const worlds=root.MirasWorld.validatePackets();errors.push(...worlds.errors);
   const content=root.Miras3Content.validate();errors.push(...content.errors);
+  if(root.Miras3Prose){const prose=root.Miras3Prose.validate();errors.push(...prose.errors)}else errors.push('missing Miras3Prose long-form pack');
   const sprites=new Set(['ben','mentor','partner','rival','police','ally','mother']),choiceIds=new Set(),eventIds=new Set();
   root.Miras3Content.ROUTE_IDS.forEach(id=>{
    const route=root.Miras3Content.ROUTES[id];
