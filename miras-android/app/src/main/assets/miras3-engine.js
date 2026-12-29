@@ -145,6 +145,7 @@
     readFlags.forEach(flag=>{if(!writtenFlags.has(flag))errors.push(id+': referenced flag has no writer in this authored route: '+flag)});
     route.worldIds.forEach(w=>{const packet=root.MirasWorld.byId[w];(packet&&packet.entryTrigger&&packet.entryTrigger.anyFlags||[]).forEach(flag=>{if(!writtenFlags.has(flag))warnings.push(id+': future world gate flag not yet authored in the 3-scene slice: '+flag)})});
    });
+  });
   const phrases=new Map();
   Object.values(root.MirasWorld.byId).forEach(packet=>['threatForms','excusePatterns','praisePatterns'].forEach(field=>(packet.lexicon&&packet.lexicon[field]||[]).forEach(phrase=>{const key=phrase.trim().toLocaleLowerCase('tr-TR');if(phrases.has(key)&&phrases.get(key)!==packet.id)errors.push('reused world lexicon phrase across '+phrases.get(key)+' and '+packet.id+': '+phrase);else phrases.set(key,packet.id)})));
   return {ok:errors.length===0,errors,warnings,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
