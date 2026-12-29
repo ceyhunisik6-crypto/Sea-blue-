@@ -35,16 +35,16 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Set up Gradle 8.7
+      - name: Set up Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.11.1'
 
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
 
       - name: Validate source and offline assets
         run: |
@@ -113,12 +113,13 @@ jobs:
           APK='miras-android/app/build/outputs/apk/debug/app-debug.apk'
           test -s "$APK"
           unzip -t "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-career-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/miras-career-badging.txt
           grep -F "package: name='com.miras.kariyer'" /tmp/miras-career-badging.txt
           EXPECTED_VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
           echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
           grep -F "versionCode='$EXPECTED_VERSION_CODE'" /tmp/miras-career-badging.txt
           grep -F "versionName='2.0.$GITHUB_RUN_NUMBER'" /tmp/miras-career-badging.txt
+          grep -F "targetSdkVersion:'36'" /tmp/miras-career-badging.txt
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
