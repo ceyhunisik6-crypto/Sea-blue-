@@ -157,28 +157,45 @@ assert.equal(reckless.economy.ruin.status,'dark_break','a deliberately burned ma
 assert.ok(reckless.economy.scars.includes('ruin_scar'),'dark break leaves a persistent scar');
 assert.equal(Eco.validate(reckless).ok,true);
 
+const darkTypes=new Set(['privacy_breach','concealment','scapegoat','institutional_denial','false_report','coverup','accept_gift','expose_source','sponsor_control','silent_edit','ragebait','favor_supporters','vote_trade','attack_claimants']);
+let checkedChoices=0,checkedEchoes=0,checkedDarkOutcomes=0;
 for(const routeId of D.ROUTE_IDS){
  const route=D.ROUTES[routeId];
- const legacy={version:2,slot:1,playerName:'Hikâye Testi',firstName:'Hikâye',lastName:'Testi',age:18};
- const m=E.startCareer(legacy,routeId);
- m.episode.completedChapterIds=route.chapters.filter(ch=>ch.chapter<11).map(ch=>ch.id);
- const scene=route.chapters.find(ch=>ch.chapter===11);
- const choice=scene.choices[2];
- const result=E.commitChoice(legacy,scene,choice);
- assert.equal(result.ok,true,routeId+' chapter 11 critical choice commits');
- assert.ok(m.storyGraph.decisionJournal.some(x=>x.choiceId===choice.id),routeId+' decision enters story journal');
- assert.ok(m.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choice.id),routeId+' decision queues a personal delayed echo');
- assert.ok(m.economy.grudges.some(x=>x.causeId===choice.id),routeId+' betrayal/side-exit option changes a named relationship');
- assert.ok(m.storyGraph.sealedDoors.length>0,routeId+' choice permanently closes at least one path');
- const echo=m.storyGraph.pendingEchoes.find(x=>x.sourceChoiceId===choice.id);
- m.timeline.sceneAdvances=echo.triggerAtAdvance;
- const due=G.collectDueEchoTurns(m,route);
- assert.equal(due.length,1,routeId+' delayed character reaction fires after its chosen delay');
- assert.equal(due[0].speaker,choice.storyEffect.delayedTurn.speaker);
- assert.equal(due[0].line,choice.storyEffect.delayedTurn.line);
- assert.ok(!m.storyGraph.pendingEchoes.some(x=>x.id===echo.id),'fired character echo is removed from pending queue');
+ const pack=route.chapters.filter(ch=>ch.chapter>=11&&ch.chapter<=15);
+ for(const scene of pack){
+  for(const choice of scene.choices){
+   const legacy={version:2,slot:1,playerName:'Hikâye Testi',firstName:'Hikâye',lastName:'Testi',age:18};
+   const m=E.startCareer(legacy,routeId);
+   m.episode.completedChapterIds=route.chapters.filter(ch=>ch.chapter<scene.chapter).map(ch=>ch.id);
+   const result=E.commitChoice(legacy,scene,choice);
+   assert.equal(result.ok,true,routeId+'/'+scene.chapter+' authored decision commits: '+choice.title);
+   assert.ok(m.storyGraph.decisionJournal.some(x=>x.choiceId===choice.id),choice.id+' enters the story journal');
+   assert.ok(m.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choice.id),choice.id+' queues its own delayed character echo');
+   assert.ok(choice.storyEffect.narrativeType,choice.id+' carries its own semantic choice type');
+   const declaredGrudges=choice.storyEffect.grudgesAdd||[];
+   for(const g of declaredGrudges)assert.ok(m.economy.grudges.some(x=>x.id===g.id),choice.id+' records the declared personal grudge');
+   assert.equal(m.economy.grudges.some(x=>x.causeId===choice.id),declaredGrudges.length>0,choice.id+' does not invent a grudge merely because of its button position');
+   for(const stain of choice.storyEffect.stainsAdd||[])assert.ok(m.resources.stain.includes(stain),choice.id+' records its declared stain');
+   if(darkTypes.has(choice.storyEffect.narrativeType)){
+    assert.ok((choice.storyEffect.stainsAdd||[]).length>0,choice.id+' dark decision leaves a stain');
+    assert.ok(declaredGrudges.length>0,choice.id+' explicit harmful decision records the targeted relationship cost');
+    checkedDarkOutcomes++;
+   }
+   for(const door of choice.storyEffect.exitSeal.locksForever||[])assert.ok(m.storyGraph.sealedDoors.includes(door),choice.id+' permanently seals only its declared door');
+   const echo=m.storyGraph.pendingEchoes.find(x=>x.sourceChoiceId===choice.id);
+   m.timeline.sceneAdvances=echo.triggerAtAdvance;
+   const due=G.collectDueEchoTurns(m,route);
+   assert.equal(due.length,1,choice.id+' delayed character reaction fires at its chosen turn');
+   assert.equal(due[0].speaker,choice.storyEffect.delayedTurn.speaker);
+   assert.equal(due[0].line,choice.storyEffect.delayedTurn.line);
+   assert.ok(!m.storyGraph.pendingEchoes.some(x=>x.id===echo.id),'fired character echo is removed from pending queue');
+   checkedChoices++;checkedEchoes++;
+  }
+ }
 }
-
+assert.equal(checkedChoices,120,'every authored chapter 11–15 choice is simulated');
+assert.equal(checkedEchoes,120,'every authored choice has a unique firing personal consequence');
+assert.ok(checkedDarkOutcomes>=10,'dark/compromised choices are explicitly represented across careers');
 const blockedLegacy={version:2,slot:1,playerName:'Nakit Akışı',firstName:'Nakit',lastName:'Akışı',age:18};
 const blockedState=E.startCareer(blockedLegacy,'entrepreneur');
 blockedState.hub.unlocked=true;
