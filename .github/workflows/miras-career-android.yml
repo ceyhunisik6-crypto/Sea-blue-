@@ -126,21 +126,21 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Miras-Kariyer-Android-v1.1-\${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-\${{ github.run_number }}.apk
+          name: Miras-Kariyer-Android-v1.1-${{ github.run_number }}
+          path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: miras-kariyer-v1.1.\${{ github.run_number }}
-          name: Miras Kariyer Android v1.1.\${{ github.run_number }}
+          tag_name: miras-kariyer-v1.1.${{ github.run_number }}
+          name: Miras Kariyer Android v1.1.${{ github.run_number }}
           body: |
             Standalone Miras Career simulation Android APK.
 
             - App ID: com.miras.kariyer (installs alongside the earlier Miras app)
-            - Version: 1.1.\${{ github.run_number }} (versionCode \${{ steps.verify_apk.outputs.version_code }})
+            - Version: 1.1.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
             - Eight career paths, 72 main story chapters and a 200-event mini-event deck
             - Eight districts, six city power groups and political, underworld, relationship, property and legal systems
             - Automated suite: 720,000 simulated main-story decisions plus economy, police, conflict and district checks
@@ -149,6 +149,6 @@ jobs:
             - Embedded HTML source hash, scene assets, APK archive and Android debug signature verified
             - Debug-signed test build; signing is not a stable Play Store release identity. Keep the previous Miras app installed.
 
-          files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-\${{ github.run_number }}.apk
+          files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
