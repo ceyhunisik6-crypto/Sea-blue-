@@ -223,7 +223,26 @@ const STORY=[
 
 function canUseStorage(){try{const k='miras_test';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}}
 const storageOK=canUseStorage();
-function migrateStorySave(x){if(!x||x.version!==STORAGE_VERSION)return x;if(!x.gameMode)x.gameMode='legacy';if(x.gameMode==='legacy'&&!x.storyGraphVersion){if(Number(x.sceneIndex)>=7)x.sceneIndex+=3;x.storyGraphVersion=1}return x}
+function migrateStorySave(x){
+ if(!x||x.version!==STORAGE_VERSION)return x;
+ let migrated=x;
+ if(window.Miras3SaveAdapter){
+  const result=window.Miras3SaveAdapter.migrateSave(x);
+  if(!result.ok){console.warn('Miras save migration refused; original save retained.',result.errors);return x}
+  migrated=result.migratedSave;
+  if(x.miras3&&x.miras3.enabled&&!(x.miras3.schemaVersion>=1)&&storageOK){
+   try{
+    const backupKey=SAVE_PREFIX+String(x.slot||1)+'_backup_schema2';
+    const migratedKey=SAVE_PREFIX+String(x.slot||1)+'_miras31';
+    if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify(x));
+    localStorage.setItem(migratedKey,JSON.stringify(migrated));
+   }catch(error){console.warn('Miras migration backup could not be persisted; original object remains available.',error)}
+  }
+ }
+ if(!migrated.gameMode)migrated.gameMode='legacy';
+ if(migrated.gameMode==='legacy'&&!migrated.storyGraphVersion){if(Number(migrated.sceneIndex)>=7)migrated.sceneIndex+=3;migrated.storyGraphVersion=1}
+ return migrated;
+}
 function readSlot(slot){if(slotCache[slot])return slotCache[slot];if(storageOK){try{const raw=localStorage.getItem(SAVE_PREFIX+slot);if(raw){const x=JSON.parse(raw);if(x&&x.version===STORAGE_VERSION)return migrateStorySave(x)}}catch(e){}}try{const bag=JSON.parse(window.name||'{}');const x=bag&&bag.__miras===STORAGE_VERSION?bag.slots?.[slot]:null;return x&&x.version===STORAGE_VERSION?migrateStorySave(x):null}catch(e){return null}}
 function writeSave(){if(!state)return;state.updatedAt=Date.now();slotCache[state.slot]=JSON.parse(JSON.stringify(state));let saved=false;if(storageOK){try{localStorage.setItem(SAVE_PREFIX+state.slot,JSON.stringify(state));saved=true}catch(e){}}if(!saved){try{const bag=JSON.parse(window.name||'{}');const slots=bag&&bag.__miras===STORAGE_VERSION&&bag.slots?bag.slots:{};slots[state.slot]=JSON.parse(JSON.stringify(state));window.name=JSON.stringify({__miras:STORAGE_VERSION,slots});}catch(e){}}}
 function deleteSave(slot){delete slotCache[slot];if(storageOK){try{localStorage.removeItem(SAVE_PREFIX+slot)}catch(e){}}try{const bag=JSON.parse(window.name||'{}');if(bag&&bag.__miras===STORAGE_VERSION&&bag.slots){delete bag.slots[slot];window.name=JSON.stringify(bag)}}catch(e){}}
