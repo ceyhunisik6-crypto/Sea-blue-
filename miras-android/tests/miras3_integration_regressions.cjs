@@ -12,7 +12,7 @@ const modules=[
  'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js',
  'miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js',
  'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
- 'miras3-prose.js','miras3-integration.js','miras3-engine.js'
+ 'miras3-prose.js','miras3-character-arcs.js','miras3-integration.js','miras3-engine.js'
 ];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
@@ -22,14 +22,29 @@ for(const name of modules){
  assert.ok(fs.existsSync(file),'Missing integration module '+file);
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:name,timeout:10000});
 }
-const {MirasWorld:W,MirasHub:H,Miras3Content:D,Miras3:E,Miras3Economy:Eco,Miras3StoryGraph:G,Miras3SaveAdapter:Save,Miras3Integration:I}=window;
-assert.ok(W&&H&&D&&E&&Eco&&G&&Save&&I,'all Miras 3.1 integration modules loaded');
+const {MirasWorld:W,MirasHub:H,Miras3Content:D,Miras3:E,Miras3Economy:Eco,Miras3StoryGraph:G,Miras3SaveAdapter:Save,Miras3Integration:I,Miras3CharacterArcs:A}=window;
+assert.ok(W&&H&&D&&E&&Eco&&G&&Save&&I&&A,'all Miras 3.2 character integration modules loaded');
 
 const audit=I.validate();
 assert.equal(audit.ok,true,'all chapter 11–15 authored turns, world contracts and graph references validate: '+audit.errors.join(' | '));
 assert.equal(audit.authoredScenes,40,'eight careers each have five authored character scenes');
 assert.equal(audit.personalizedScenes,120,'all 120 scenes have a unique character-owned question and continuity card');
 assert.equal(audit.personalizedChoices,360,'all 360 choices persist a unique story branch trace');
+const arcAudit=A.validate(D.ROUTES);
+assert.equal(arcAudit.ok,true,'every non-player character has an authored personal arc and every scene choice affects its cast: '+arcAudit.errors.join(' | '));
+assert.ok(arcAudit.characterCount>=30,'all career worlds expose a substantial personal cast');
+let authoredCharacterGates=0;
+for(const routeId of D.ROUTE_IDS){
+ const route=D.ROUTES[routeId];
+ for(const scene of route.chapters){
+  for(const choice of scene.choices){
+   const impacts=choice.storyEffect.characterImpacts||[];
+   assert.deepEqual(impacts.map(x=>x.personId).sort(),scene.cast.filter(id=>id!=='player').sort(),routeId+'/'+scene.id+'/'+choice.id+' records a personal effect for every character present');
+   if(choice.storyEffect.characterGate)authoredCharacterGates++;
+  }
+ }
+}
+assert.ok(authoredCharacterGates>0,'some trust and reconciliation choices are gated by character state');
 const questionIds=new Set(),questionTexts=new Set(),branchIds=new Set();
 for(const routeId of D.ROUTE_IDS){
  const route=D.ROUTES[routeId];
@@ -185,6 +200,12 @@ for(const routeId of D.ROUTE_IDS){
    m.episode.completedChapterIds=route.chapters.filter(ch=>ch.chapter<scene.chapter).map(ch=>ch.id);
    const result=E.commitChoice(legacy,scene,choice);
    assert.equal(result.ok,true,routeId+'/'+scene.chapter+' authored decision commits: '+choice.title);
+   const scenePeople=scene.cast.filter(id=>id!=='player');
+   assert.equal((result.narrativeResult.characterArcs||[]).length,scenePeople.length,choice.id+' updates every character in the scene');
+   for(const personId of scenePeople){
+    assert.ok(m.characters.profiles[personId],choice.id+' keeps an individual profile for '+personId);
+    assert.ok(m.characters.arcHistory.some(x=>x.personId===personId&&x.choiceId===choice.id),choice.id+' is remembered by '+personId);
+   }
    assert.ok(m.storyGraph.decisionJournal.some(x=>x.choiceId===choice.id),choice.id+' enters the story journal');
    assert.ok(m.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choice.id),choice.id+' queues its own delayed character echo');
    assert.ok(choice.storyEffect.narrativeType,choice.id+' carries its own semantic choice type');
@@ -212,6 +233,23 @@ for(const routeId of D.ROUTE_IDS){
 assert.equal(checkedChoices,120,'every authored chapter 11–15 choice is simulated');
 assert.equal(checkedEchoes,120,'every authored choice has a unique firing personal consequence');
 assert.ok(checkedDarkOutcomes>=10,'dark/compromised choices are explicitly represented across careers');
+
+// Same character, different repeated choices: personal trust, later dialogue and endings must diverge.
+const arcRoute=D.ROUTES.underworld,arcScene=arcRoute.chapters[0],nextArcScene=arcRoute.chapters[1];
+const goodLegacy={version:2,slot:1,playerName:'Güven Yolu',firstName:'Güven',lastName:'Yolu',age:18};
+const badLegacy={version:2,slot:2,playerName:'Kırgınlık Yolu',firstName:'Kırgınlık',lastName:'Yolu',age:18};
+const goodState=E.startCareer(goodLegacy,'underworld'),badState=E.startCareer(badLegacy,'underworld');
+for(let i=0;i<5;i++){
+ A.applyChoice(goodState,arcRoute,arcScene,{id:'good_arc_'+i,title:'Şeffaf ve ortak karar',narrativeOutcomeType:'constructive',storyEffect:{characterImpacts:[{personId:'sarp',priority:'primary',kind:'constructive'}]}});
+ A.applyChoice(badState,arcRoute,arcScene,{id:'bad_arc_'+i,title:'Bilgiyi sakla ve güveni kır',narrativeOutcomeType:'harmful',storyEffect:{characterImpacts:[{personId:'sarp',priority:'primary',kind:'harmful'}]}});
+}
+assert.ok(goodState.characters.profiles.sarp.trust>badState.characters.profiles.sarp.trust,'repeated constructive and harmful choices produce different personal trust');
+assert.equal(A.sceneTurns(badState,arcRoute,nextArcScene).some(x=>x.speaker==='sarp'),true,'a character changes later dialogue after remembering past choices');
+const goodEnd=A.resolvePack(goodState,arcRoute).find(x=>x.personId==='sarp');
+const badEnd=A.resolvePack(badState,arcRoute).find(x=>x.personId==='sarp');
+assert.notEqual(goodEnd.id,badEnd.id,'the same character can reach different personal endings from the choice history');
+assert.equal(badEnd.id,'broken_bond','repeated harmful choices can permanently break character trust');
+assert.equal(goodEnd.id,'trusted_ally','repeated constructive choices can build a trusted character alliance');
 const blockedLegacy={version:2,slot:1,playerName:'Nakit Akışı',firstName:'Nakit',lastName:'Akışı',age:18};
 const blockedState=E.startCareer(blockedLegacy,'entrepreneur');
 blockedState.hub.unlocked=true;
