@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const state = { ctx:null, master:null, ambience:null, ambienceGain:null, rain:null, rainGain:null,
-    footTimer:0, enabled:true, unlocked:false, walking:false, scene:'city', lastStep:0 };
+    footTimer:0, enabled:true, unlocked:false, walking:false, scene:'city', weather:'clear', lastStep:0 };
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function context(){
     if(state.ctx) return state.ctx;
@@ -88,18 +88,18 @@
   }
   async function unlock(){
     const ctx=context();if(!ctx)return;
-    try{if(ctx.state==='suspended')await ctx.resume();state.unlocked=ctx.state==='running';if(state.unlocked){ambience(state.scene);if(state.scene==='rain')startRain();if(state.walking)walk(true)}}catch(_){}
+    try{if(ctx.state==='suspended')await ctx.resume();state.unlocked=ctx.state==='running';if(state.unlocked){ambience(state.scene);if(state.weather==='rain')startRain();if(state.walking)walk(true)}}catch(_){}
   }
   function setScene(scene,weather='clear'){
-    state.scene=String(scene||'city').toLowerCase();
+    state.scene=String(scene||'city').toLowerCase();state.weather=weather||'clear';
     if(!state.unlocked)return;
-    ambience(state.scene);if(weather==='rain')startRain();else stopRain();
+    ambience(state.scene);if(state.weather==='rain')startRain();else stopRain();
   }
   function setEnabled(on){
     const next=!!on,changed=state.enabled!==next;state.enabled=next;
     if(!changed)return;
     if(!state.enabled){walk(false);stopRain();if(state.ambienceGain&&state.ctx)state.ambienceGain.gain.setTargetAtTime(.0001,state.ctx.currentTime,.08)}
-    else if(state.unlocked){ambience(state.scene)}
+    else if(state.unlocked){ambience(state.scene);if(state.weather==='rain')startRain()}
   }
   function dialogue(){if(!state.enabled||!state.unlocked)return;tone(520,.045,.008,'sine',470)}
   function choice(){if(!state.enabled||!state.unlocked)return;tone(330,.08,.025,'triangle',260);setTimeout(()=>tone(490,.11,.018,'sine',620),65)}
