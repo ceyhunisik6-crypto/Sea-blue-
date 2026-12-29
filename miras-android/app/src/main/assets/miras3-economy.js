@@ -68,14 +68,20 @@
  function applyRoutineCost(m,amount,reason,eventId){
   const e=ensure(m);let due=round(amount);
   if(due<=0)return {ok:false,reason:'Gider pozitif olmalı.'};
+  const sourceId=String(eventId||('routine_'+(e.journal||[]).length));
+  if((e.journal||[]).some(x=>x.kind==='routine_cost'&&x.sourceEventId===sourceId))return {ok:true,duplicate:true,requested:round(amount),paid:0,arrears:0,ruinTriggered:false,netWorth:netWorth(m)};
   const before=netWorth(m),original=due;
   let paid=0;
   const wallet=Math.min(due,num(e.liquidCash));e.liquidCash-=wallet;due-=wallet;paid+=wallet;
   const bank=Math.min(due,num(e.bankBalance));e.bankBalance-=bank;due-=bank;paid+=bank;
-  const reserveLimit=Math.min(num(e.vaultReserve),Math.max(0,num(e.vaultReserve)*0.005));
+  const reserveLimit=Math.min(num(e.vaultReserve),Math.max(0,num(e.vaultReserve)*0.05));
   const reserve=Math.min(due,reserveLimit);e.vaultReserve-=reserve;due-=reserve;paid+=reserve;
-  if(due>0)e.arrears.push({id:String(eventId||'routine')+'_arrears_'+e.arrears.length,amount:round(due),reason:String(reason||'Bekleyen gider'),createdAtTurn:Number(m.timeline&&m.timeline.sceneAdvances)||0,status:'unpaid'});
-  syncToLegacy(m);log(e,'routine_cost',eventId,paid,reason,before,netWorth(m));
+  if(due>0){
+   const arrearId=sourceId+'_arrears',balance=round(due),note=String(reason||'Bekleyen gider');
+   e.arrears.push({id:arrearId,amount:balance,balance,reason:note,createdAtTurn:Number(m.timeline&&m.timeline.sceneAdvances)||0,status:'unpaid'});
+   e.liabilities.arrears[arrearId]={balance,note,sourceEventId:sourceId};
+  }
+  syncToLegacy(m);log(e,'routine_cost',sourceId,paid,reason,before,netWorth(m));
   return {ok:true,requested:original,paid:round(paid),arrears:round(due),ruinTriggered:false,netWorth:netWorth(m)};
  }
  function recordSevereCost(m,amount,reason,eventId){
