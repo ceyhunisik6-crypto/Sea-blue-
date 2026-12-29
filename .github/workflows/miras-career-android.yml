@@ -114,7 +114,7 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/miras-career-badging.txt
-          grep -F "package: name='com.miras.kariyer'" /tmp/miras-career-badging.txt
+          grep -F "package: name='com.miras.kariyer.preview'" /tmp/miras-career-badging.txt
           EXPECTED_VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
           echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
           grep -F "versionCode='$EXPECTED_VERSION_CODE'" /tmp/miras-career-badging.txt
@@ -160,7 +160,7 @@ jobs:
           body: |
             Standalone Miras 2.0 cinematic preview Android APK.
 
-            - App ID: com.miras.kariyer (installs alongside the earlier Miras app)
+            - App ID: com.miras.kariyer.preview (installs alongside the earlier Miras app)
             - Version: 2.0.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
             - Miras 2.0 major update: eight career paths, branch-aware narrative memory, 72 legacy chapters, 200-event deck
             - Eight districts, six city power groups and political, underworld, relationship, property and legal systems
