@@ -5,7 +5,7 @@
  'use strict';
  const ROUTES={
   underworld:{
-   id:'underworld',name:'Yeraltı Dünyası',contentStatus:'vertical-slice-3-of-40',
+   id:'underworld',name:'Yeraltı Dünyası',contentStatus:'vertical-slice-10-of-40',
    tone:'Kısa, kesik cümleler; rütbe, vade, söz ve mahalle hafızası. Şiddet övülmez; bedeli aile, ekip ve özgürlük üzerinden görünür.',
    cast:{player:{name:'Sen',sprite:'ben'},sarp:{name:'Sarp Usta',sprite:'mentor'},nesrin:{name:'Nesrin',sprite:'mother'},cem:{name:'Cem',sprite:'ally'},demirhan:{name:'Demirhan temsilcisi',sprite:'rival'}},
    worldIds:['underworld_liman','underworld_demirhan','underworld_family'],
@@ -387,7 +387,7 @@
    });
    if(route.episodeArcs.length!==5)errors.push(id+': 40-chapter season requires five authored eight-chapter acts');
   });
-  return {ok:errors.length===0&&lineConflicts.length===0,errors,lineConflicts,routeCount:ROUTE_IDS.length,authoredChapters:allChapters().length,plannedSeasonChapters:ROUTE_IDS.length*40,contentStatus:'vertical-slice-5-of-40-per-route'};
+  return {ok:errors.length===0&&lineConflicts.length===0,errors,lineConflicts,routeCount:ROUTE_IDS.length,authoredChapters:allChapters().length,plannedSeasonChapters:ROUTE_IDS.length*40,contentStatus:'vertical-slice-10-of-40-per-route'};
  }
  root.Miras3Content={ROUTES,ROUTE_IDS,ENVIRONMENTS,allChapters,validate};
 })(window);
