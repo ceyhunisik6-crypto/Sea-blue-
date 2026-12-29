@@ -32,6 +32,12 @@
   if(!h.family)h.family={members:[],partner:null,friends:[]};
   if(!h.assets)h.assets={home:null,vehicles:[],properties:[],businesses:[]};
   if(!h.finance)h.finance={bankBalance:0,monthlyIncome:0,monthlyExpenses:0,creditScore:55,market:{epoch:0,prices:{}},portfolio:{},history:[]};
+  if(!Array.isArray(h.finance.expenses))h.finance.expenses=[];
+  if(!Array.isArray(h.finance.periodHistory))h.finance.periodHistory=[];
+  if(!h.finance.market)h.finance.market={epoch:0,prices:{}};
+  if(!h.finance.market.prices)h.finance.market.prices=Object.fromEntries(STOCKS.map(x=>[x.symbol,x.base]));
+  if(!Array.isArray(h.assets.vehicles))h.assets.vehicles=[];
+  if(!Array.isArray(h.phone.notifications))h.phone.notifications=[];
   ['journal','completedEpisodeIds','lastHubActionIds'].forEach(k=>{if(!Array.isArray(h[k]))h[k]=[]});
   return h;
  }
@@ -116,7 +122,10 @@
   const h=ensure(m),r=m.resources||{},stocks=STOCKS.map(s=>({symbol:s.symbol,name:s.name,sector:s.sector,price:num(h.finance.market.prices[s.symbol]||s.base),owned:num(h.finance.portfolio[s.symbol]&&h.finance.portfolio[s.symbol].shares)}));
   const portfolioValue=stocks.reduce((n,s)=>n+s.price*s.owned,0);
   const propertiesValue=(h.assets.properties||[]).reduce((n,x)=>n+num(x.marketValue),0)+(h.assets.home?num(h.assets.home.marketValue):0);
-  return {name:h.profile.displayName,profession:h.profile.profession,followers:h.social.followers,bankBalance:h.finance.bankBalance,cleanMoney:num(r.cleanMoney),dirtyMoney:num(r.dirtyMoney),debt:root.MirasWorld?root.MirasWorld.totalDebt(m):0,portfolioValue,propertiesValue,netWorth:num(r.cleanMoney)+num(r.dirtyMoney)+h.finance.bankBalance+portfolioValue+propertiesValue-(root.MirasWorld?root.MirasWorld.totalDebt(m):0),home:h.assets.home&&h.assets.home.name,phone:h.phone.model,careerStatus:m.careerStatus||'Devam ediyor'};
+  const vehicleValue=(h.assets.vehicles||[]).reduce((n,x)=>n+num(x.marketValue),0);
+  const recurringExpenses=(h.finance.expenses||[]).filter(x=>x.active!==false).reduce((n,x)=>n+num(x.amount),0);
+  const debt=root.MirasWorld?root.MirasWorld.totalDebt(m):0;
+  return {name:h.profile.displayName,profession:h.profile.profession,followers:h.social.followers,bankBalance:h.finance.bankBalance,cleanMoney:num(r.cleanMoney),dirtyMoney:num(r.dirtyMoney),debt,portfolioValue,propertiesValue,vehicleValue,monthlyIncome:num(h.finance.monthlyIncome)+num(h.finance.monthlyRentalIncome),monthlyExpenses:recurringExpenses,netWorth:num(r.cleanMoney)+num(r.dirtyMoney)+h.finance.bankBalance+portfolioValue+propertiesValue+vehicleValue-debt,home:h.assets.home&&h.assets.home.name,vehicles:(h.assets.vehicles||[]).length,phone:h.phone.model,careerStatus:m.careerStatus||'Devam ediyor'};
  }
  function action(m,action){
   ensure(m);const h=m.hub,r=m.resources||{},id=String(action&&action.id||'');
@@ -154,6 +163,49 @@
    if(amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Mülk alımı için yeterli temiz varlık bulunmuyor.');
    const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
    h.assets.properties.push({id:action.assetId||'property_'+(h.assets.properties.length+1),name:action.name||'Yatırım mülkü',marketValue:amount,rent:Math.round(amount*.003)});
+  }else if(kind==='debt.pay'){
+   const creditorId=String(action.creditorId||''),debt=r.debt&&r.debt[creditorId];
+   if(!debt||num(debt.balance)<=0)return fail('Ödenecek alacaklı veya açık borç bulunamadı.');
+   const requested=amount>0?amount:num(debt.balance);
+   const walletPaid=Math.min(requested,num(debt.balance),Math.max(0,num(r.cleanMoney)));
+   const bankPaid=action.useBank===false?0:Math.min(requested-walletPaid,num(debt.balance)-walletPaid,Math.max(0,num(h.finance.bankBalance)));
+   const paid=walletPaid+bankPaid;
+   if(paid<=0)return fail('Temiz nakit veya banka bakiyesi bulunmuyor.');
+   r.cleanMoney-=walletPaid;h.finance.bankBalance-=bankPaid;
+   debt.balance=Math.max(0,Math.round((num(debt.balance)-paid)*100)/100);
+   if(debt.balance<=0)delete r.debt[creditorId];
+   log.creditorId=creditorId;log.paid=paid;log.walletPaid=walletPaid;log.bankPaid=bankPaid;log.remainingDebt=debt.balance;
+   m.flags=m.flags||{};m.flags['debt_paid_'+creditorId]=debt.balance<=0;
+  }else if(kind==='expense.add'){
+   const expenseId=String(action.expenseId||'').trim(),label=String(action.label||'').trim();
+   if(!expenseId||!label||amount<=0)return fail('Gider için benzersiz kimlik, açıklama ve pozitif tutar gerekli.');
+   if(h.finance.expenses.some(x=>x.id===expenseId))return fail('Bu düzenli gider zaten kayıtlı.');
+   h.finance.expenses.push({id:expenseId,label,amount,interestRate:clamp(action.interestRate==null?0.03:action.interestRate,0,0.5),creditorId:String(action.creditorId||'bill_'+expenseId),active:true,createdPeriod:h.period});
+   log.expenseId=expenseId;log.label=label;
+  }else if(kind==='expense.remove'){
+   const expenseId=String(action.expenseId||''),expense=h.finance.expenses.find(x=>x.id===expenseId&&x.active!==false);
+   if(!expense)return fail('Aktif düzenli gider bulunamadı.');
+   expense.active=false;expense.closedPeriod=h.period;log.expenseId=expenseId;
+  }else if(kind==='vehicle.purchase'){
+   const name=String(action.name||'').trim(),vehicleId=String(action.assetId||'vehicle_'+(h.assets.vehicles.length+1));
+   const monthlyCost=Math.max(0,num(action.monthlyCost));
+   if(!name||amount<=0||num(r.cleanMoney)<0||h.assets.vehicles.some(x=>x.id===vehicleId))return fail('Araç bilgisi geçersiz veya cüzdan bakiyesi negatif.');
+   if(num(r.cleanMoney)+num(h.finance.bankBalance)<amount)return fail('Araç için yeterli temiz varlık bulunmuyor.');
+   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
+   const vehicle={id:vehicleId,name,marketValue:amount,monthlyCost,purchasedPeriod:h.period};h.assets.vehicles.push(vehicle);
+   if(monthlyCost>0&&!h.finance.expenses.some(x=>x.id==='vehicle_upkeep_'+vehicleId))h.finance.expenses.push({id:'vehicle_upkeep_'+vehicleId,label:name+' bakım ve kullanım',amount:monthlyCost,interestRate:0.03,creditorId:'bill_vehicle_'+vehicleId,active:true,createdPeriod:h.period,sourceVehicleId:vehicleId});
+   log.assetId=vehicleId;log.name=name;log.monthlyCost=monthlyCost;
+  }else if(kind==='vehicle.sell'){
+   const vehicleId=String(action.assetId||''),index=h.assets.vehicles.findIndex(x=>x.id===vehicleId);
+   if(index<0)return fail('Satılacak araç bulunamadı.');
+   const vehicle=h.assets.vehicles[index],proceeds=Math.max(0,num(action.salePrice)||num(vehicle.marketValue)*0.8);
+   h.assets.vehicles.splice(index,1);h.finance.bankBalance+=proceeds;
+   const upkeep=h.finance.expenses.find(x=>x.id==='vehicle_upkeep_'+vehicleId);if(upkeep)upkeep.active=false;
+   log.assetId=vehicleId;log.proceeds=proceeds;
+  }else if(kind==='period.advance'){
+   const result=advancePeriod(m);
+   if(!result.ok)return fail(result.reason);
+   log.periodResult=result;
   }else if(kind==='family.gift'){
    const person=h.family.members.find(x=>x.id===action.personId);
    if(!person||amount<=0||num(r.cleanMoney)<amount)return fail('Kişi bulunamadı veya temiz nakit yetersiz.');
@@ -195,10 +247,69 @@
    h.finance.market.prices[s.symbol]=Math.max(1,Math.round(old*(1+drift)*100)/100);
   });
   const stockRent=(h.assets.properties||[]).reduce((n,x)=>n+num(x.rent),0);
-  h.finance.monthlyIncome=num(h.finance.monthlyIncome)+stockRent;
+  h.finance.monthlyRentalIncome=stockRent;
   h.finance.history.push({period:h.period,marketEpoch:epoch,prices:clone(h.finance.market.prices)});
   if(h.finance.history.length>120)h.finance.history.shift();
   return clone(h.finance.market.prices);
+ }
+ function notify(h,id,type,title,message,referenceId){
+  if(!Array.isArray(h.phone.notifications))h.phone.notifications=[];
+  if(h.phone.notifications.some(x=>x.id===id))return false;
+  h.phone.notifications.unshift({id,type,title,message,referenceId:referenceId||null,period:h.period,read:false});
+  if(h.phone.notifications.length>200)h.phone.notifications.length=200;
+  return true;
+ }
+ function debitFunds(m,amount,includeBank){
+  const h=ensure(m),r=m.resources||{},wanted=Math.max(0,num(amount));
+  const wallet=Math.min(wanted,Math.max(0,num(r.cleanMoney)));
+  r.cleanMoney=num(r.cleanMoney)-wallet;
+  const bank=includeBank===false?0:Math.min(wanted-wallet,Math.max(0,num(h.finance.bankBalance)));
+  h.finance.bankBalance-=bank;
+  return {paid:wallet+bank,wallet,bank,shortfall:Math.max(0,wanted-wallet-bank)};
+ }
+ function advancePeriod(m){
+  const h=ensure(m),r=m.resources||{};
+  if(!h.unlocked)return {ok:false,reason:'Yaşam merkezinde dönem ilerletmek için önce hikâye paketini tamamlamalısın.'};
+  h.period=Math.max(0,num(h.period))+1;
+  const period=h.period,interestAdded={};
+  Object.keys(r.debt||{}).forEach(id=>{
+   const row=r.debt[id],balance=Math.max(0,num(row.balance)),rate=clamp(row.interestRate,0,.5);
+   if(balance<=0){delete r.debt[id];return}
+   const interest=Math.round(balance*rate*100)/100;
+   row.balance=Math.round((balance+interest)*100)/100;
+   row.interestRate=rate;row.latePeriods=Math.max(0,num(row.latePeriods))+1;
+   if(interest>0)interestAdded[id]=interest;
+   m.flags=m.flags||{};m.flags['creditor_pressure_'+id]=true;
+  });
+  const prices=advanceMarket(m);
+  const salary=Math.max(0,num(h.finance.monthlyIncome)),rent=Math.max(0,num(h.finance.monthlyRentalIncome));
+  const income=salary+rent;
+  if(income>0)r.cleanMoney=num(r.cleanMoney)+income;
+  let totalDue=0,totalPaid=0,totalArrears=0;
+  const expenseRows=(h.finance.expenses||[]).filter(x=>x.active!==false);
+  expenseRows.forEach(expense=>{
+   const id=String(expense.creditorId||'bill_'+expense.id),oldDebt=r.debt&&r.debt[id],oldBalance=Math.max(0,num(oldDebt&&oldDebt.balance));
+   const due=oldBalance+Math.max(0,num(expense.amount));totalDue+=Math.max(0,num(expense.amount));
+   const payment=debitFunds(m,due,true);
+   totalPaid+=payment.paid;
+   if(payment.shortfall>0){
+    r.debt=r.debt||{};r.debt[id]={...(oldDebt||{}),creditorId:id,balance:Math.round(payment.shortfall*100)/100,interestRate:clamp(expense.interestRate==null?0.03:expense.interestRate,0,0.5),note:expense.label,latePeriods:0};
+    totalArrears+=payment.shortfall;
+    notify(h,'bill_'+id+'_p'+period,'bill_overdue',expense.label+' ödenemedi','Bu dönem '+payment.shortfall.toFixed(2)+' tutarındaki gider karşılanamadı. Açık tutar borç kaydına işlendi.',id);
+   }else if(r.debt&&r.debt[id])delete r.debt[id];
+  });
+  const debtRows=Object.entries(r.debt||{}).filter(([,x])=>num(x.balance)>0);
+  debtRows.forEach(([id,row])=>{
+   const balance=Math.round(num(row.balance)*100)/100;
+   notify(h,'debt_'+id+'_p'+period,'debt_reminder','Borç hatırlatması: '+(row.note||id),(row.note||id)+' için güncel bakiye '+balance.toFixed(2)+'. Dönem faizi işletildi; ödeme yapmak veya alacaklıyla görüşmek için telefonu kontrol et.',id);
+  });
+  const stats={period,income,expenses:totalDue,paid:totalPaid,arrears:totalArrears,interestAdded,openDebt:root.MirasWorld?root.MirasWorld.totalDebt(m):debtRows.reduce((n,[,x])=>n+num(x.balance),0),prices};
+  h.finance.monthlyExpenses=totalDue;h.finance.lastPeriodIncome=income;h.finance.lastPeriodPaid=totalPaid;
+  h.finance.periodHistory.push(stats);if(h.finance.periodHistory.length>120)h.finance.periodHistory.shift();
+  if(totalArrears>0)h.finance.creditScore=clamp(num(h.finance.creditScore)-Math.min(8,Math.ceil(totalArrears/5000)),0,100);
+  else h.finance.creditScore=clamp(num(h.finance.creditScore)+1,0,100);
+  if(Array.isArray(m.storyMemory?.events))m.storyMemory.events.push({type:'life_hub_period',period,openDebt:stats.openDebt,arrears:totalArrears});
+  return {ok:true,...stats,dashboard:dashboard(m)};
  }
  function validate(m){
   const errors=[],h=m&&m.hub;
@@ -206,8 +317,13 @@
   ['phone','social','family','assets','finance'].forEach(k=>{if(!h[k])errors.push('missing hub.'+k)});
   if(!Array.isArray(h.family.members))errors.push('family members must be array');
   if(!Array.isArray(h.phone.messages))errors.push('phone messages must be array');
+  if(!Array.isArray(h.phone.notifications))errors.push('phone notifications must be array');
   if(!Array.isArray(h.social.posts))errors.push('social posts must be array');
+  if(!Array.isArray(h.finance.expenses))errors.push('recurring expenses must be array');
+  const expenseIds=new Set();(h.finance.expenses||[]).forEach(x=>{if(!x.id||expenseIds.has(x.id))errors.push('missing or duplicate expense id: '+x.id);expenseIds.add(x.id);if(num(x.amount)<0||!Number.isFinite(Number(x.amount)))errors.push('invalid expense amount: '+x.id)});
+  const vehicleIds=new Set();(h.assets.vehicles||[]).forEach(x=>{if(!x.id||vehicleIds.has(x.id))errors.push('missing or duplicate vehicle id: '+x.id);vehicleIds.add(x.id)});
+  Object.entries(m.resources&&m.resources.debt||{}).forEach(([id,x])=>{if(num(x.balance)<0||!Number.isFinite(Number(x.balance)))errors.push('invalid creditor balance: '+id);if(num(x.interestRate)<0||num(x.interestRate)>.5)errors.push('invalid creditor rate: '+id)});
   return {ok:errors.length===0,errors};
  }
- root.MirasHub={STOCKS,create,ensure,recordChapter,completeEpisode,completeReleasePack,startNextReleasePack,nextEpisode,dashboard,action,advanceMarket,validate};
+ root.MirasHub={STOCKS,create,ensure,recordChapter,completeEpisode,completeReleasePack,startNextReleasePack,nextEpisode,dashboard,action,advanceMarket,advancePeriod,validate};
 })(window);
