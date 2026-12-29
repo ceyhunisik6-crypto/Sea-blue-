@@ -9,6 +9,8 @@
    tone:'Kısa, kesik cümleler; rütbe, vade, söz ve mahalle hafızası. Şiddet övülmez; bedeli aile, ekip ve özgürlük üzerinden görünür.',
    cast:{player:{name:'Sen',sprite:'ben'},sarp:{name:'Sarp Usta',sprite:'mentor'},nesrin:{name:'Nesrin',sprite:'mother'},cem:{name:'Cem',sprite:'ally'},demirhan:{name:'Demirhan temsilcisi',sprite:'rival'}},
    worldIds:['underworld_liman','underworld_demirhan','underworld_family'],
+   household:{family:[{id:'mother',castKey:'nesrin',role:'mother',relation:65,trust:60},{id:'brother',castKey:'cem',role:'brother',relation:58,trust:52}],friends:[]},
+
    soundscape:{id:'underworld_noir',ambience:'distant_traffic_low_drone',motif:'muted_bass_pulse',foley:['metal_shutter','room_tone','rain_on_glass'],dialogueTexture:'close_dry_low_voice',transition:'sub_bass_cut'},
    visual:{palette:'soot_black_oxide_red_tungsten',camera:'tight_frames_obstructed_foreground',environments:['street','garage','home','restaurant']},
    initialResources:{cleanMoney:18000,dirtyMoney:0,debt:{liman_ekibi:{balance:18000,interestRate:.04,note:'Ailenin eski borcu'}},heat:7,stain:[],leverage:{},loyalty:{liman_ekibi:12}},
@@ -53,6 +55,8 @@
    id:'law',name:'Hukuk',contentStatus:'vertical-slice-3-of-40',tone:'Dikkatli, delil ve usul odaklı; mesleki unvan ve yetki sınırlarını koruyan, sakin ama gerilimli dil.',
    cast:{player:{name:'Sen',sprite:'ben'},selin:{name:'Avukat Selin',sprite:'mentor'},baran:{name:'Baran',sprite:'ally'},murat:{name:'Karşı vekil Murat',sprite:'rival'},elif:{name:'Elif',sprite:'mother'}},
    worldIds:['law_chambers','law_opposing_counsel','law_family'],
+   household:{family:[{id:'mother',castKey:'elif',role:'mother',relation:62,trust:58}],friends:[{id:'baran',castKey:'baran',role:'friend',relation:50,trust:55}]},
+
    soundscape:{id:'law_quiet_pressure',ambience:'office_clock_and_city_muffle',motif:'restrained_piano_two_note',foley:['paper_stack','pen_click','corridor_steps'],dialogueTexture:'measured_clear_close_voice',transition:'soft_page_turn'},
    visual:{palette:'slate_blue_ivory_warm_wood',camera:'balanced_medium_frames_document_inserts',environments:['office','court','home','restaurant']},
    initialResources:{cleanMoney:8000,dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{baro_buro:10}},
@@ -91,6 +95,8 @@
    id:'public',name:'Kamu ve Emniyet',contentStatus:'vertical-slice-3-of-40',tone:'Görev, kayıt, kamu güveni, yetki sınırı ve ekip sorumluluğu. Emir dili ile vatandaşın hakkı arasında gerilim.',
    cast:{player:{name:'Sen',sprite:'ben'},leyla:{name:'Eğitmen Leyla',sprite:'mentor'},erdem:{name:'Amir Erdem',sprite:'police'},ayse:{name:'Ayşe',sprite:'mother'},mert:{name:'Mert',sprite:'ally'}},
    worldIds:['public_station','public_prosecutor','public_family'],
+   household:{family:[{id:'mother',castKey:'ayse',role:'mother',relation:58,trust:55}],friends:[{id:'mert',castKey:'mert',role:'friend',relation:48,trust:50}]},
+
    soundscape:{id:'public_service_watch',ambience:'fluorescent_room_radio_hiss',motif:'restrained_brass_pulse',foley:['radio_squelch','clipboard','corridor_door'],dialogueTexture:'clear_authoritative_mid_voice',transition:'radio_tail'},
    visual:{palette:'institutional_navy_concrete_white',camera:'observational_over_shoulder_wide_to_close',environments:['office','street','court','council']},
    initialResources:{cleanMoney:7000,dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{emniyet_birimi:8}},
@@ -129,6 +135,8 @@
    id:'athlete',name:'Profesyonel Spor',contentStatus:'vertical-slice-3-of-40',tone:'Soyunma odası dili, performans baskısı, antrenman disiplini, sakatlık farkındalığı ve kariyerin kısa ömrü.',
    cast:{player:{name:'Sen',sprite:'ben'},kaan:{name:'Teknik direktör Kaan',sprite:'mentor'},arda:{name:'Menajer Arda',sprite:'ally'},selcuk:{name:'Takım arkadaşı Selçuk',sprite:'rival'},mother:{name:'Anne',sprite:'mother'}},
    worldIds:['sports_club','sports_agent','athlete_family'],
+   household:{family:[{id:'mother',castKey:'mother',role:'mother',relation:62,trust:60}],friends:[{id:'selcuk',castKey:'selcuk',role:'teammate',relation:42,trust:40}]},
+
    soundscape:{id:'athlete_matchday',ambience:'stadium_warmup_crowd',motif:'driving_percussion_brass',foley:['boots_on_tunnel','ball_contact','locker_room'],dialogueTexture:'energetic_resonant_voice',transition:'stadium_rise'},
    visual:{palette:'pitch_green_charcoal_white',camera:'dynamic_sideline_low_angle',environments:['stadium','garage','office','home']},
    initialResources:{cleanMoney:6000,dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{kulup_akademisi:14}},
@@ -167,6 +175,8 @@
    id:'entrepreneur',name:'Girişimcilik',contentStatus:'vertical-slice-3-of-40',tone:'Nakit akışı, müşteri, tedarik, personel ve aile emeği. Her kararın küçük işletmenin gerçek bilançosuna yansıdığı dil.',
    cast:{player:{name:'Sen',sprite:'ben'},nihat:{name:'Tedarikçi Nihat',sprite:'mentor'},esra:{name:'Esra',sprite:'ally'},anne:{name:'Anne',sprite:'mother'},musteri:{name:'Müşteri',sprite:'rival'}},
    worldIds:['trade_network','trade_creditor','entrepreneur_family'],
+   household:{family:[{id:'mother',castKey:'anne',role:'mother',relation:68,trust:62}],friends:[{id:'esra',castKey:'esra',role:'business_partner',relation:52,trust:52}]},
+
    soundscape:{id:'entrepreneur_shopfloor',ambience:'morning_shop_room_tone',motif:'warm_plucked_guitar',foley:['shutter_up','cash_register','delivery_cart'],dialogueTexture:'natural_fast_conversational',transition:'register_click'},
    visual:{palette:'warm_amber_tile_olive',camera:'lived_in_counter_level_observation',environments:['restaurant','office','street','home']},
    initialResources:{cleanMoney:14500,dirtyMoney:0,debt:{ticari_alacakli:{balance:9000,interestRate:.025,note:'Dükkânın önceki tedarik borcu'}},heat:0,stain:[],leverage:{},loyalty:{esnaf_tedarik_agı:12}},
@@ -205,6 +215,8 @@
    id:'corporate',name:'Kurumsal Kariyer',contentStatus:'vertical-slice-3-of-40',tone:'Toplantı dili, teslim tarihi, performans ölçümü, ekip siyaseti ve görünmeyen emek.',
    cast:{player:{name:'Sen',sprite:'ben'},didem:{name:'Yönetici Didem',sprite:'mentor'},burcu:{name:'İK Uzmanı Burcu',sprite:'ally'},okan:{name:'Ekip arkadaşı Okan',sprite:'rival'},anne:{name:'Anne',sprite:'mother'}},
    worldIds:['corporate_office','corporate_people','corporate_family'],
+   household:{family:[{id:'mother',castKey:'anne',role:'mother',relation:55,trust:54}],friends:[{id:'okan',castKey:'okan',role:'coworker',relation:45,trust:45}]},
+
    soundscape:{id:'corporate_glass_tower',ambience:'air_conditioned_office_low_hum',motif:'minimal_electronic_clock',foley:['keyboard','badge_reader','meeting_room_chair'],dialogueTexture:'polished_measured_office_voice',transition:'notification_soft'},
    visual:{palette:'cool_glass_steel_cobalt',camera:'clean_symmetrical_compositions',environments:['office','council','home','restaurant']},
    initialResources:{cleanMoney:9500,dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{kurumsal_yonetim:8}},
@@ -243,6 +255,8 @@
    id:'creator',name:'Medya ve İçerik',contentStatus:'vertical-slice-3-of-40',tone:'Kaynak doğrulama, yayın ritmi, izleyici güveni, marka anlaşmaları ve dijital kalabalığın değişken dili.',
    cast:{player:{name:'Sen',sprite:'ben'},eda:{name:'Editör Eda',sprite:'mentor'},mert:{name:'Ajans Mert',sprite:'ally'},deniz:{name:'Deniz',sprite:'ally'},anne:{name:'Anne',sprite:'mother'}},
    worldIds:['media_newsroom','media_sponsor','creator_family'],
+   household:{family:[{id:'mother',castKey:'anne',role:'mother',relation:61,trust:58}],friends:[{id:'deniz',castKey:'deniz',role:'friend',relation:57,trust:55}]},
+
    soundscape:{id:'creator_digital_room',ambience:'studio_monitor_fan_and_city',motif:'light_synth_mallet',foley:['camera_shutter','phone_vibrate','editing_keyboard'],dialogueTexture:'quick_energetic_intimate',transition:'digital_tap'},
    visual:{palette:'violet_cyan_screen_glow_charcoal',camera:'phone_screen_reflections_split_focus',environments:['press','office','home','street']},
    initialResources:{cleanMoney:8500,dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{haber_merkezi:7}},
@@ -279,8 +293,10 @@
   },
   politics:{
    id:'politics',name:'Siyaset ve Kamu Hayatı',contentStatus:'vertical-slice-3-of-40',tone:'Mahalle dili, komisyon ve meclis konuşması, kamu vaadi, bütçe, koalisyon ve seçmen hesabı.',
-   cast:{player:{name:'Sen',sprite:'ben'},turan:{name:'Meclis üyesi Turan',sprite:'mentor'},elif:{name:'Muhalefet temsilcisi Elif',sprite:'rival'},zeynep:{name:'Mahalle sakini Zeynep',sprite:'mother'},can:{name:'Gönüllü Can',sprite:'ally'}},
+   cast:{player:{name:'Sen',sprite:'ben'},turan:{name:'Meclis üyesi Turan',sprite:'mentor'},elif:{name:'Muhalefet temsilcisi Elif',sprite:'rival'},zeynep:{name:'Mahalle sakini Zeynep',sprite:'mother'},can:{name:'Gönüllü Can',sprite:'ally'},nermin:{name:'Nermin',sprite:'mother'},bora:{name:'Bora',sprite:'ally'}},
    worldIds:['political_council','political_opposition','politics_family'],
+   household:{family:[{id:'mother',castKey:'nermin',role:'mother',relation:57,trust:53},{id:'brother',castKey:'bora',role:'brother',relation:48,trust:48}],friends:[{id:'can',castKey:'can',role:'volunteer',relation:53,trust:48}]},
+
    soundscape:{id:'politics_civic_hall',ambience:'council_room_murmur',motif:'low_strings_steady_pulse',foley:['microphone_switch','paper_gavel','press_camera'],dialogueTexture:'public_speech_measured',transition:'room_murmur_fade'},
    visual:{palette:'civic_stone_deep_green_burnished_brass',camera:'press_wide_shots_and_face_closeups',environments:['council','press','street','office']},
    initialResources:{cleanMoney:12000,dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{belediye_meclisi:6}},
