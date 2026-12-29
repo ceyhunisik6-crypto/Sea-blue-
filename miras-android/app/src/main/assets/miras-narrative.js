@@ -30,7 +30,7 @@
  function record(state,scene,choice){
   const m=ensure(state),chapter=Number.isInteger(state.sceneIndex)?state.sceneIndex:0;
   const sceneId=scene.id||scene.key||('career_scene_'+chapter);
-  const choiceId=choice.id||(sceneId+'_choice_'+Math.max(0,scene.choices?.indexOf(choice)??0));
+  const choiceIndex=scene.choices?.indexOf(choice)??-1;const choiceId=choice.id||(sceneId+'_choice_'+(choiceIndex>=0?choiceIndex:String(choice.title||'choice').toLowerCase().replace(/[^a-z0-9]+/g,'_')));
   const item={sceneId,choiceId,chapter,age:state.age,career:state.career?.path||'legacy',at:Date.now()};
   m.choices.push(item);m.events.push({type:'choice',...item});
   if(!m.visited.includes(sceneId))m.visited.push(sceneId);
