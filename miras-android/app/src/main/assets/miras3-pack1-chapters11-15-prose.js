@@ -53,5 +53,59 @@
   if(!found){missing.push('missing chapter '+id);return}
   found.opening+='\n\n'+CONTINUATIONS[id];
  });
- root.Miras3Pack1Chapters11To15Prose={continuations:CONTINUATIONS,missing};
+const OUTCOME_TAILS={
+  underworld:[
+   "Bu tercihin ardından Cem, kararın hangi kayıtlara dayandığını ayrı bir deftere geçiriyor. Nesrin evin güvenliğiyle ilgili sınırları netleştiriyor. Sarp ve Demirhan tarafı bundan sonra senden farklı şeyler isteyebilir; ancak artık her talebi aynı ölçütle değerlendireceksin. Bir sonraki karşılaşmada bu kararın izi, borç miktarında, güven ilişkisinde ve kimin seninle konuşmayı seçtiğinde görülecek.",
+   "İlk sonuç beklediğin kadar hızlı gelmiyor. Limandaki insanlar kendi çıkarlarını korumaya çalışırken senin de verdiğin sözlerin arkasında durman gerekiyor. Cem, yeni bilgileri doğrulamadan paylaşmamanı öneriyor. Nesrin, evin günlük hayatının yeniden başkalarının kararına bağlanmamasını istiyor. Bu seçim, yalnızca bugünkü pazarlığı değil, ileride hangi kapıların açık kalacağını da belirliyor.",
+   "Bu kararın bedeli hemen ortaya çıkmasa bile hikâyede kaybolmayacak. İlişkiler, borç kayıtları ve mahalledeki itibarın sonraki sahnelerde yeniden değerlendirilecek. Sarp'ın tepkisi tek başına son söz değil; Cem'in güveni ve Nesrin'in sınırları da önem taşıyor. Bir sonraki dönemde aynı olayın farklı bir yüzüyle karşılaşabilir ve bugün bıraktığın izi yeniden açıklamak zorunda kalabilirsin."
+  ],
+  law:[
+   "Selin, kararın gerekçesini dosya notuna ekliyor ve hangi delilin hangi iddiayı desteklediğini ayrı ayrı işaretliyor. Murat, karşı tarafın itiraz edebileceği noktaları yeniden inceliyor. Baran'ın beyanı kendi sınırları içinde kalıyor. Bu tercih, davanın sonucunu garanti etmiyor; fakat sonraki aşamada mahkemenin inceleyebileceği bilgilerin daha düzenli, izlenebilir ve hukuka uygun olmasını sağlıyor.",
+   "Müvekkil kararın hemen sonuç vermesini bekliyor, ancak hukuki süreç kendi takviminde ilerliyor. Selin, yeni belge veya açıklama geldiğinde dosyanın güncellenmesini istiyor. Murat, olası itirazları hazırlıyor. Bugünkü yaklaşımın, yalnızca bu dosyada değil, gelecekte sana güvenerek başvuracak kişilere karşı da mesleki standardını gösterecek. Sonuç belirsiz olabilir; yönteminden vazgeçmemelisin.",
+   "Bu aşamada kazanılmış bir dava yok; yalnızca daha sağlam bir karar zemini var. Dosyada doğrulanmamış iddialar açıkça ayrılıyor ve kişisel veriler gereksiz yere kullanılmıyor. Selin ile birlikte sonraki duruşma için hangi belgelerin gerekli olduğunu belirleyeceksin. Baran'ın güveni ve müvekkilin beklentisi bundan sonra vereceğin açıklamalara bağlı olacak. Mesleki itibar, her zaman hızlı sonuçtan daha uzun ömürlüdür."
+  ],
+  public:[
+   "Leyla, alınan kararın uygulama tarihini ve sorumlu birimi kayıt altına alıyor. Erdem, personelin görev dağılımını yeniden düzenliyor. Mert, vatandaşın başvurusunun hangi aşamada olduğunu takip edebileceği bir kayıt hazırlıyor. Ayşe, yalnızca sözlü güvence değil, somut ilerleme görmek istiyor. Bu tercih, kurumun güvenilirliğini bir açıklamadan çok günlük uygulamayla ölçülecek hâle getiriyor.",
+   "Kararın ardından kurum içindeki bazı kişiler daha hızlı sonuç beklerken bazıları değişimin ek iş yükü getireceğini düşünüyor. Leyla, sürecin aynı standartla uygulanmasını istiyor. Erdem, çalışanların görüşünü almadan kalıcı düzenleme yapılamayacağını hatırlatıyor. Mert, sonuçları düzenli raporlayacak. Bir sonraki dönemde vatandaşın güveni, verdiğin sözlerden çok bu takibin gerçekten yapılıp yapılmadığına göre şekillenecek.",
+   "Bu adımın etkisi yalnızca bugünkü başvuruyla sınırlı değil. Kayıt düzeni, hizmet önceliği ve kurum içi sorumluluklar sonraki olaylarda da karşına çıkacak. Ayşe'nin yaşadığı sorun tamamen unutulmayacak; Leyla ve Mert ilerlemeyi takip edecek. Erdem'in ekibiyle kurduğun ilişki de kararın uygulanma biçimini etkileyecek. Kamu görevi, sonuçları görünür ve denetlenebilir kılabildiğin ölçüde güven kazanır."
+  ],
+  athlete:[
+   "Kaan, kararını takımın performans planına işliyor ve sonraki değerlendirmede yalnızca skor katkısını değil, antrenman ve maç içi rolünü de izleyecek. Selçuk ile arandaki rekabet devam ediyor; fakat güveni zedeleyen bir davranışta bulunmadın. Arda, kariyer seçeneklerini yeniden değerlendirecek. Bu kararın gerçek karşılığı, önümüzdeki maçlarda göstereceğin istikrar ve sağlıklı gelişim olacak.",
+   "Bir sonraki maçın sonucu bugünkü seçimini tek başına doğru ya da yanlış yapmayacak. Teknik ekip performansını birden fazla ölçütle takip edecek. Kaan, rolünü netleştirmek için seninle yeniden görüşecek. Selçuk, takım içindeki rekabetin saygıyla sürmesini bekliyor. Arda, transfer ihtimalini açık tutuyor. Kariyerin ilerledikçe süre, sağlık, sözleşme ve takım başarısı arasındaki dengeyi yeniden kurman gerekecek.",
+   "Bu tercih, yalnızca bugünkü forma durumunu değil, takım içindeki konumunu da etkiliyor. Kaan'ın güveni ve Selçuk'la ilişkin sonraki sahnelerde hatırlanacak. Arda'nın sunduğu seçenekler yeni verilerle değişebilir. Taraftar ilgisi geçici olabilir; düzenli performans ve profesyonel davranış daha kalıcıdır. Bir sonraki dönemde daha büyük maçlar ve daha ağır beklentilerle karşılaşacaksın."
+  ],
+  entrepreneur:[
+   "Esra, alınan kararın satış, stok ve nakit akışına etkisini haftalık tabloda takip edecek. Nihat ile ilişkin tamamen bitmiyor; ancak bundan sonraki işlerde belge ve teslim şartlarını daha açık konuşmanız gerekecek. Annen, aile bütçesinin işletme riskinden ayrı tutulmasını istiyor. Bu tercih, büyümenin hızından çok sürdürülebilirliğini belirleyecek ve yeni yatırım kararlarında yeniden karşına çıkacak.",
+   "İşletmenin sonucu yalnızca kasaya giren parayla ölçülmeyecek. Müşteri güveni, çalışanların koşulları ve tedarikçinin güvenilirliği de aynı derecede önemli. Esra, günlük kayıtları düzenli tutacak. Nihat yeni fırsatlar önerebilir ama her teklifin maliyeti ve belgesi incelenecek. Annen, işletmenin aile hayatını tüketmemesini bekliyor. Sonraki dönemde aldığın kararların mali etkisi gecikmeli olarak ortaya çıkabilir.",
+   "Bugünkü seçim, işletmenin çalışma biçimine dair bir standart oluşturuyor. Esra bu standardı uygulamaya taşıyacak; Nihat ise kendi ticari beklentilerini yeniden ayarlamak zorunda kalacak. Gelir ve giderlerin düzenli kaydedilmesi, gelecekte kredi veya yatırım kararı verirken elini güçlendirecek. Hızlı büyümek hâlâ mümkün, fakat artık her büyüme adımının geri ödeme ve operasyon planı olmalı."
+  ],
+  corporate:[
+   "Burcu, kararın dayanaklarını ve sorumlu birimleri proje dosyasına ekliyor. Okan, teknik ekibin hangi aşamayı tamamladığını açıkça gösterecek. Didem, yönetim kuruluna yalnızca sonuç değil, kalan riskler ve kontrol tarihleri hakkında da bilgi verecek. Bu tercih, ekip içindeki güveni ve şirketin denetlenebilirliğini etkileyecek. Sonraki projede aynı sorunla karşılaşmamak için süreç hafızasını korumalısın.",
+   "Kararın ardından iş yükü hemen ortadan kalkmıyor. Burcu, kayıtların güncel kalmasını sağlayacak; Okan, teknik teslimlerin kontrolünü sürdürecek. Didem, performansın yalnızca hızla değil, riskleri nasıl yönettiğinle de değerlendirileceğini belirtiyor. Bir sonraki dönemde daha büyük bütçe ve ekip sorumluluğu alabilirsin. Bugün kurduğun standart, o sorumluluğu taşıyıp taşıyamayacağını gösterecek.",
+   "Şirket içinde farklı görüşler devam edecek, ancak kararın gerekçesi artık yazılı ve izlenebilir. Burcu ile Okan'ın iş birliği sonraki projelerde yeniden sınanacak. Didem, liderlik yaklaşımını takip ediyor. Ticari hedeflere ulaşmak önemli; fakat uyum, etik ve çalışan güveni pahasına alınan başarı kalıcı olmayacak. Bu seçim, profesyonel itibarının sonraki aşamadaki temel referanslarından biri olacak."
+  ],
+  creator:[
+   "Eda, doğrulama ve editoryal kararların kaydını tutuyor. Deniz, kişisel bilgilerin korunması ve topluluk moderasyonu için aynı standardı uygulayacak. Mert, gelir ve yayın takvimini yeniden planlamak zorunda kalabilir. İzleyiciler her zaman aynı fikirde olmayacak; fakat neyi neden yayımladığını açıkça anlatabilirsin. Bu karar, kanalın büyümesinden önce güvenilirliğinin hangi temele dayanacağını belirliyor.",
+   "İçerik yayımlandıktan sonra yorumlar ve yeni bilgiler gelmeye devam edecek. Eda, iddiaları bağımsız kaynaklarla kontrol edecek. Deniz, kişisel saldırı ile meşru eleştiriyi ayıracak. Mert, sponsor ve iş birliklerinin editoryal sınırları değiştirmemesini sağlayacak. Bir sonraki dönemde daha geniş kitleye ulaşırken aynı doğrulama standardını korumak daha zor olacak; bugünkü kararın bu sınırı belirliyor.",
+   "Bu tercih kısa vadede izlenme veya gelir açısından en kolay seçenek olmayabilir. Ancak izleyici güveni, tek bir viral videodan daha uzun ömürlüdür. Eda ve Deniz sonraki içeriklerde bu kararın sonuçlarını takip edecek. Mert yeni iş birlikleri ararken editoryal bağımsızlığı korumalı. Kanalın kimliği, hangi konuyu seçtiğinden kadar hangi bilgiyi yayımlamamayı tercih ettiğinle de şekillenecek."
+  ],
+  politics:[
+   "Can, kararın dayandığı verileri ve uygulama takvimini kayıt altına alıyor. Zeynep mahalle temsilcilerine gelişmeleri aktaracak. Turan siyasi desteğin nasıl değiştiğini takip ediyor. Elif, kamuya verilen sözlerin ölçülebilir olmasını bekliyor. Bu tercih, yalnızca bugünkü toplantının sonucunu değil, sonraki bütçe ve hizmet kararlarında sana duyulacak güveni de etkileyecek.",
+   "Siyasi destek zamanla değişebilir; ancak vatandaşın hizmete erişimi ve kurumun hesap verebilirliği devam etmeli. Can, uygulama sonuçlarını raporlayacak. Zeynep sahadaki geri bildirimi toplayacak. Turan yeni uzlaşma arayışına girebilir. Elif kararların gerekçesinin açık kalmasını isteyecek. Bir sonraki dönemde daha büyük yetkiler alırsan bugünkü standardı koruman daha da önemli olacak.",
+   "Bu kararın etkisi yalnızca meclis aritmetiğinde görülmeyecek. Mahallelerin beklentisi, proje takvimi ve kurum içindeki güven de değişecek. Can veriyi güncel tutacak; Zeynep vatandaşların sesini taşımaya devam edecek. Turan ile siyasi ilişkin farklılaşabilir, Elif ise denetim ve şeffaflık konusunda seni takip edecek. Liderlik, kararın sonuçlarını sahiplenmeyi gerektirir."
+  ]
+ };
+ Object.keys(root.Miras3Content.ROUTES).forEach(function(routeId){
+  const route=root.Miras3Content.ROUTES[routeId],tails=OUTCOME_TAILS[routeId];
+  route.chapters.filter(function(ch){return ch.chapter>=11&&ch.chapter<=15}).forEach(function(ch){
+   const index=ch.chapter-11;
+   ch.choices.forEach(function(choice,choiceIndex){
+    choice.outcome+='\n\n'+tails[choiceIndex]+' Bölüm: '+ch.title+'. Seçimin: '+choice.title+'.';
+   });
+  });
+ });
+ root.Miras3Pack1Chapters11To15Prose={continuations:CONTINUATIONS,outcomeTails:OUTCOME_TAILS,missing:[]};
+})(window);
+
+ root.Miras3Pack1Chapters11To15Prose={continuations:CONTINUATIONS,outcomeTails:OUTCOME_TAILS,missing};
 })(window);
