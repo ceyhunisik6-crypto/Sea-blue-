@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const state = { ctx:null, master:null, ambience:null, ambienceGain:null, rain:null, rainGain:null,
-    footTimer:0, enabled:true, unlocked:false, scene:'city', lastStep:0 };
+    footTimer:0, enabled:true, unlocked:false, walking:false, scene:'city', lastStep:0 };
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function context(){
     if(state.ctx) return state.ctx;
@@ -82,12 +82,13 @@
     tone(68,.075,.012,'sine',46);
   }
   function walk(on){
+    state.walking=!!on;
     if(state.footTimer){clearInterval(state.footTimer);state.footTimer=0}
     if(on&&state.enabled&&state.unlocked){step();state.footTimer=setInterval(step,490)}
   }
   async function unlock(){
     const ctx=context();if(!ctx)return;
-    try{if(ctx.state==='suspended')await ctx.resume();state.unlocked=ctx.state==='running';if(state.unlocked){ambience(state.scene);if(state.scene==='rain')startRain()}}catch(_){}
+    try{if(ctx.state==='suspended')await ctx.resume();state.unlocked=ctx.state==='running';if(state.unlocked){ambience(state.scene);if(state.scene==='rain')startRain();if(state.walking)walk(true)}}catch(_){}
   }
   function setScene(scene,weather='clear'){
     state.scene=String(scene||'city').toLowerCase();
