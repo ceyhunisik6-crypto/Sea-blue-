@@ -1,4 +1,4 @@
-name: Build Miras Android APK
+name: Build Miras Career Android APK
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and publish Miras APK
+    name: Build, test and publish Miras Career APK
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -44,10 +44,10 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
 
-      - name: Restore original game HTML
+      - name: Restore base game source
         run: |
           set -euo pipefail
-          mkdir -p miras-android/app/src/main/assets
+          mkdir -p miras-android/app/src/main/assets/art
           cat miras-android/payload/index.html.gz.b64.* | base64 --decode | gzip --decompress > miras-android/app/src/main/assets/index.html
           test -s miras-android/app/src/main/assets/index.html
           python - <<'PYCODE'
@@ -58,10 +58,10 @@ jobs:
           HTMLParser().feed(data)
           assert '<html' in data.lower()
           assert 'three@0.149.0' in data
-          print(f'Restored game HTML: {len(data)} characters')
+          print(f'Restored base game HTML: {len(data)} characters')
           PYCODE
 
-      - name: Apply verified game fixes
+      - name: Apply original compatibility, story and presentation fixes
         run: |
           set -euo pipefail
           gzip --decompress --stdout miras-android/patches/patch_game_html.py.gz > /tmp/miras-patch_game_html.py
@@ -77,7 +77,27 @@ jobs:
           python -m py_compile /tmp/miras-patch_visual_experience.py
           python /tmp/miras-patch_visual_experience.py miras-android/app/src/main/assets/index.html
 
-      - name: Run JavaScript regression suite
+      - name: Apply career, city, faction and 2D scene simulation
+        run: |
+          set -euo pipefail
+          cat miras-android/patches/career/patch_career_game.py.gz.b64.* | base64 --decode | gzip --decompress > /tmp/miras-patch_career_game.py
+          python -m py_compile /tmp/miras-patch_career_game.py
+          python /tmp/miras-patch_career_game.py miras-android/app/src/main/assets/index.html
+          cat miras-android/patches/career/patch_career_depth_v2.py.gz.b64.* | base64 --decode | gzip --decompress > /tmp/miras-patch_career_depth.py
+          python -m py_compile /tmp/miras-patch_career_depth.py
+          python /tmp/miras-patch_career_depth.py miras-android/app/src/main/assets/index.html
+          test -s miras-android/app/src/main/assets/art/city.svg
+          test -s miras-android/app/src/main/assets/art/office.svg
+          test -s miras-android/app/src/main/assets/art/garage.svg
+          test -s miras-android/app/src/main/assets/art/court.svg
+          test -s miras-android/app/src/main/assets/art/stadium.svg
+          test -s miras-android/app/src/main/assets/art/street.svg
+          test -s miras-android/app/src/main/assets/art/restaurant.svg
+          test -s miras-android/app/src/main/assets/art/council.svg
+          test -s miras-android/app/src/main/assets/art/home.svg
+          test -s miras-android/app/src/main/assets/art/press.svg
+
+      - name: Run legacy and career regression suites
         run: |
           set -euo pipefail
           gzip --decompress --stdout miras-android/tests/regressions.cjs.gz > /tmp/miras-regressions.cjs
@@ -88,11 +108,14 @@ jobs:
           gzip --decompress --stdout miras-android/tests/visual_regressions.cjs.gz > /tmp/miras-visual-regressions.cjs
           node --check /tmp/miras-visual-regressions.cjs
           node /tmp/miras-visual-regressions.cjs miras-android/app/src/main/assets/index.html
+          base64 --decode miras-android/tests/career_depth_regressions.cjs.gz.b64 | gzip --decompress > /tmp/miras-career-depth-regressions.cjs
+          node --check /tmp/miras-career-depth-regressions.cjs
+          node /tmp/miras-career-depth-regressions.cjs miras-android/app/src/main/assets/index.html
 
-      - name: Build debug APK
+      - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
 
-      - name: Verify APK package, embedded source and signature
+      - name: Verify package, tested game source, local art and signature
         id: verify_apk
         run: |
           set -euo pipefail
@@ -100,50 +123,59 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-badging.txt
-          grep -F "package: name='com.miras.oyun'" /tmp/miras-badging.txt
-          EXPECTED_VERSION_CODE=$((700 + GITHUB_RUN_NUMBER))
+          grep -F "package: name='com.miras.kariyer'" /tmp/miras-badging.txt
+          EXPECTED_VERSION_CODE=$((1100 + GITHUB_RUN_NUMBER))
           echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
           grep -F "versionCode='${EXPECTED_VERSION_CODE}'" /tmp/miras-badging.txt
-          grep -F "versionName='0.7.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
+          grep -F "versionName='1.1.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
-          grep -F '<script src="three.min.js"></script>' miras-android/app/src/main/assets/index.html
-          if grep -Eq 'cdn.jsdelivr.net/npm/three|unpkg.com/three' miras-android/app/src/main/assets/index.html; then echo 'External Three.js dependency remains' >&2; exit 1; fi
+          grep -F '8 kariyer yolu' miras-android/app/src/main/assets/index.html
+          grep -F 'three.min.js' miras-android/app/src/main/assets/index.html
+          if grep -Eq 'cdn.jsdelivr.net/npm/three|unpkg.com/three|fonts.googleapis.com' miras-android/app/src/main/assets/index.html; then echo 'External runtime dependency remains' >&2; exit 1; fi
+          for asset in city office garage court stadium street restaurant council home press; do
+            unzip -p "$APK" "assets/art/$asset.svg" > "/tmp/$asset.svg"
+            test -s "/tmp/$asset.svg"
+            cmp "/tmp/$asset.svg" "miras-android/app/src/main/assets/art/$asset.svg"
+          done
           unzip -p "$APK" assets/three.min.js | sha256sum | cut -d' ' -f1 > /tmp/apk-three.sha
           sha256sum miras-android/app/src/main/assets/three.min.js | cut -d' ' -f1 > /tmp/source-three.sha
           diff -u /tmp/source-three.sha /tmp/apk-three.sha
           unzip -p "$APK" assets/THREE-LICENSE.txt | grep -F 'The MIT License'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-v0.7-$GITHUB_RUN_NUMBER.apk"
-          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-v0.7-$GITHUB_RUN_NUMBER.apk"
+          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-$GITHUB_RUN_NUMBER.apk"
+          sha256sum "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-$GITHUB_RUN_NUMBER.apk"
+          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-$GITHUB_RUN_NUMBER.apk"
 
-      - name: Upload APK artifact
+      - name: Upload career APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Miras-Android-v0.7-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Miras-v0.7-${{ github.run_number }}.apk
+          name: Miras-Kariyer-Android-v1.1-${{ github.run_number }}
+          path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release
+      - name: Publish career APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: miras-v0.7.${{ github.run_number }}
-          name: Miras Android v0.7.${{ github.run_number }}
+          tag_name: miras-kariyer-v1.1.${{ github.run_number }}
+          name: Miras Kariyer Android v1.1.${{ github.run_number }}
           body: |
-            Miras Android debug APK.
+            Miras Kariyer standalone Android debug APK.
 
-            - App version: 0.7.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
-            - Built with Android Gradle Plugin 8.6.1
-            - JDK 17 / Gradle 8.7 / Android SDK 35
-            - Regression suite passed (50,000 story-route simulations plus UI, character-rig, HUD and offline-renderer checks)
-            - Three.js r149 is bundled locally; 3D scenes no longer need a CDN connection
-            - Character rigs include age-aware proportions, head/arm/leg idle motion and scene-specific mood gestures
-            - The top HUD has animated chapter progress, metric chips and a persistent sound toggle
-            - Embedded HTML hash verified against the exact tested source
-            - APK archive and Android debug signature verified in CI
-            - Debug signing is not a stable production signing identity; updates may require uninstalling a previous debug-signed build.
-          files: miras-android/app/build/outputs/apk/debug/Miras-v0.7-${{ github.run_number }}.apk
+            - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
+            - App version: 1.1.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
+            - Eight career starts and 72 main story chapters
+            - 200 authored mini-event seeds selected by player context; not all occur in one campaign
+            - Eight city districts and six competing power groups
+            - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
+            - Illustrated 2D articulated character motion and ten local scene backgrounds
+            - Legacy-ending regression, visual regression, and career-world simulation suites passed
+            - APK package, embedded source, local scene asset hashes and Android debug signature verified
+            - Offline runtime; no internet permission required
+            - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
+            - Automated CI does not replace physical handset testing.
+          files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true

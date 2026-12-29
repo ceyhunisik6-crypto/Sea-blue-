@@ -9,11 +9,12 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.miras.oyun'
+        // Separate app identity keeps the previously installed Miras and its saves intact.
+        applicationId 'com.miras.kariyer'
         minSdk 23
         targetSdk 35
-        versionCode 700 + ciRunNumber
-        versionName "0.7.${ciRunNumber}"
+        versionCode 1100 + ciRunNumber
+        versionName "1.1.${ciRunNumber}"
     }
 
     compileOptions {
