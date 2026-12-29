@@ -421,6 +421,7 @@
     if(Number(ch.chapter)>=11&&Number(ch.chapter)<=15){
      const row=rows[Number(ch.chapter)-11];
      if(!row)throw new Error('Missing authored character dialogue: '+routeId+'/'+ch.chapter);
+     ch.cast=['player'].concat(row.speakers);
      ch.turns=row.speakers.map((speaker,i)=>({id:ch.id+'_authored_turn_'+(i+1),speaker,emotion:['focused','guarded','concerned'][i],line:row.lines[i],stance:['transactional','guarded','supportive'][i],cameraFocus:speaker}));
      ch.dialogueAuthoredBy='miras3-1-character-pack';
      ch.question=ch.conflict;
