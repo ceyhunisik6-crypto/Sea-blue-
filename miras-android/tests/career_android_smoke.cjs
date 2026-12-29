@@ -16,9 +16,14 @@ assert.match(html,/function renderPropertyManagement\(/);
 assert.match(html,/function exportCareerBackup\(/);
 assert.match(html,/function showCareerBackupImport\(/);
 assert.match(html,/MIRAS 2D WALK TRANSITION/);
+assert.ok(html.includes('miras-audio.js'));
+assert.ok(html.includes('miras-narrative.js'));
+assert.ok(html.includes('MirasNarrative?.record'));
+
 assert.match(html,/actor-arrived/);
 assert.match(html,/prefers-reduced-motion/);
 assert.doesNotMatch(html,/https?:\/\//,'No remote web dependencies in the offline game');
+for(const file of ['miras-audio.js','miras-narrative.js'])assert.ok(fs.existsSync(path.join(assetDir,file)),'Missing runtime '+file);
 for(const env of ['city','office','garage','court','stadium','street','restaurant','council','home','press']){
  assert.ok(fs.existsSync(path.join(assetDir,'art',env+'.svg')),'Missing offline scene '+env+'.svg');
 }
