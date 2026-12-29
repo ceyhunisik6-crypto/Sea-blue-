@@ -12,10 +12,12 @@ const doc={hidden:false,addEventListener(){}};
 const sandbox={window:win,document:doc,setInterval(fn,ms){timers.add(ms);return ms},clearInterval(id){timers.delete(id)},setTimeout(fn){fn();return 1},clearTimeout(){}};
 vm.createContext(sandbox);vm.runInContext(src,sandbox,{timeout:5000});
 (async()=>{
+ win.MirasAudio.walk(true);
  await win.MirasAudio.unlock();
  assert.equal(win.MirasAudio.getStatus().unlocked,true);
+ assert.ok(timers.has(490),'walking started before unlock resumes footsteps after unlock');
  win.MirasAudio.setScene('street','rain');
- win.MirasAudio.walk(true);assert.ok(timers.has(490),'walking schedules rhythmic footsteps');
+ assert.ok(timers.has(490),'walking schedules rhythmic footsteps');
  win.MirasAudio.dialogue();win.MirasAudio.choice();win.MirasAudio.transition();
  win.MirasAudio.setEnabled(false);assert.equal(timers.size,0,'mute stops footsteps');
  win.MirasAudio.setEnabled(true);win.MirasAudio.walk(true);win.MirasAudio.stop();
