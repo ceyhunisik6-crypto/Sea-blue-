@@ -181,7 +181,14 @@
   else if(p.trust>=68&&p.respect>=58&&p.resentment<25)id='trusted_ally';
   else if(p.role.indexOf('rival')>=0&&p.respect>=62)id='earned_respect';
   else if(p.agency>=62&&p.trust>=38)id='independent_path';
-  return {id,title:ENDINGS[id].title,text:ENDINGS[id].text,personId:p.id,name:p.name,trust:p.trust,respect:p.respect,resentment:p.resentment,stance:p.stance};
+  const personalText={
+   trusted_ally:p.name+', “'+p.goal+'” hedefinde artık seni güvenilir bir ortak olarak görüyor. Kritik bir anda yanında durmaya ve kendi imkânlarını ortak hedef için kullanmaya hazır.',
+   earned_respect:p.name+', “'+p.goal+'” hedefinden vazgeçmedi. Her konuda aynı fikirde değilsiniz; ancak kararlarının arkasında durduğunu gördüğü için sana saygı duyuyor.',
+   independent_path:p.name+', “'+p.goal+'” hedefi için kendi yolunu seçti. Bağınız tamamen kopmadı ama bundan sonraki kararlarını senden bağımsız verecek.',
+   broken_bond:p.name+', “'+p.goal+'” hedefini korumak için senden uzaklaşıyor. Biriken kararlar aranızdaki güveni kırdı; eski yakınlık ve bazı ortak yollar geri gelmeyecek.',
+   uneasy_alliance:p.name+', “'+p.goal+'” hedefi için seninle çalışmayı sürdürüyor; ancak güveni temkinli. Yeni kararların bu ilişkinin yönünü belirleyecek.'
+  };
+  return {id,title:ENDINGS[id].title,text:personalText[id]||ENDINGS[id].text,personId:p.id,name:p.name,trust:p.trust,respect:p.respect,resentment:p.resentment,stance:p.stance};
  }
  function resolvePack(m,route){
   const chars=ensure(m,route),results=[];
