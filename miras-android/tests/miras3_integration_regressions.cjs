@@ -379,11 +379,12 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  const legacy={version:2,slot:91,playerName:'Açık Hesap',firstName:'Açık',lastName:'Hesap',age:18};
  const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state);
  economy.liquidCash=100;economy.bankBalance=0;economy.vaultReserve=0;Eco.syncToLegacy(state);
+ const beforeNetWorth=Eco.netWorth(state);
  const result=Eco.applyRoutineCost(state,200,'Küçük bakım faturası','routine-arrear-ledger');
  assert.equal(result.paid,100);
  assert.equal(result.arrears,100);
  assert.equal(economy.liabilities.arrears['routine-arrear-ledger_arrears'].balance,100,'unpaid routine amount is represented in liabilities');
- assert.equal(Eco.netWorth(state),-100,'net worth includes the unpaid routine liability');
+ assert.equal(Eco.netWorth(state),beforeNetWorth-200,'net worth falls by both the 100 paid cash and the 100 unpaid liability');
 }
 
 console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
