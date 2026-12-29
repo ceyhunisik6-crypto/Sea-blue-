@@ -24,3 +24,14 @@
 @keyframes mir-flash{0%,91%,100%{opacity:.8}93%{opacity:1}95%{opacity:.75}97%{opacity:1}}
 @keyframes mir-scene-in{from{opacity:.3;filter:brightness(.62);transform:scale(1.055)}to{opacity:1;filter:brightness(1);transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#stage.stage-slide{animation:none!important}#stage .stage-atmosphere:before{animation:none!important}}
+
+
+/* Career-specific color identity layered over the shared environmental scene art. */
+#stage[data-career="underworld"] .stage-atmosphere:after{background:linear-gradient(115deg,rgba(100,18,26,.20),transparent 58%),radial-gradient(ellipse at 78% 28%,rgba(155,42,45,.18),transparent 42%),linear-gradient(180deg,transparent 48%,rgba(8,4,8,.40))}
+#stage[data-career="law"] .stage-atmosphere:after{background:linear-gradient(110deg,rgba(35,76,112,.16),transparent 60%),radial-gradient(ellipse at 75% 18%,rgba(154,185,211,.14),transparent 38%),linear-gradient(180deg,transparent 42%,rgba(4,10,18,.38))}
+#stage[data-career="public"] .stage-atmosphere:after{background:linear-gradient(100deg,rgba(34,94,94,.16),transparent 62%),radial-gradient(ellipse at 20% 28%,rgba(157,181,145,.12),transparent 42%),linear-gradient(180deg,transparent 45%,rgba(5,12,15,.38))}
+#stage[data-career="athlete"] .stage-atmosphere:after{background:linear-gradient(100deg,rgba(28,78,115,.12),transparent 62%),radial-gradient(ellipse at 50% 8%,rgba(235,194,112,.2),transparent 38%),linear-gradient(180deg,transparent 42%,rgba(4,10,17,.35))}
+#stage[data-career="entrepreneur"] .stage-atmosphere:after{background:linear-gradient(110deg,rgba(81,94,51,.17),transparent 62%),radial-gradient(ellipse at 82% 22%,rgba(204,157,86,.17),transparent 40%),linear-gradient(180deg,transparent 45%,rgba(8,11,9,.36))}
+#stage[data-career="corporate"] .stage-atmosphere:after{background:linear-gradient(105deg,rgba(46,70,101,.18),transparent 64%),radial-gradient(ellipse at 74% 20%,rgba(190,199,211,.12),transparent 42%),linear-gradient(180deg,transparent 46%,rgba(5,9,15,.40))}
+#stage[data-career="creator"] .stage-atmosphere:after{background:linear-gradient(110deg,rgba(79,55,111,.17),transparent 58%),radial-gradient(ellipse at 80% 26%,rgba(80,169,191,.17),transparent 38%),linear-gradient(180deg,transparent 44%,rgba(6,7,16,.38))}
+#stage[data-career="politics"] .stage-atmosphere:after{background:linear-gradient(110deg,rgba(115,79,43,.17),transparent 60%),radial-gradient(ellipse at 18% 23%,rgba(180,143,83,.18),transparent 42%),linear-gradient(180deg,transparent 45%,rgba(10,8,5,.4))}
