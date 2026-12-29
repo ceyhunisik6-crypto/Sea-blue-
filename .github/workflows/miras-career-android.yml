@@ -58,6 +58,8 @@ jobs:
           assert 'MIRAS 2D WALK TRANSITION' in html
           assert 'CAREER_STORY' in html and 'MIRAS_MINI' in html
           assert 'three.min.js' in html
+assert 'miras-audio.js' in html
+assert (assets / 'miras-audio.js').is_file() and (assets / 'miras-audio.js').stat().st_size > 1000
           assert 'https://' not in html and 'http://' not in html
           assets = Path('miras-android/app/src/main/assets')
           for name in ('city','office','garage','court','stadium','street','restaurant','council','home','press'):
@@ -85,12 +87,15 @@ jobs:
           node --check /tmp/miras-career-inline.js
           node --check miras-android/tests/career_depth_regressions.cjs
           node --check miras-android/tests/career_android_smoke.cjs
+          node --check miras-android/tests/miras_audio_regressions.cjs
+          node --check miras-android/app/src/main/assets/miras-audio.js
 
       - name: Run career simulation regression suite
         run: |
           set -euo pipefail
           node miras-android/tests/career_depth_regressions.cjs miras-android/app/src/main/assets/index.html
           node miras-android/tests/career_android_smoke.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/assets
+          node miras-android/tests/miras_audio_regressions.cjs miras-android/app/src/main/assets/miras-audio.js
 
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
@@ -111,6 +116,9 @@ jobs:
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
+          unzip -p "$APK" assets/miras-audio.js | sha256sum | cut -d' ' -f1 > /tmp/apk-audio.sha
+          sha256sum miras-android/app/src/main/assets/miras-audio.js | cut -d' ' -f1 > /tmp/source-audio.sha
+          diff -u /tmp/source-audio.sha /tmp/apk-audio.sha
           for scene in city office garage court stadium street restaurant council home press; do
             unzip -l "$APK" | grep -F "assets/art/$scene.svg"
           done
