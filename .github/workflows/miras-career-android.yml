@@ -7,6 +7,7 @@ on:
       - miras-2-0-cinematic-2026-12-29
       - miras-3-0-production-candidate-2026-12-29
       - miras-3-0-fix-pass-2026-12-29
+      - miras-3-1-diverse-careers-2026-12-29
     paths:
       - 'miras-android/**'
       - '.github/workflows/miras-career-android.yml'
@@ -102,7 +103,7 @@ jobs:
           node --check miras-android/app/src/main/assets/miras-narrative.js
           node --check miras-android/tests/miras_narrative_regressions.cjs
           node --check miras-android/tests/miras3_regressions.cjs
-          for module in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-prose.js miras3-engine.js miras3-ui.js miras3-life-hub.js; do node --check "miras-android/app/src/main/assets/$module"; done
+          for module in miras-world.js miras-consequences.js miras3-hub.js miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-prose.js miras3-engine.js miras3-ui.js miras3-life-hub.js; do node --check "miras-android/app/src/main/assets/$module"; done
 
       - name: Run career simulation regression suite
         run: |
@@ -140,7 +141,7 @@ jobs:
           unzip -p "$APK" assets/miras-narrative.js | sha256sum | cut -d' ' -f1 > /tmp/apk-narrative.sha
           sha256sum miras-android/app/src/main/assets/miras-narrative.js | cut -d' ' -f1 > /tmp/source-narrative.sha
           diff -u /tmp/source-narrative.sha /tmp/apk-narrative.sha
-          for asset in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-prose.js miras3-engine.js miras3-ui.js miras3-life-hub.js; do
+          for asset in miras-world.js miras-consequences.js miras3-hub.js miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-prose.js miras3-engine.js miras3-ui.js miras3-life-hub.js; do
             unzip -p "$APK" "assets/$asset" | sha256sum | cut -d' ' -f1 > "/tmp/apk-$asset.sha"
             sha256sum "miras-android/app/src/main/assets/$asset" | cut -d' ' -f1 > "/tmp/source-$asset.sha"
             diff -u "/tmp/source-$asset.sha" "/tmp/apk-$asset.sha"
