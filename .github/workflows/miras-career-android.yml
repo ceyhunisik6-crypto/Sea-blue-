@@ -1,9 +1,10 @@
-name: Build Miras Career Android APK
+name: Build Miras 2.0 Cinematic Android APK
 
 on:
   push:
     branches:
       - miras-career-overhaul-2026-12-29
+      - miras-2-0-cinematic-2026-12-29
     paths:
       - 'miras-android/**'
       - '.github/workflows/miras-career-android.yml'
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Test, build and publish Miras Career APK
+    name: Test, build and publish Miras 2.0 APK
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -58,11 +59,11 @@ jobs:
           assert 'MIRAS 2D WALK TRANSITION' in html
           assert 'CAREER_STORY' in html and 'MIRAS_MINI' in html
           assert 'three.min.js' in html
-assert 'miras-audio.js' in html
-assert (assets / 'miras-audio.js').is_file() and (assets / 'miras-audio.js').stat().st_size > 1000
-assert (assets / 'miras-narrative.js').is_file() and (assets / 'miras-narrative.js').stat().st_size > 1000
+          assert 'miras-audio.js' in html and 'miras-narrative.js' in html
           assert 'https://' not in html and 'http://' not in html
           assets = Path('miras-android/app/src/main/assets')
+          assert (assets / 'miras-audio.js').is_file() and (assets / 'miras-audio.js').stat().st_size > 1000
+          assert (assets / 'miras-narrative.js').is_file() and (assets / 'miras-narrative.js').stat().st_size > 1000
           for name in ('city','office','garage','court','stadium','street','restaurant','council','home','press'):
               p = assets / 'art' / f'{name}.svg'
               assert p.is_file() and p.stat().st_size > 500, f'Missing or empty scene art: {p}'
@@ -113,10 +114,10 @@ assert (assets / 'miras-narrative.js').is_file() and (assets / 'miras-narrative.
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-career-badging.txt
           grep -F "package: name='com.miras.kariyer'" /tmp/miras-career-badging.txt
-          EXPECTED_VERSION_CODE=$((1100 + GITHUB_RUN_NUMBER))
+          EXPECTED_VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
           echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
           grep -F "versionCode='$EXPECTED_VERSION_CODE'" /tmp/miras-career-badging.txt
-          grep -F "versionName='1.1.$GITHUB_RUN_NUMBER'" /tmp/miras-career-badging.txt
+          grep -F "versionName='2.0.$GITHUB_RUN_NUMBER'" /tmp/miras-career-badging.txt
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
@@ -134,7 +135,7 @@ assert (assets / 'miras-narrative.js').is_file() and (assets / 'miras-narrative.
           diff -u /tmp/source-three.sha /tmp/apk-three.sha
           unzip -p "$APK" assets/THREE-LICENSE.txt | grep -F 'The MIT License'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-$GITHUB_RUN_NUMBER.apk"
+          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-$GITHUB_RUN_NUMBER.apk"
           sha256sum "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-$GITHUB_RUN_NUMBER.apk" | tee /tmp/miras-career-apk.sha
           ls -lh "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-$GITHUB_RUN_NUMBER.apk"
 
@@ -142,25 +143,25 @@ assert (assets / 'miras-narrative.js').is_file() and (assets / 'miras-narrative.
         uses: actions/upload-artifact@v4
         with:
           name: Miras-Kariyer-Android-v1.1-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v1.1-${{ github.run_number }}.apk
+          path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-Android-v2.0-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: miras-kariyer-v1.1.${{ github.run_number }}
-          name: Miras Kariyer Android v1.1.${{ github.run_number }}
+          tag_name: miras-kariyer-v2.0.${{ github.run_number }}
+          name: Miras Kariyer Android v2.0.${{ github.run_number }}
           body: |
             Standalone Miras Career simulation Android APK.
 
             - App ID: com.miras.kariyer (installs alongside the earlier Miras app)
-            - Version: 1.1.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
-            - Eight career paths, 72 main story chapters and a 200-event mini-event deck
+            - Version: 2.0.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
+            - Miras 2.0 major update: eight career paths, branch-aware narrative memory, 72 legacy chapters, 200-event deck
             - Eight districts, six city power groups and political, underworld, relationship, property and legal systems
             - Automated suite: 720,000 simulated main-story decisions plus economy, police, conflict and district checks
-            - Ten local SVG scene backgrounds; no Internet permission or external runtime dependency
-            - 2D articulated character movement, walk-to-arrival scene transitions and reduced-motion support
+            - Ten local SVG scene backgrounds, offline procedural audio and branching narrative runtime; no Internet permission or external runtime dependency
+            - 2D articulated character movement, footstep/scene ambience/dialogue cues, walk-to-arrival transitions and reduced-motion support
             - Embedded HTML source hash, scene assets, APK archive and Android debug signature verified
             - Debug-signed test build; signing is not a stable Play Store release identity. Keep the previous Miras app installed.
 
