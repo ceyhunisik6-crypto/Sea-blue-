@@ -12,7 +12,7 @@ const modules=[
  'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js',
  'miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js',
  'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
- 'miras3-prose.js','miras3-character-arcs.js','miras3-integration.js','miras3-engine.js'
+ 'miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-integration.js','miras3-engine.js'
 ];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
@@ -29,7 +29,7 @@ const audit=I.validate();
 assert.equal(audit.ok,true,'all chapter 11–15 authored turns, world contracts and graph references validate: '+audit.errors.join(' | '));
 assert.equal(audit.authoredScenes,40,'eight careers each have five authored character scenes');
 assert.equal(audit.personalizedScenes,120,'all 120 scenes have a unique character-owned question and continuity card');
-assert.equal(audit.personalizedChoices,360,'all 360 choices persist a unique story branch trace');
+assert.equal(audit.personalizedChoices,366,'all 366 authored and premium choices persist a unique story branch trace');
 const arcAudit=A.validate(D.ROUTES);
 assert.equal(arcAudit.ok,true,'every non-player character has an authored personal arc and every scene choice affects its cast: '+arcAudit.errors.join(' | '));
 assert.ok(arcAudit.characterCount>=30,'all career worlds expose a substantial personal cast');
@@ -297,10 +297,78 @@ interestState.resources.cleanMoney=2000;
 interestState.resources.debt.rent_creditor={creditorId:'rent_creditor',balance:1000,interestRate:.5,note:'Test borcu'};
 interestState.hub.finance.expenses=[{id:'rent',label:'Kira',amount:1000,creditorId:'rent_creditor',interestRate:.5,active:true}];
 Eco.syncFromLegacy(interestState);
-const debtBeforeInterestGate=JSON.stringify(interestState.resources.debt);
 const interestGate=H.action(interestState,{id:'interest-preflight',type:'period.advance'});
-assert.equal(interestGate.ok,false,'cashflow preflight includes the interest that the period engine will accrue');
-assert.equal(JSON.stringify(interestState.resources.debt),debtBeforeInterestGate,'blocked interest preflight does not capitalize a new arrears loan');
-assert.equal(interestState.hub.period,0,'interest shortfall does not advance the period');
+assert.equal(interestGate.ok,true,'monthly cashflow requires the current bill, not the full old principal or capitalized interest');
+assert.equal(interestState.resources.cleanMoney,1000,'only the current recurring bill is deducted from available cash');
+assert.equal(interestState.resources.debt.rent_creditor.balance,1500,'old creditor principal remains outstanding and accrues configured interest');
+assert.equal(interestState.hub.period,1,'funded current-period expenses advance time');
+
+
+// Authored premium branches: each risky route is unlocked by a specific prior decision or discovered family clue.
+function chapter(routeId,n){return D.ROUTES[routeId].chapters.find(x=>Number(x.chapter)===n)}
+function verifyPremiumGate(routeId,sourceChapter,sourceChoiceIndex,targetChapter,choiceId,narrativeType,speaker){
+ const legacy={version:2,slot:70+sourceChapter,playerName:'Premium Gate',firstName:'Premium',lastName:'Gate',age:18};
+ const state=E.startCareer(legacy,routeId);
+ const source=chapter(routeId,sourceChapter),target=chapter(routeId,targetChapter);
+ const premium=target.choices.find(x=>x.id===choiceId);
+ assert.ok(premium,routeId+' premium story choice is authored');
+ assert.equal(E.availableChoices(state.miras3,target).find(x=>x.choice.id===choiceId).available,false,routeId+' premium branch stays locked before its prerequisite');
+ const trigger=source.choices[sourceChoiceIndex];
+ const committedTrigger=E.commitChoice(legacy,source,trigger);
+ assert.equal(committedTrigger.ok,true,routeId+' prerequisite decision commits');
+ assert.equal(E.availableChoices(state.miras3,target).find(x=>x.choice.id===choiceId).available,true,routeId+' prior decision unlocks the premium branch');
+ const committed=E.commitChoice(legacy,target,premium);
+ assert.equal(committed.ok,true,routeId+' premium branch commits in the live story engine');
+ assert.ok(state.miras3.storyGraph.decisionJournal.some(x=>x.choiceId===choiceId&&x.narrativeType===narrativeType),routeId+' narrative type is preserved in the story journal');
+ assert.ok(state.miras3.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choiceId&&x.turn.speaker===speaker),routeId+' premium betrayal schedules its authored delayed character response');
+ assert.ok(state.miras3.economy.stain.length>0,routeId+' premium dark option leaves a persistent stain');
+}
+assert.equal(window.Miras3PremiumChoices.choiceCount,6,'six special premium choices are installed');
+verifyPremiumGate('underworld',11,3,13,'uw13_open_fathers_letter','underworld_letter_blackmail','sarp');
+// The letter itself is secured by the fourth choice in chapter eleven before chapter thirteen can expose it.
+{
+ const legacy={version:2,slot:81,playerName:'Mühürlü Mektup',firstName:'Mühürlü',lastName:'Mektup',age:18};
+ const state=E.startCareer(legacy,'underworld'),s=chapter('underworld',11),c=s.choices.find(x=>x.id==='uw11_secure_fathers_letter');
+ assert.ok(c,'sealed father letter is an actual choice in the mafia route');
+ assert.equal(E.commitChoice(legacy,s,c).ok,true,'player can secure the unopened letter');
+ assert.equal(state.miras3.flags.underworld_father_letter_found,true,'letter discovery persists as a save flag');
+}
+verifyPremiumGate('law',12,1,13,'law13_sell_client_file','law_client_sale','baran');
+verifyPremiumGate('public',11,1,13,'pol13_bribe_close_case','police_file_bribe','leyla');
+verifyPremiumGate('entrepreneur',13,1,14,'ent14_shell_company','trade_shell_company','esra');
+verifyPremiumGate('creator',13,1,14,'creator14_sell_source_access','creator_source_sale','eda');
+
+// Chapter 11–15 prose must remain authored per scene, with no repeated generic tail injection.
+assert.ok(!/const OUTCOME_TAILS|const CHAPTER_DEPTH/.test(fs.readFileSync(path.join(root,'miras3-pack1-chapters11-15-prose.js'),'utf8')),'shared prose tails are removed');
+const longForm=window.Miras3Pack1Chapters11To15Prose;
+assert.ok(longForm&&longForm.missing.length===0,'all 40 chapter 11–15 continuations resolve to a real scene');
+assert.equal(Object.keys(longForm.continuations).length,40,'every career has five individually authored long-form continuations');
+for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.filter(x=>x.chapter>=11&&x.chapter<=15)){
+ assert.ok(scene.opening.includes(longForm.continuations[scene.id]),scene.id+' retains its unique authored continuation');
+ assert.ok(scene.choices.every(x=>!x.outcome.includes('Bölüm: '+scene.title+'. Seçimin: ')),scene.id+' has no appended generic choice ending');
+}
+
+// Wealth protection: a large reserve covers an ordinary expense without entering ruin.
+{
+ const legacy={version:2,slot:90,playerName:'Rezerv Kalkanı',firstName:'Rezerv',lastName:'Kalkanı',age:18};
+ const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state.miras3);
+ economy.liquidCash=0;economy.bankBalance=0;economy.vaultReserve=100000000;
+ const cost=Eco.applyRoutineCost(state.miras3,1000000,'Yerel bakım gideri','routine-reserve-shield');
+ assert.equal(cost.paid,1000000,'routine expense can draw within the five-percent reserve shield');
+ assert.equal(cost.arrears,0,'large reserve prevents a minor routine expense from becoming arrears');
+ assert.equal(economy.ruin.status,'stable','ordinary reserve draw cannot trigger ruin');
+ assert.equal(Eco.applyRoutineCost(state.miras3,1000000,'Yerel bakım gideri','routine-reserve-shield').duplicate,true,'routine transaction is idempotent');
+}
+// Routine arrears are counted as liabilities and do not disappear from net worth.
+{
+ const legacy={version:2,slot:91,playerName:'Açık Hesap',firstName:'Açık',lastName:'Hesap',age:18};
+ const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state.miras3);
+ economy.liquidCash=100;economy.bankBalance=0;economy.vaultReserve=0;Eco.syncToLegacy(state.miras3);
+ const result=Eco.applyRoutineCost(state.miras3,200,'Küçük bakım faturası','routine-arrear-ledger');
+ assert.equal(result.paid,100);
+ assert.equal(result.arrears,100);
+ assert.equal(economy.liabilities.arrears.routine-arrear-ledger_arrears.balance,100,'unpaid routine amount is represented in liabilities');
+ assert.equal(Eco.netWorth(state.miras3),-100,'net worth includes the unpaid routine liability');
+}
 
 console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
