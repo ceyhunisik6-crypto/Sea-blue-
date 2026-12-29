@@ -437,7 +437,7 @@
        stainsAdd:betrayal?[meta.stain]:[],
        loyalty:{[betrayal?meta.dirtyFaction:meta.faction]:betrayal?8:(alternate?-2:5),[meta.faction]:betrayal?-10:0},
        grudge:alternate?{id:routeId+'_grudge_'+ch.chapter+'_'+i,personId:meta.grudge,personName:grudgeTarget,causeId:choice.id,severity:45,reason:'Oyuncunun seçimi karakterin güvenini değiştirdi.'}:null,
-       exitSeal:{unlocks:[meta.doors[alternate?1:0]+'_'+ch.chapter],locksForever:betrayal?[meta.doors[0]]:[]},
+       exitSeal:{unlocks:[meta.doors[alternate?1:0]+'_'+ch.chapter],locksForever:(betrayal||alternate)?[meta.doors[0]]:[]},
        delay:2+i,
        delayedTurn:{speaker:row.speakers[i],emotion:betrayal?'hostile':alternate?'guarded':'serious',stance:betrayal?'hostile':alternate?'transactional':'guarded',cameraFocus:row.speakers[i],line:followup}
       };
@@ -469,7 +469,7 @@
   if(!root.MirasHub||root.MirasHub.__miras31CashflowGuard)return;
   const original=root.MirasHub.advancePeriod;
   root.MirasHub.advancePeriod=function(m){
-   if(!m||!m.miras3)return original.call(this,m);
+   if(!m||!(m.enabled||m.miras3&&m.miras3.enabled))return original.call(this,m);
    const e=root.Miras3Economy.syncFromLegacy(m),h=m.hub||{},finance=h.finance||{};
    const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>{
     const creditor=String(x.creditorId||'bill_'+x.id),old=m.resources&&m.resources.debt&&m.resources.debt[creditor];
