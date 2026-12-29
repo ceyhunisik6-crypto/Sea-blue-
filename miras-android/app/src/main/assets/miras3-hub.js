@@ -51,12 +51,66 @@
   m.episode.status='hub';m.episode.completed=true;m.hub.period+=1;
   return {ok:true,episodeId:id,hub:m.hub};
  }
- function nextEpisode(m){
-  ensure(m);if(!m.hub.unlocked)return {ok:false,reason:'Önce mevcut sezonu tamamlamalısın.'};
-  const number=Math.max(1,num(m.episode&&m.episode.number)+1);
-  m.episode={number,completedChapterIds:[],status:'active',completed:false};
+
+ function ensureRelease(m){
+  if(!m.release||typeof m.release!=='object')m.release={schemaVersion:1,packSize:15,publishedThroughChapter:15,currentPack:1,currentPackStart:1,currentPackEnd:15,completedPackIds:[]};
+  const r=m.release;
+  r.schemaVersion=1;
+  r.packSize=Math.max(1,Math.floor(num(r.packSize)||15));
+  r.publishedThroughChapter=Math.max(r.packSize,Math.floor(num(r.publishedThroughChapter)||r.packSize));
+  r.currentPack=Math.max(1,Math.floor(num(r.currentPack)||1));
+  r.currentPackStart=Math.max(1,Math.floor(num(r.currentPackStart)||1));
+  r.currentPackEnd=Math.max(r.currentPackStart,Math.floor(num(r.currentPackEnd)||r.packSize));
+  if(!Array.isArray(r.completedPackIds))r.completedPackIds=[];
+  return r;
+ }
+ function completeReleasePack(m){
+  ensure(m);
+  const release=ensureRelease(m);
+  const done=m.episode&&m.episode.completedChapterIds||[];
+  const total=Math.max(1,Math.floor(num(m.episode&&m.episode.expectedChapters)||40));
+  const end=Math.min(total,release.currentPackEnd);
+  if(done.length<end)return {ok:false,reason:'Bu yayın paketi için '+end+' bölümün tamamlanması gerekiyor.',completed:done.length,required:end};
+  const id='episode_'+(m.episode.number||1)+'_release_'+release.currentPack;
+  const already=release.completedPackIds.includes(id);
+  if(!already){release.completedPackIds.push(id);m.hub.period+=1;}
+  m.hub.unlocked=true;
+  m.episode.status='hub';
+  m.episode.completed=end>=total;
+  return {ok:true,releasePackId:id,releasePack:release.currentPack,chapterStart:release.currentPackStart,chapterEnd:end,completedChapters:done.length,seasonCompleted:!!m.episode.completed,hub:m.hub};
+ }
+ function startNextReleasePack(m,publishedThroughChapter){
+  ensure(m);
+  const release=ensureRelease(m);
+  if(!m.hub.unlocked)return {ok:false,reason:'Yeni hikâye paketi için önce mevcut paketi tamamlamalısın.'};
+  if(m.episode&&m.episode.completed)return {ok:false,reason:'Bu 40 bölümlük sezon tamamlandı; yeni sezona geçebilirsin.'};
+  const total=Math.max(1,Math.floor(num(m.episode&&m.episode.expectedChapters)||40));
+  const done=m.episode&&m.episode.completedChapterIds||[];
+  const nextPack=Math.floor(done.length/release.packSize)+1;
+  const nextStart=done.length+1;
+  const nextEnd=Math.min(total,nextPack*release.packSize);
+  const published=Math.floor(num(publishedThroughChapter)||release.publishedThroughChapter);
+  if(published>total)return {ok:false,reason:'Yayımlanan bölüm sayısı sezon sınırını aşamaz.'};
+  if(published<nextEnd)return {ok:false,reason:'Yeni yayın paketi henüz bu bölüme kadar yayımlanmadı.',requiredPublishedThrough:nextEnd,publishedThrough:published};
+  if(done.length<((nextPack-1)*release.packSize))return {ok:false,reason:'Önceki yayın paketinin tamamı kaydedilmemiş.'};
+  release.currentPack=nextPack;
+  release.currentPackStart=nextStart;
+  release.currentPackEnd=nextEnd;
+  release.publishedThroughChapter=Math.max(release.publishedThroughChapter,published);
+  m.episode.status='active';
+  m.episode.completed=false;
+  m.episode.chapterNo=nextStart;
   m.hub.unlocked=false;
-  return {ok:true,episode:number};
+  return {ok:true,releasePack:nextPack,chapterStart:nextStart,chapterEnd:nextEnd,publishedThrough:release.publishedThroughChapter};
+ }
+ function nextEpisode(m){
+  ensure(m);if(!m.hub.unlocked)return {ok:false,reason:'Önce mevcut yayın paketini tamamlamalısın.'};
+  if(m.episode&&!m.episode.completed)return {ok:false,reason:'Yeni sezona geçmeden önce mevcut 40 bölümlük sezon tamamlanmalı.'};
+  const number=Math.max(1,num(m.episode&&m.episode.number)+1);
+  m.episode={number,chapterNo:1,expectedChapters:40,completedChapterIds:[],status:'active',completed:false};
+  m.release={schemaVersion:1,packSize:15,publishedThroughChapter:15,currentPack:1,currentPackStart:1,currentPackEnd:15,completedPackIds:[]};
+  m.hub.unlocked=false;
+  return {ok:true,episode:number,releasePack:1,chapterStart:1,chapterEnd:15};
  }
  function dashboard(m){
   const h=ensure(m),r=m.resources||{},stocks=STOCKS.map(s=>({symbol:s.symbol,name:s.name,sector:s.sector,price:num(h.finance.market.prices[s.symbol]||s.base),owned:num(h.finance.portfolio[s.symbol]&&h.finance.portfolio[s.symbol].shares)}));
@@ -155,5 +209,5 @@
   if(!Array.isArray(h.social.posts))errors.push('social posts must be array');
   return {ok:errors.length===0,errors};
  }
- root.MirasHub={STOCKS,create,ensure,recordChapter,completeEpisode,nextEpisode,dashboard,action,advanceMarket,validate};
+ root.MirasHub={STOCKS,create,ensure,recordChapter,completeEpisode,completeReleasePack,startNextReleasePack,nextEpisode,dashboard,action,advanceMarket,validate};
 })(window);
