@@ -5,8 +5,20 @@
 (function (root) {
   'use strict';
   const state = { ctx:null, master:null, ambience:null, ambienceGain:null, rain:null, rainGain:null,
-    footTimer:0, enabled:true, unlocked:false, walking:false, scene:'city', weather:'clear', lastStep:0 };
+    footTimer:0, enabled:true, unlocked:false, walking:false, scene:'city', weather:'clear', lastStep:0, careerProfile:'neutral' };
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const careerProfiles={
+    underworld:{freqShift:-11,volumeScale:.88,filterScale:.72,wave:'sawtooth',notes:[82,73,69]},
+    law:{freqShift:18,volumeScale:.58,filterScale:1.28,wave:'sine',notes:[330,392,440]},
+    public:{freqShift:4,volumeScale:.72,filterScale:1.12,wave:'triangle',notes:[196,220,262]},
+    athlete:{freqShift:13,volumeScale:1.12,filterScale:1.05,wave:'triangle',notes:[220,294,392]},
+    entrepreneur:{freqShift:9,volumeScale:.82,filterScale:1.18,wave:'sine',notes:[262,330,392]},
+    corporate:{freqShift:22,volumeScale:.5,filterScale:1.45,wave:'sine',notes:[294,370,440]},
+    creator:{freqShift:28,volumeScale:.78,filterScale:1.5,wave:'sine',notes:[392,494,587]},
+    politics:{freqShift:-2,volumeScale:.7,filterScale:.92,wave:'triangle',notes:[174,220,262]},
+    neutral:{freqShift:0,volumeScale:1,filterScale:1,wave:'triangle',notes:[220,294,330]}
+  };
+
   function context(){
     if(state.ctx) return state.ctx;
     const C=root.AudioContext||root.webkitAudioContext;
@@ -66,9 +78,9 @@
       restaurant:{freq:82,volume:.012,filter:440},garage:{freq:39,volume:.018,filter:180},
       stadium:{freq:46,volume:.025,filter:240},press:{freq:64,volume:.013,filter:420}
     };
-    const p=profiles[scene]||profiles.city,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-    osc.type='triangle';osc.frequency.value=p.freq;filter.type='lowpass';filter.frequency.value=p.filter;
-    g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.linearRampToValueAtTime(p.volume,ctx.currentTime+1.5);
+    const p=profiles[scene]||profiles.city,career=careerProfiles[state.careerProfile]||careerProfiles.neutral,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
+    osc.type=career.wave;osc.frequency.value=Math.max(24,p.freq+career.freqShift);filter.type='lowpass';filter.frequency.value=Math.max(80,p.filter*career.filterScale);
+    g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.linearRampToValueAtTime(p.volume*career.volumeScale,ctx.currentTime+1.5);
     osc.connect(filter);filter.connect(g);g.connect(state.master);osc.start();
     state.ambience=osc;state.ambienceGain=g;
   }
@@ -90,6 +102,8 @@
     const ctx=context();if(!ctx)return;
     try{if(ctx.state==='suspended')await ctx.resume();state.unlocked=ctx.state==='running';if(state.unlocked){ambience(state.scene);if(state.weather==='rain')startRain();if(state.walking)walk(true)}}catch(_){}
   }
+  function setCareerProfile(career){state.careerProfile=careerProfiles[career]?career:'neutral';if(state.unlocked)ambience(state.scene);return state.careerProfile}
+  function careerCue(){const p=careerProfiles[state.careerProfile]||careerProfiles.neutral;if(!state.enabled||!state.unlocked)return;const notes=p.notes;notes.forEach((n,i)=>setTimeout(()=>tone(n,.13,.012,p.wave),i*105))}
   function setScene(scene,weather='clear'){
     state.scene=String(scene||'city').toLowerCase();state.weather=weather||'clear';
     if(!state.unlocked)return;
@@ -105,8 +119,8 @@
   function choice(){if(!state.enabled||!state.unlocked)return;tone(330,.08,.025,'triangle',260);setTimeout(()=>tone(490,.11,.018,'sine',620),65)}
   function transition(){if(!state.enabled||!state.unlocked)return;tone(180,.22,.018,'sine',95)}
   function stop(){walk(false);stopRain();if(state.ambience){try{state.ambience.stop()}catch(_){}state.ambience=null}}
-  root.MirasAudio={unlock,setScene,walk,setEnabled,dialogue,choice,transition,stop,
-    getStatus:()=>({enabled:state.enabled,unlocked:state.unlocked,scene:state.scene})};
+  root.MirasAudio={unlock,setScene,setCareerProfile,careerCue,walk,setEnabled,dialogue,choice,transition,stop,
+    getStatus:()=>({enabled:state.enabled,unlocked:state.unlocked,scene:state.scene,careerProfile:state.careerProfile})};
   const gesture=()=>{unlock();root.removeEventListener('pointerdown',gesture);root.removeEventListener('touchstart',gesture);root.removeEventListener('keydown',gesture)};
   root.addEventListener('pointerdown',gesture,{passive:true,once:true});
   root.addEventListener('touchstart',gesture,{passive:true,once:true});
