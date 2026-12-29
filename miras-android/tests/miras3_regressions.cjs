@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
@@ -24,7 +24,7 @@ if(!audit.ok)console.error('MIRAS 3.0 CONTENT VALIDATION',JSON.stringify(audit,n
 assert.equal(audit.ok,true,'world and content validators must pass');
 assert.equal(audit.routes,8);
 assert.equal(audit.worlds,24);
-assert.equal(audit.authoredChapters,32,'Four complete chapters are authored per route in this vertical slice');
+assert.equal(audit.authoredChapters,40,'Five complete chapters are authored per route in this vertical slice');
 assert.equal(audit.plannedChapters,320,'Eight separate 40-chapter seasons are planned');
 assert.equal(D.ROUTE_IDS.length,8);
 assert.equal(W.validatePackets().ok,true);
@@ -35,8 +35,8 @@ const usedLines=new Set();
 let choices=0;
 for(const id of D.ROUTE_IDS){
  const route=D.ROUTES[id];
- assert.equal(route.chapters.length,4,id+' has four explicitly authored chapters');
- assert.equal(route.contentStatus,'vertical-slice-4-of-40');
+ assert.equal(route.chapters.length,5,id+' has five explicitly authored chapters');
+ assert.equal(route.contentStatus,'vertical-slice-5-of-40');
  assert.ok(route.soundscape.id&&route.visual.palette&&route.tone,id+' has route identity');
  assert.equal(route.episodeArcs.length,5);
  for(const ch of route.chapters){
@@ -85,7 +85,7 @@ for(const id of D.ROUTE_IDS){
   assert.ok(options.some(x=>x.available),id+'/'+ch.id+' has at least one reachable choice');
  }
 }
-assert.equal(choices,96,'32 authored chapters × 3 meaningful options each');
+assert.equal(choices,120,'40 authored chapters × 3 meaningful options each');
 
 
 // Synthetic chapter IDs below isolate publication-gate behavior; they do not count as authored narrative content.
@@ -260,5 +260,5 @@ assert.equal(vehicleState.hub.finance.bankBalance,5500,'vehicle sale proceeds ar
 assert.equal(upkeep.active,false,'selling a vehicle stops its recurring upkeep');
 assert.equal(H.validate(vehicleState).ok,true,'vehicle ownership changes preserve hub validity');
 
-console.log('PASS: 8 distinct careers, 24 world packets, 32 authored chapters, 96 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
-console.log('CONTENT STATUS: 32/320 chapters authored; 288 season chapters remain to be written and tested.');
+console.log('PASS: 8 distinct careers, 24 world packets, 40 authored chapters, 120 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
+console.log('CONTENT STATUS: 40/320 chapters authored; 280 season chapters remain to be written and tested.');
