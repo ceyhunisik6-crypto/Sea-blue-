@@ -1,6 +1,6 @@
 # MIRAS 3.1 — Career Weave and Continuity Blueprint
 
-**Purpose:** Replace repetitive linear career chapters with authored route identity, local branch pockets and history-aware bottlenecks. This is a structural blueprint, not a claim that these scenes are already implemented.
+**Purpose:** Replace repetitive linear career chapters with authored route identity, local branch pockets and history-aware bottlenecks. The first 15-chapter runtime now has route-specific questions, character-owned dialogue, semantic choice classes, permanent seals and delayed personal reactions. The complete 40-chapter bottleneck network remains a blueprint and is not yet fully implemented.
 
 ## 1. Route topology
 
@@ -107,3 +107,16 @@ Each scene must pass:
 - choices have materially different future scene/relationship/access states, not only different numbers.
 
 A pack is not considered authored merely because its scene count reaches 15. It must pass these checks.
+
+
+## 6. First-pack integration status
+
+For the eight currently playable careers, the first release pack has 120 authored scenes and 360 choices. Miras 3.1 adds:
+- one distinct central question and cast-owned questioner to each of the 120 scenes;
+- 40 hand-authored, career-specific dialogue sets in chapters 11–15 (three unique NPC turns per scene);
+- career/chapter-specific choice archetypes so option position does not imply moral meaning;
+- 120 independently simulated delayed character responses for the 120 choices in chapters 11–15;
+- stain/grudge effects only for declared harmful choice archetypes, not automatically for “B” or “C”;
+- path unlocks and permanent seals based on the authored choice type.
+
+This is a verified first causal layer, not the final weave: most choices currently record a branch key and mutate access/relationship state, but the complete set of distinct arrival variants and branch-specific scenes at all major bottlenecks is still to be authored and graph-tested. The 40-scene full-season plan and its remaining 200 chapters remain open.
