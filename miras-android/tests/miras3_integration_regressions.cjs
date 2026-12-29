@@ -73,7 +73,7 @@ assert.equal(migrated.migratedSave.miras3.schemaVersion,1);
 assert.equal(migrated.migratedSave.miras3.economy.liquidCash,123456);
 assert.equal(migrated.migratedSave.miras3.economy.dirtyMoney,700);
 assert.equal(migrated.migratedSave.miras3.economy.liabilities.debts.client.balance,9000);
-assert.deepEqual(migrated.migratedSave.miras3.episode.completedChapterIds,['law_01','law_02']);
+assert.equal(JSON.stringify(migrated.migratedSave.miras3.episode.completedChapterIds),JSON.stringify(['law_01','law_02']));
 assert.equal(migrated.migratedSave.miras3.flags.clientPromisedConfidentiality,true);
 assert.equal(migrated.migratedSave.miras3.hub.family.members[0].relation,77);
 assert.equal(Save.migrateSave({version:99,miras3:{schemaVersion:99}}).readOnly,true,'newer save version is read-only');
