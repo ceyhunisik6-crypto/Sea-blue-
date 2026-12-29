@@ -40,7 +40,10 @@
    const test=root.MirasWorld&&root.MirasWorld.evaluateRequirements?root.MirasWorld.evaluateRequirements(row.condition,m):{ok:true};
    if(test.ok){
     row.status='fired';row.firedAtAdvance=m.timeline.sceneAdvances;
-    if(root.MirasWorld&&root.MirasWorld.applyEffects&&Object.keys(row.effects||{}).length)root.MirasWorld.applyEffects(m,row.effects,'consequence:'+row.id);
+    const effect=row.effects||{},resourceEffect=effect.resources||effect;
+    if(root.MirasWorld&&root.MirasWorld.applyEffects&&Object.keys(resourceEffect).length)root.MirasWorld.applyEffects(m,resourceEffect,'consequence:'+row.id);
+    if(effect.flags){m.flags=m.flags||{};Object.assign(m.flags,clone(effect.flags))}
+    if(effect.relationships){m.relationships=m.relationships||{};Object.keys(effect.relationships).forEach(k=>m.relationships[k]=Math.max(0,Math.min(100,(Number(m.relationships[k])||50)+Number(effect.relationships[k]||0))))}
     if(root.MirasWorld&&root.MirasWorld.applyDoorChanges)root.MirasWorld.applyDoorChanges(m,row.exitSeal);
     m.consequenceHistory.push({id:row.id,status:'fired',sourceChoiceId:row.sourceChoiceId,firedAtAdvance:row.firedAtAdvance});
     ready.push(clone(row));
