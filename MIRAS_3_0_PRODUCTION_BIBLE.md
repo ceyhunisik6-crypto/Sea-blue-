@@ -1,9 +1,9 @@
 # MİRAS 3.0 — Yaşam, Kariyer ve Nedensel Hikâye Üretim Kitabı
 
 **Durum:** Üretim adayı / oynanabilir mimari dikey dilimi.  
-**Kapsam notu (29 Aralık 2026):** Bu geliştirme dalında 8 ayrı kariyer kimliği, 24 kurum/aile dünyası, 80 ayrıntılı bölüm ve 240 seçim yazılıdır (kariyer başına 10 bölüm). Her kariyerin 40 bölümlük sezonu planlıdır: 80/320 bölüm yazılıdır. İlk yayın paketinin 15 bölüm hedefi için kariyer başına 5 bölüm daha gerekir. Tamamlanmamış içerik tamamlanmış gibi sunulamaz.
+**Kapsam notu (29 Aralık 2026):** Bu geliştirme dalında 8 ayrı kariyer kimliği, 24 kurum/aile dünyası, 120 ayrıntılı bölüm ve 360 seçim yazılıdır (kariyer başına 15 bölüm). Her kariyerin 40 bölümlük sezonu planlıdır: 120/320 bölüm yazılıdır. İlk 15 bölümlük yayın paketinin anlatı içeriği tamamlanmıştır; otomatik test ve Android derleme doğrulaması ayrıca geçmelidir. Tamamlanmamış içerik tamamlanmış gibi sunulamaz.
 
-**Mevcut üretim durumu:** İlk üç bölüm temel içerik dosyasında; 4–5. bölümler `miras3-pack1-additions.js` ve `miras3-pack1-chapter5.js`; 6–7. bölümler `miras3-pack1-chapters6-7.js`; 8–10. bölümler `miras3-pack1-chapters8-10.js` içinde tanımlıdır. Uzun metin genişletmeleri ayrı `*-prose.js` dosyalarında tutulur. Oynanabilir menü girişi şu an on yazılmış bölümü önizleme olarak sunar; bu önizleme 15 bölümlük yayın paketi değildir ve yaşam merkezini açmaz. 15 bölüm yayın kilidi testleri sentetik bölüm kimlikleriyle mekanizma testi yapar; bu test içerik tamamlanmışlığının kanıtı değildir.
+**Mevcut üretim durumu:** İlk üç bölüm temel içerik dosyasında; 4–5. bölümler `miras3-pack1-additions.js` ve `miras3-pack1-chapter5.js`; 6–7. bölümler `miras3-pack1-chapters6-7.js`; 8–10. bölümler `miras3-pack1-chapters8-10.js`; 11–15. bölümler `miras3-pack1-chapters11-15.js` içinde tanımlıdır. Uzun metin genişletmeleri ayrı `*-prose.js` dosyalarında tutulur. Oynanabilir menü girişi 15 bölümlük ilk yayın paketini sunar. 15 bölüm yayın kilidi için sentetik mekanizma testi ile gerçek 15 bölümlük içerik sayımı ayrı ayrı doğrulanır.
 
 ## 1. Ürün vaadi
 
