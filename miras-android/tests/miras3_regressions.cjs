@@ -218,6 +218,7 @@ financeState.hub.unlocked=true;
 financeState.resources.cleanMoney=1200;
 financeState.resources.dirtyMoney=700;
 financeState.hub.finance.bankBalance=800;
+financeState.hub.finance.monthlyIncome=500;
 financeState.resources.debt.sarp={creditorId:'sarp',balance:4000,interestRate:0.06,note:'Sarp avansı'};
 const repayment=H.action(financeState,{id:'repay-sarp-1',type:'debt.pay',creditorId:'sarp',amount:1500,useBank:true});
 assert.equal(repayment.ok,true,'creditor debt can be repaid from clean wallet and bank funds');
