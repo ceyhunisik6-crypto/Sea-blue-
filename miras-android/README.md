@@ -1,18 +1,18 @@
 # Miras 2.0 — Cinematic Career Edition
 
-Miras Kariyer is a standalone, offline-first 2D illustrated career, city and underworld life simulation. It is built as a separate Android package so installing it does not remove the earlier Miras app or overwrite its local saves.
+Miras 2.0 is the major-version development branch for the offline-first illustrated career and life-choice game. It preserves the earlier app package identity so a validated update can replace the current Miras Kariyer installation without changing the older original Miras package.
 
 ## Build and download
 
 The workflow `.github/workflows/miras-career-android.yml` restores the original game payload, applies the uses the versioned career HTML and local scene assets directly, then runs the full simulation and Android package verification. It runs the original legacy-ending tests and the career simulation regression suite before building the Android APK. The workflow verifies the package identity, version, source hashes, included local scene assets, APK archive and Android signature.
 
-After a successful run, use the matching GitHub Release or Actions artifact named `Miras-Kariyer-Android-v1.1-N`, where `N` is the GitHub Actions run number.
+After a successful run, use the matching prerelease or Actions artifact named `Miras-Kariyer-Android-v2.0-N`, where `N` is the GitHub Actions run number. This branch is still a development preview, not a Play Store candidate.
 
 ## Game scope
 
-- Eight career starts, with distinct professional, entrepreneurial, political and underworld paths.
-- 72 main story chapters, with branching choices, campaign consequences and multiple possible endings.
-- A pool of 200 authored mini-events; the game selects events according to age, career, relationships, district influence, faction standing and prior decisions. A single campaign does not play every mini-event.
+- Eight career starting profiles with different initial attributes and role labels.
+- The current game still uses one shared 72-scene story sequence; it is not yet eight fully distinct 72-chapter campaigns.
+- A pool of 200 authored mini-event prompts across ten categories. The current picker does not yet implement the full career/context filtering described in the future design specification; several categories still share answer templates.
 - Eight city districts and six competing power groups/factions.
 - Political council and negotiation scenes, faction relationships, local support, police/legal pressure, territory influence and rivalry systems.
 - Relationships, family, home/property, businesses, career progression, personal setbacks, injuries, investigation and recovery systems.
@@ -26,7 +26,8 @@ After a successful run, use the matching GitHub Release or Actions artifact name
 
 - Application ID: `com.miras.kariyer`
 - Namespace/activity: `com.miras.oyun.M`
-- CI version: `1.1.N` (version code `2000 + N`)
+- CI version: `2.0.N` (version code `2000 + N`)
+- Compile/target SDK: Android 16 / API 36
 - Minimum Android: 6.0 (API 23)
 - The new app is deliberately installed alongside the previous Miras package. It does not automatically import the old app's save file.
 - The current GitHub CI output is debug-signed with the runner's debug certificate. It is suitable for testing, not Play Store production. Do not uninstall the old Miras app to install this one; both packages can coexist. The new package is `com.miras.kariyer`.
@@ -43,6 +44,7 @@ This branch adds two local runtime modules without introducing network dependenc
 - `miras-audio.js`: gesture-unlocked Web Audio layer with scene-specific low-level ambience, procedural footstep foley while actors walk, dialogue/choice cues, rain ambience hooks, mute handling and visibility cleanup.
 - `miras-narrative.js`: stable choice memory, facts/promises/open threads, delayed consequence scheduling, career/skill/stat/relationship/cash conditions and graph validation.
 - The career choice handler now honours explicit `nextSceneIndex` routes rather than always advancing linearly.
+- Android build uses API 36, with AGP 8.10.1 and Gradle 8.11.1 for current Google Play target-API requirements.
 - Android CI checks both modules, executes dedicated regression tests and compares their exact packaged hashes with source.
 
 Important scope boundary: the current 72-scene narrative content has NOT yet been replaced by eight fully authored 72-chapter career campaigns. The new runtime is groundwork for that content migration. The procedural sounds are synthesized effects/ambience, not final recorded Foley or a composed soundtrack. The preview is not a Play Store release candidate until story content, original audio assets, visual polish, monetization setup, accessibility, device testing and store compliance gates are completed.
