@@ -113,12 +113,12 @@ assert.equal(choices,360,'120 authored chapters × 3 meaningful options each');
 for(const routeId of D.ROUTE_IDS){
  const route=D.ROUTES[routeId],legacy={version:2,slot:90,playerName:'Pack One Integration',firstName:'Pack',lastName:'Integration',age:18,career:{path:routeId}};
  const state=E.startCareer(legacy,routeId),chapter11=route.chapters.find(ch=>ch.chapter===11),chapter12=route.chapters.find(ch=>ch.chapter===12);
- const choice=chapter11.choices[0],faction=choice.factionId,loyaltyBefore=Number(state.resources.loyalty[faction])||0;
+ const choice=chapter11.choices[0],faction=choice.factionId,loyaltyBefore=Number(state.resources.loyalty[faction])||0,loyaltyDelta=Number(choice.effects.resources.loyalty[faction])||0;
  assert.equal(choice.pendingConsequences[0].condition.flags[Object.keys(choice.effects.flags)[0]],true,routeId+' delayed consequence condition matches the saved choice flag');
  assert.equal(Object.keys(choice.effects.resources.loyalty).length,1,routeId+' authored choice uses a supported faction loyalty resource');
  const first=E.commitChoice(legacy,chapter11,choice);
  assert.equal(first.ok,true,routeId+' chapter eleven choice commits in the real engine');
- assert.equal(state.resources.loyalty[faction],loyaltyBefore+3,routeId+' chapter eleven choice changes its faction loyalty');
+ assert.equal(state.resources.loyalty[faction],loyaltyBefore+loyaltyDelta,routeId+' chapter eleven choice changes its faction loyalty by its authored value');
  const second=E.commitChoice(legacy,chapter12,chapter12.choices[0]);
  assert.equal(second.ok,true,routeId+' chapter twelve choice commits in the real engine');
  assert.ok((second.fired||[]).some(event=>event.id===choice.id+'__'+choice.id+'_delayed'),routeId+' delayed consequence fires after the authored scene advances');
