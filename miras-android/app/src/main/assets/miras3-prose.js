@@ -102,6 +102,49 @@
   pol03_accuse_publicly:"Açıklaman akşam haberlerinde öne çıkıyor ve siyasi gündem bir anda değişiyor. Elif senden sözünü destekleyen belgeyi göstermeni istiyor; Turan ise kendisine yöneltilen suçlamayı kabul etmiyor. Henüz kesinleşmeyen bilgiyi kamu önünde iddia hâline getirdin. Bu, gündem ve görünürlük kazandırabilir ama kanıt bulunamazsa geri adım atman ve güven kaybını onarman gerekir. İttifak kapısı daraldı; hesap verme dönemi başladı."
  };
  function words(s){return String(s||'').trim().split(/\s+/).filter(Boolean).length}
+
+ const QUALITY_PATCHES={
+  openings:{
+   underworld_03_evin_onundeki_arac:"Cem kapının önündeki araca bakmak için dışarı çıkmayı teklif ediyor, annen ise evin içinde kalıp önce kimin ne bildiğini konuşmak istiyor. Bu iki yaklaşım da korkudan doğuyor, fakat birini seçmen aile içindeki sorumluluğu yeniden dağıtacak. Yarın sabah aynı masaya oturduğunuzda bu gecenin kararı hâlâ aranızda duracak.",
+   law_03_tutanaktaki_tarih:"Dosyanın arkasındaki teslim çizelgesi, tarihin yalnızca bir rakam olmadığını gösteriyor: hangi belgenin ne zaman karşı tarafa ulaştığı, itiraz süresini ve müvekkilin hakkını etkileyebilir. Selin senden sonucu tahmin etmeni değil, eksik halkayı bulmanı istiyor. Bu ayrımı yapabilirsen güven kazanırsın; acele edersen dosyanın güvenilirliğini zedelersin.",
+   athlete_02_soyunma_odasi:"Takımın malzemecisi bile oyuncular arasındaki sessiz gerilimi fark etmiş. Selçuk'un dolabına bırakılan forma numarası değişikliği, onun gözünde yalnızca idari bir ayrıntı değil. Senin tavrın, rekabeti sahada tutup tutamayacağınızı gösterecek. Bir sonraki idmanda pas isteyip istememesi, bugünkü konuşmanın küçük ama somut sonucu olabilir.",
+   athlete_03_ilk_kadro:"Menajerin gönderdiği taslakta maç başı ücret, kadro bonusu ve temsil komisyonu farklı başlıklarda yer alıyor. Sağlık raporundaki belirsizlik çözülmeden yüksek performans primi kabul etmek riskli. Kaan'ın güvenini kazanmak için sabır göstermek de kariyerini beklemeye almak anlamına gelebilir. Kararının hem bugünkü gelirini hem de sonraki pazarlık gücünü etkileyeceğini biliyorsun.",
+   entrepreneur_02_iade:"Fişi saklayıp parti numarasını tedarikçiye gönderirsen cevap hemen gelmeyebilir; müşteri ise dükkândan ayrılmadan çözüm bekliyor. Esra'nın kontrol kaydını incelemek, çalışanını korumakla sorumluluktan kaçmamak arasındaki farkı ortaya çıkarabilir. Bu küçük iade, mahalledeki insanların dükkânına yeniden güvenip güvenmeyeceğini belirleyecek.",
+   entrepreneur_03_vade_defteri:"Banka hesabındaki para ile kasadaki nakdin aynı şey olmadığını artık görüyorsun. Kira günü yaklaşırken satılmayan stok, ödenmemiş fatura ve ev için ayrılmış birikim aynı tabloda karşı karşıya. Nihat'ın teklifini kabul etmek tedariki sürdürebilir; fakat ödeme takvimini gerçekçi kurmazsan gelecek ay daha dar bir alanda karar vereceksin.",
+   corporate_01_ilk_toplanti:"Toplantı bitmeden önce Didem senden rakamların hangi sürümden alındığını yazılı olarak belirtmeni istiyor. Okan kendi notlarını paylaşmaya hazır, ancak önceki raporda yapılan düzeltmenin kimin tarafından girildiği belli değil. Bu ayrıntıyı açıklamak birkaç dakika daha alacak; buna karşılık sonraki denetimde kimin neyi bildiği tartışmasını önleyebilir.",
+   corporate_02_ekip_kredisi:"Sunumun teslim tarihi yaklaşırken Okan'ın notları olmadan son bölüm tamamlanamayacak. Katkı kaydını düzeltmek için yöneticinin onayını almak zorundasın; tek başına değişiklik yaparsan ekip içi güven kadar raporun izlenebilirliği de zarar görebilir. Bu ofiste yapılan iş kadar, emeğin doğru kişiye yazılması da kalıcı bir iz bırakır.",
+   corporate_03_performans_gorusmesi:"Burcu görüşmenin sonunda gelişim hedeflerini yazılı hâle getireceğini söylüyor. Kabul ettiğin her geri bildirim için ölçülebilir bir örnek ve takip tarihi isteyebilirsin. Tüm eleştirileri reddedersen kısa süreli rahatlayacaksın, fakat sonraki değerlendirmede gelişim planın boş kalacak. Bugün kurduğun ilişki, sana hangi projenin emanet edileceğini etkileyebilir.",
+   creator_01_ilk_yayin:"Videonun taslağını yayımlamadan önce dükkân sahibinin kendi sözlerini dinlemek için son bir görüşme ayarlayabilirsin. Bu, paylaşımı bir gün geciktirecek; fakat yanlış bir anıyı kesin bilgi gibi sunma riskini azaltacak. Deniz, izlenme sayısından önce kaynağın iznini ve anlattıklarının bağlamını koruman gerektiğini hatırlatıyor.",
+   creator_02_yorumlar:"Ekrandaki her bildirim yeni bir izleyici getiriyor, fakat aynı hızla yanlış bilgi de yayılıyor. Eski çalışanın adını içeren yorumun ekran görüntüsü başka hesaplarda paylaşılmaya başlamış. Moderasyon kararını verirken hem tartışmanın kanıt değerini hem de kişinin mahremiyetini düşünmelisin. Sonradan yapılacak bir düzeltme, ilk yayılımın izini tamamen silemeyebilir.",
+   creator_03_sponsor_mesaji:"Sözleşmede teslim edilecek içerik sayısı, ürünün test süresi ve ödeme tarihi ayrı ayrı yazılmış. Ajansın acele etmesi anlaşmanın kötü olduğu anlamına gelmiyor, fakat doğrulamadığın bir özelliği vaat etmeni de gerektirmiyor. Bu ilk iş birliği, sonraki markaların senden hangi şartları bekleyeceğini belirleyecek.",
+   politics_02_komisyon_gundemi:"Komisyon kâtibi, talebin tutanağa girmesi için hangi belgenin eksik olduğunu açıkça yazmanı istiyor. Turan gündemin dağılmasından, Elif ise sorunun bir kez daha ertelenmesinden çekiniyor. Bir sonraki toplantıda aynı masaya döndüğünüzde bugünkü tutanak kimin sözünü tuttuğunu gösterecek. Kamuya verilen söz artık kişisel bir hatıradan ibaret değil.",
+   politics_03_basina_aciklama:"Basın açıklamasından sonra muhabirler yalnızca ne söylediğini değil, hangi belgeyi ne zaman yayımlayacağını da soracak. Turan kendi grubunun itibarını, Elif denetimin bağımsızlığını savunuyor. Yanıtın bir tarafı memnun etmeyebilir; önemli olan, daha sonra açıklayamayacağın bir iddiayı bugünden üstlenmemek ve verdiğin takvimi takip etmektir."
+  },
+  outcomes:{
+   athlete02_support_role:"Selçuk bunu unutmayacak; ama güveni korumak için sonraki idmanda sözünü davranışınla doğrulaman gerekecek. Takım içindeki yerin hâlâ garanti değil.",
+   athlete03_reject_agent_pressure:"Arda görüşmeyi soğuk bitiriyor. Bu kez komisyon pazarlığından çok, kulüpteki gerçek rolünü ve sakatlık riskini netleştirmen gerekecek.",
+   corp01_use_previous_report:"Didem eski sürümün neden kullanıldığını soruyor. Kaynak zincirini açıklamazsan raporun güvenilirliği senin sorumluluğuna dönecek.",
+   corp02_credit_team:"Okan katkısının kayda geçmesini olumlu karşılıyor. Bir sonraki teslimde senden aynı açıklığı bekleyecek; ekip güveni küçük bir adım kazandı.",
+   corp02_take_ownership:"Sunumun sorumluluğunu aldın, fakat ekibin emeğini görünür kılmadın. Okan sonraki işte desteğini sınırlayabilir; yönetici de sonucu yakından izleyecek.",
+   corp02_ask_manager_to_resolve:"Didem araya giriyor, ancak bu durum sorunu senin yerine çözmüyor. Katkı dağılımını sonraki toplantıda açıkça ortaya koyman gerekecek.",
+   corp03_accept_feedback:"Burcu hedefleri dosyana ekliyor. Bir sonraki değerlendirmede ilerlemeni somut örneklerle göstermen bekleniyor; sözlü kabul artık takip edilebilir bir plana dönüştü.",
+   corp03_reject_all_feedback:"Görüşme erken bitiyor. Didem sana yeni proje vermeden önce ekip geri bildirimini yeniden değerlendirecek; terfi konuşması şimdilik ertelendi.",
+   creator02_moderate_and_verify:"Eda moderasyon kararını destekliyor. Kaynağı doğrulayana kadar iddiayı manşete taşımayacaksın; takipçilerin ise neden beklediğini açıklaman gerekecek.",
+   creator02_pin_controversy:"Yorum sabit kalınca erişim artıyor, fakat adı geçen kişi senden kaldırma talep ediyor. Şimdi düzeltme ve mahremiyet sorumluluğu büyüdü.",
+   creator02_close_comments:"Deniz yorumları yeniden açmadan önce açık kurallar yazmanı öneriyor. Etkileşim düşebilir; buna karşılık kanalında kişisel bilgi yayılmasını sınırlayabileceksin.",
+   creator03_reject_sponsor:"Mert başka bir içerik üreticisiyle görüşeceğini bildiriyor. Gelir fırsatı kayboldu, ancak kanalın üzerinde söz sahibi olmayı ve doğruluk çizgini korudun.",
+   pol01_collect_needs_first:"Turan talep listesini komisyon dosyasına ekliyor. Artık senden yalnızca destek değil, mahalle sakinlerine geri bildirim verecek bir takvim de bekleniyor.",
+   pol02_request_audit:"Denetim talebi tutanağa girdi. Belgeler gelene kadar iddianı kesinleştirmeyeceksin; komisyon üyeleri sonraki toplantıda senden ilerleme raporu isteyecek.",
+   pol02_defend_group_first:"Turan seni bilgi akışına dahil ediyor, fakat Elif kayıtların bağımsız incelenmesi için baskıyı sürdürüyor. Bu desteğin karşılığında şeffaf kalmalısın.",
+   pol02_ignore_question:"Elif soruyu tutanağa geçirtti. Gündem ilerledi, ancak belge eksikliği kapanmadı; sonraki oturumda bu konuyu yeniden açıklaman gerekecek.",
+   pol03_commit_to_publish_records:"Yayımlama sözü artık takvimli bir kamu taahhüdü. Belgeleri hazırlamazsan eleştiri yalnızca gruba değil, doğrudan senin güvenilirliğine yönelecek.",
+   pol03_no_comment_until_review:"Basın şimdilik net yanıt alamadı. İnceleme tamamlandığında ilk açıklamanla sonuç arasındaki tutarlılığı göstermek zorunda kalacaksın.",
+   pol03_accuse_publicly:"Turan resmî cevap hazırlıyor. İddianı destekleyecek kayıt bulamazsan kamu önünde düzeltme yapmak ve ittifak kaybını göze almak zorundasın."
+  }
+ };
+ Object.entries(QUALITY_PATCHES.openings).forEach(([id,extra])=>{if(OPENINGS[id])OPENINGS[id]+=" "+extra;});
+ Object.entries(QUALITY_PATCHES.outcomes).forEach(([id,extra])=>{if(OUTCOMES[id])OUTCOMES[id]+=" "+extra;});
+
  const missing=[];
  Object.keys(OPENINGS).forEach(id=>{
   let found=false;
