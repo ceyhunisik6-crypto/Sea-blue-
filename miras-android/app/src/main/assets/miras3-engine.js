@@ -104,12 +104,29 @@
   const errors=[];
   const worlds=root.MirasWorld.validatePackets();errors.push(...worlds.errors);
   const content=root.Miras3Content.validate();errors.push(...content.errors);
+  const sprites=new Set(['ben','mentor','partner','rival','police','ally','mother']),choiceIds=new Set(),eventIds=new Set();
   root.Miras3Content.ROUTE_IDS.forEach(id=>{
    const route=root.Miras3Content.ROUTES[id];
    route.worldIds.forEach(w=>{if(!root.MirasWorld.byId[w])errors.push(id+': unknown world packet '+w)});
+   Object.entries(route.cast||{}).forEach(([key,person])=>{if(!sprites.has(person.sprite))errors.push(id+': unknown sprite '+key+'/'+person.sprite)});
    route.chapters.forEach(ch=>{
     if(ch.chapter<1||ch.chapter>40)errors.push(ch.id+': chapter outside 1..40');
     if(ch.turns.some(t=>!route.cast[t.speaker]))errors.push(ch.id+': undefined speaker');
+    (ch.cast||[]).forEach(key=>{if(!route.cast[key])errors.push(ch.id+': undefined cast key '+key)});
+    ch.choices.forEach(choice=>{
+     if(choiceIds.has(choice.id))errors.push('duplicate global choice id '+choice.id);choiceIds.add(choice.id);
+     (choice.pendingConsequences||[]).forEach(item=>{
+      if(eventIds.has(item.event.sceneId))errors.push('duplicate delayed event scene id '+item.event.sceneId);eventIds.add(item.event.sceneId);
+      const eventCast=new Set(item.event.cast||[]);
+      (item.event.cast||[]).forEach(key=>{if(!route.cast[key])errors.push(item.event.sceneId+': undefined event cast '+key)});
+      (item.event.turns||[]).forEach(turn=>{
+       if(!eventCast.has(turn.speaker))errors.push(item.event.sceneId+': turn speaker not listed in event cast: '+turn.speaker);
+       if(!route.cast[turn.speaker])errors.push(item.event.sceneId+': undefined event speaker '+turn.speaker);
+       if(!turn.emotion||!turn.line)errors.push(item.event.sceneId+': incomplete event turn');
+      });
+      if(item.event.env&&!root.Miras3Content.ENVIRONMENTS.includes(item.event.env))errors.push(item.event.sceneId+': undefined event environment '+item.event.env);
+     });
+    });
    });
   });
   return {ok:errors.length===0,errors,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
