@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         // Separate app identity keeps the previously installed Miras and its saves intact.
-        applicationId 'com.miras.kariyer'
+        applicationId 'com.miras.kariyer.preview'
         minSdk 23
         targetSdk 36
         versionCode 2000 + ciRunNumber
