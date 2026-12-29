@@ -121,7 +121,7 @@ for(const routeId of D.ROUTE_IDS){
  assert.equal(state.resources.loyalty[faction],loyaltyBefore+3,routeId+' chapter eleven choice changes its faction loyalty');
  const second=E.commitChoice(legacy,chapter12,chapter12.choices[0]);
  assert.equal(second.ok,true,routeId+' chapter twelve choice commits in the real engine');
- assert.ok((second.fired||[]).some(event=>event.id===choice.id+'_delayed'),routeId+' delayed consequence fires after the authored scene advances');
+ assert.ok((second.fired||[]).some(event=>event.id===choice.id+'__'+choice.id+'_delayed'),routeId+' delayed consequence fires after the authored scene advances');
 }
 
 
