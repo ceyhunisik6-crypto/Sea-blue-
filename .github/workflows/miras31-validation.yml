@@ -105,6 +105,10 @@ jobs:
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/miras31-badging.txt
           grep -F "package: name='com.miras.kariyer.preview'" /tmp/miras31-badging.txt
+          EXPECTED_VERSION_CODE=$((3100 + GITHUB_RUN_NUMBER))
+          grep -F "versionCode='$EXPECTED_VERSION_CODE'" /tmp/miras31-badging.txt
+          grep -F "versionName='3.1.$GITHUB_RUN_NUMBER'" /tmp/miras31-badging.txt
+          grep -F "application-label:'Miras 3.1 Integration Test'" /tmp/miras31-badging.txt
           for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js; do
             unzip -l "$APK" "assets/$module" | grep -F "assets/$module"
           done
