@@ -22,10 +22,9 @@
   base.consequenceHistory=[];
   base.sceneHistory=[];
   base.hub=root.MirasHub.create({displayName:base.profile.displayName,profession:route.name},0);
-  base.hub.family.members=[
-   {id:'mother',name:route.cast.mother?route.cast.mother.name:route.cast.anne?route.cast.anne.name:'Anne',relation:55,health:90,trust:55,notes:[]},
-   {id:'sibling',name:route.cast.cem?route.cast.cem.name:route.cast.baran?route.cast.baran.name:'Yakın arkadaş',relation:48,health:95,trust:48,notes:[]}
-  ];
+  const household=route.household||{family:[],friends:[]};
+  base.hub.family.members=(household.family||[]).map(person=>({id:person.id,name:route.cast[person.castKey]?route.cast[person.castKey].name:'Bilinmeyen aile üyesi',role:person.role||'family',relation:person.relation||50,health:90,trust:person.trust||50,notes:[]}));
+  base.hub.family.friends=(household.friends||[]).map(person=>({id:person.id,name:route.cast[person.castKey]?route.cast[person.castKey].name:'Bilinmeyen yakın',role:person.role||'friend',relation:person.relation||50,trust:person.trust||50,notes:[]}));
   base.hub.phone.contacts=Object.keys(route.cast).filter(k=>k!=='player').map(k=>({id:k,name:route.cast[k].name,relationship:50,careerRole:careerId}));
   base.hub.social.handle='@'+String(legacyState.firstName||'yenihayat').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9_]/g,'')+'_miras';
   base.contentStatus=route.contentStatus;
@@ -115,6 +114,8 @@
    const route=root.Miras3Content.ROUTES[id];
    route.worldIds.forEach(w=>{if(!root.MirasWorld.byId[w])errors.push(id+': unknown world packet '+w)});
    Object.entries(route.cast||{}).forEach(([key,person])=>{if(!sprites.has(person.sprite))errors.push(id+': unknown sprite '+key+'/'+person.sprite)});
+   if(!route.household||!Array.isArray(route.household.family)||!route.household.family.length)errors.push(id+': missing route household');
+   (route.household&&route.household.family||[]).concat(route.household&&route.household.friends||[]).forEach(person=>{if(!route.cast[person.castKey])errors.push(id+': household references undefined cast '+person.castKey)});
    route.chapters.forEach(ch=>{
     if(ch.chapter<1||ch.chapter>40)errors.push(ch.id+': chapter outside 1..40');
     if(ch.turns.some(t=>!route.cast[t.speaker]))errors.push(ch.id+': undefined speaker');
