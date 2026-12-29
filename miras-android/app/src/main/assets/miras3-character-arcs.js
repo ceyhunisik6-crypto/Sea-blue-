@@ -75,6 +75,7 @@
   c.profiles=c.profiles||{};
   c.arcHistory=Array.isArray(c.arcHistory)?c.arcHistory:[];
   c.arcEndings=c.arcEndings||{};
+  c.arcEndingHistory=Array.isArray(c.arcEndingHistory)?c.arcEndingHistory:[];
   c.relationships=c.relationships||{};
   Object.keys(route.cast||{}).forEach(id=>{
    if(id==='player')return;
@@ -141,6 +142,7 @@
   if(!chars)return {ok:false,affectedCharacters:[],characterArcs:[]};
   const fx=choice&&choice.storyEffect||{},kind=classify(choice),updates=[];
   const appliedId=scene.id+'::'+choice.id;
+  if(Number(scene.chapter)%15===1)chars.lastPackEndings=null;
   if(chars.arcHistory.some(x=>x.id===appliedId))return {ok:true,duplicate:true,affectedCharacters:[],characterArcs:[]};
   const impacts=fx.characterImpacts||[];
   impacts.forEach(impact=>{
@@ -194,7 +196,11 @@
   const chars=ensure(m,route),results=[];
   Object.keys(chars.profiles).forEach(id=>{
    const p=chars.profiles[id],result=outcomeFor(p);
-   chars.arcEndings[id]={...clone(result),scope:'pack',episode:Number(m.episode&&m.episode.number)||1,chapter:15};
+   const episode=Number(m.episode&&m.episode.number)||1,pack=Number(m.release&&m.release.currentPack)||1;
+   const endingRecord={...clone(result),scope:'pack',episode,pack,chapter:15};
+   chars.arcEndings[id]=endingRecord;
+   const recordId='episode_'+episode+'_pack_'+pack+'_'+id+'_'+result.id;
+   if(!chars.arcEndingHistory.some(x=>x.id===recordId))chars.arcEndingHistory.push({id:recordId,...clone(endingRecord)});
    p.endingId=result.id;results.push(result);
   });
   chars.lastPackEndings=results;
