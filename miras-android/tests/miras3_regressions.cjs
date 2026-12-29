@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-integration.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
@@ -17,6 +17,9 @@ const {MirasWorld:W,MirasConsequences:C,MirasHub:H,Miras3Content:D,Miras3Prose:P
 assert.ok(W&&C&&H&&D&&P&&E,'All 3.0 modules are linked in dependency order');
 assert.ok(window.Miras3UI&&typeof window.Miras3UI.renderScene==='function','Miras 3.0 preview UI module is loaded');
 assert.ok(window.Miras3LifeHub&&typeof window.Miras3LifeHub.render==='function','Miras 3.0 persistent life hub UI module is loaded');
+assert.ok(window.Miras3Contracts&&window.Miras3Economy&&window.Miras3StoryGraph&&window.Miras3SaveAdapter&&window.Miras3Integration,'Miras 3.1 runtime modules are loaded before the engine');
+assert.equal(window.Miras3Integration.validate().ok,true,'Miras 3.1 authored character pack, world contract and graph references validate');
+assert.equal(window.Miras3Integration.validate().authoredScenes,40,'all eight careers have five hand-authored chapter 11–15 dialogue scenes');
 
 const gameHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const uiScriptOrder=['miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-engine.js'];
