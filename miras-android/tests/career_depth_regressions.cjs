@@ -42,7 +42,7 @@ s=api.initialCareerState(1,'Test','Player','politics','wealthy','male');api.setS
 s=api.initialCareerState(1,'Test','Player','underworld','middle','male');api.setState(s);api.applyCareerEffects({effects:{money:3000,law:{heat:42},flags:{bribeAccepted:true}}});assert.ok(api.getState().law.heat>=42);assert.ok(api.getState().flags.bribeAccepted);api.applyCareerEffects({effects:{law:{heat:50},life:{health:-18},flags:{streetFight:true}}});assert.ok(api.getState().law.investigation);assert.ok(api.getState().life.health<100);
 assert.equal(api.CAREER_STORY.at(-1).age,45);assert.equal(typeof api.calculateCareerEnding,'function');
 assert.match(html,/function renderCareerSceneCore\(/);assert.match(html,/function renderCareerMiniEvent\(/);assert.match(html,/function renderCityManagement\(/);assert.match(html,/function renderPowerCouncil\(/);assert.match(html,/function renderPropertyManagement\(/);assert.match(html,/sprite-leg-front/);assert.match(html,/actor-walk-arrive/);
-const wordCount=v=>(String(v||'').match(/[\\p{L}\\p{N}’'-]+/gu)||[]).length;
+const wordCount=v=>(String(v||'').match(/[\p{L}\p{N}’'-]+/gu)||[]).length;
 const chapterWords=api.CAREER_STORY.map(scene=>wordCount(typeof scene.text==='function'?scene.text(sampleState):scene.text));
 const choiceSignatures=api.CAREER_STORY.map(scene=>scene.choices.map(c=>String(c.title||'').trim().toLowerCase()).join(' | '));
 const repeatedChoiceSets=choiceSignatures.length-new Set(choiceSignatures).size;
