@@ -4,7 +4,7 @@ Miras Kariyer is a standalone, offline-first 2D illustrated career, city and und
 
 ## Build and download
 
-The workflow `.github/workflows/miras-android.yml` restores the original game payload, applies the existing compatibility fixes, then applies the new career and city simulation layers. It runs the original legacy-ending tests and the career simulation regression suite before building the Android APK. The workflow verifies the package identity, version, source hashes, included local scene assets, APK archive and Android signature.
+The workflow `.github/workflows/miras-career-android.yml` restores the original game payload, applies the uses the versioned career HTML and local scene assets directly, then runs the full simulation and Android package verification. It runs the original legacy-ending tests and the career simulation regression suite before building the Android APK. The workflow verifies the package identity, version, source hashes, included local scene assets, APK archive and Android signature.
 
 After a successful run, use the matching GitHub Release or Actions artifact named `Miras-Kariyer-Android-v1.1-N`, where `N` is the GitHub Actions run number.
 
@@ -29,7 +29,7 @@ After a successful run, use the matching GitHub Release or Actions artifact name
 - CI version: `1.1.N` (version code `1100 + N`)
 - Minimum Android: 6.0 (API 23)
 - The new app is deliberately installed alongside the previous Miras package. It does not automatically import the old app's save file.
-- The current GitHub CI output is debug-signed with the runner's debug certificate. It is suitable for testing, not Play Store production. Do not uninstall the old Miras app to install this one; both packages can coexist.
+- The current GitHub CI output is debug-signed with the runner's debug certificate. It is suitable for testing, not Play Store production. Do not uninstall the old Miras app to install this one; both packages can coexist. The new package is `com.miras.kariyer`.
 - CI checks automated game rules and APK integrity. It does not substitute for a final physical-device test across different Android phones, GPU drivers, screen sizes and lifecycle conditions.
 
 ## Quality gates
