@@ -221,7 +221,7 @@
   const chars=ensure(m,route);if(!chars)return [];
   return (scene.cast||[]).filter(id=>id!=='player'&&chars.profiles[id]).map(id=>{
    const p=chars.profiles[id];
-   return {id,name:p.name,role:p.role,goal:p.goal,question:p.question,trust:Math.round(p.trust),stance:p.stance,secretRevealed:!!p.secretRevealed};
+   return {id,name:p.name,role:p.role,goal:p.goal,question:p.question,trust:Math.round(p.trust),stance:p.stance,secretRevealed:!!p.secretRevealed,secret:p.secretRevealed?p.secret:null};
   });
  }
  function sceneTurns(m,route,scene){
