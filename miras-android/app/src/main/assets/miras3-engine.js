@@ -130,6 +130,7 @@
   const content=root.Miras3Content.validate();errors.push(...content.errors);if(content.lineConflicts&&content.lineConflicts.length)errors.push(...content.lineConflicts);
   if(root.Miras3Prose){const prose=root.Miras3Prose.validate();errors.push(...prose.errors)}else errors.push('missing Miras3Prose long-form pack');
   if(root.Miras3Integration){const narrative=root.Miras3Integration.validate();errors.push(...narrative.errors)}else errors.push('missing Miras3Integration');
+  if(root.Miras3WorldPacketContract){const packetAudit=root.Miras3WorldPacketContract.validate();errors.push(...packetAudit.errors)}else errors.push('missing Miras3WorldPacketContract');
   if(root.Miras3Economy){const sample=root.Miras3Content.ROUTES[root.Miras3Content.ROUTE_IDS[0]];if(sample){const probe=root.MirasWorld.createState(sample.id,0);probe.hub=root.MirasHub.create({},0);root.Miras3Economy.ensure(probe);const audit=root.Miras3Economy.validate(probe);errors.push(...audit.errors)}}
   const warnings=[];
   const sprites=new Set(['ben','mentor','partner','rival','police','ally','mother']),choiceIds=new Set(),eventIds=new Set();
