@@ -55,7 +55,8 @@
   if(root.MirasConsequences){const audit=root.MirasConsequences.validateChoice(choice);if(audit.length)throw new Error(audit.join('; '))}
   const effect=choice.effects||{};
   if(effect.resources)root.MirasWorld.applyEffects(m,effect.resources,'choice:'+choice.id);
-  Object.assign(m.flags,clone(effect.flags||{}));
+  Object.assign(m.flags,clone(effect.flags||effect.resources&&effect.resources.flags||{}));
+  if(effect.resources&&effect.resources.relationships){m.relationships=m.relationships||{};Object.keys(effect.resources.relationships).forEach(k=>m.relationships[k]=Math.max(0,Math.min(100,(Number(m.relationships[k])||50)+Number(effect.resources.relationships[k]||0))))}
   Object.keys(effect.relationships||{}).forEach(k=>m.relationships[k]=Math.max(0,Math.min(100,(Number(m.relationships[k])||50)+Number(effect.relationships[k]||0))));
   if(choice.exitSeal)root.MirasWorld.applyDoorChanges(m,choice.exitSeal);
   recordMemory(m,scene,choice);
