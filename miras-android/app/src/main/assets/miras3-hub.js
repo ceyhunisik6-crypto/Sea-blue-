@@ -91,12 +91,12 @@
    log.symbol=symbol;log.shares=amount;log.price=price;log.proceeds=proceeds;
   }else if(kind==='home.purchase'){
    if(h.assets.home)return fail('Zaten kayıtlı bir ana konutun var.');
-   if(amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Konut için yeterli temiz varlık bulunmuyor.');
-   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
+   if(amount<=0||Math.max(0,num(r.cleanMoney))+h.finance.bankBalance<amount)return fail('Konut için yeterli temiz varlık bulunmuyor.');
+   const fromWallet=Math.min(Math.max(0,num(r.cleanMoney)),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
    h.assets.home={id:action.assetId||'home_'+h.period,name:action.name||'Yeni ev',marketValue:amount,quality:action.quality||'standart',familyCapacity:action.familyCapacity||3};
   }else if(kind==='property.purchase'){
-   if(amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Mülk alımı için yeterli temiz varlık bulunmuyor.');
-   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
+   if(amount<=0||Math.max(0,num(r.cleanMoney))+h.finance.bankBalance<amount)return fail('Mülk alımı için yeterli temiz varlık bulunmuyor.');
+   const fromWallet=Math.min(Math.max(0,num(r.cleanMoney)),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
    h.assets.properties.push({id:action.assetId||'property_'+(h.assets.properties.length+1),name:action.name||'Yatırım mülkü',marketValue:amount,rent:Math.round(amount*.003)});
   }else if(kind==='family.gift'){
    const person=h.family.members.find(x=>x.id===action.personId);
@@ -114,13 +114,13 @@
    const contact=String(action.contactId||''),text=String(action.text||'').trim();if(!contact||!text)return fail('Mesaj için kişi ve metin gerekli.');
    h.phone.messages.push({id:'msg_'+(h.phone.messages.length+1),contactId:contact,text,period:h.period,direction:'outgoing',read:true});
   }else if(kind==='phone.upgrade'){
-   const model=String(action.model||'').trim();if(!model||amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Telefon modeli veya ödeme tutarı geçersiz.');
-   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;h.phone.model=model;
+   const model=String(action.model||'').trim();if(!model||amount<=0||Math.max(0,num(r.cleanMoney))+h.finance.bankBalance<amount)return fail('Telefon modeli veya ödeme tutarı geçersiz.');
+   const fromWallet=Math.min(Math.max(0,num(r.cleanMoney)),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;h.phone.model=model;
   }else if(kind==='family.partner'){
    h.family.partner={id:action.partnerId||'partner',name:action.name||'Partner',relationship:clamp(action.relationship||50,0,100),status:'together'};
   }else if(kind==='career.training'){
-   if(amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Eğitim için yeterli temiz para yok.');
-   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
+   if(amount<=0||Math.max(0,num(r.cleanMoney))+h.finance.bankBalance<amount)return fail('Eğitim için yeterli temiz para yok.');
+   const fromWallet=Math.min(Math.max(0,num(r.cleanMoney)),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
    m.skills=m.skills||{};const skill=String(action.skill||m.careerId);m.skills[skill]=clamp(num(m.skills[skill])+num(action.points||3),0,100);
   }else return fail('Desteklenmeyen yaşam merkezi işlemi: '+kind);
   h.lastHubActionIds.push(id);if(h.lastHubActionIds.length>500)h.lastHubActionIds.shift();
