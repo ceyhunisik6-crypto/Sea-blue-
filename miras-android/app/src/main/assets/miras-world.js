@@ -7,7 +7,7 @@
  const PACKETS=[
   {id:'law_chambers',careerId:'law',factionId:'baro_buro',factionRole:'ally',
    lexicon:{statusMarkers:['dosya sorumlusu','stajyer','kıdemli ortak','baro sicili'],threatForms:['Süreyi kaçırırsanız müvekkilin hakkını geri getiremeyiz.','Bu yazışma dosyaya girerse açıklamak zorunda kalırsınız.'],excusePatterns:['Müvekkil henüz bütün belgeleri teslim etmedi.','Bu aşamada varsayım değil, kayıt konuşmalı.'],praisePatterns:['Usulü atlamadan sonuca gittin.','Karşı tarafın iddiasını belgeyle çürüttün.'],betrayalCost:['Müvekkil güveni','meslektaş dayanışması','mesleki itibar']},
-   entryTrigger:{anyFlags:['law_student_enrolled','law_internship_started'],requiredStains:[],minimumDebt:0,requiredSceneIds:['law_01_adliye_koridoru']},
+   entryTrigger:{anyFlags:['law_student_enrolled','law_internship_started'],requiredStains:[],minimumDebt:0,requiredSceneIds:['law_01_tercih_son_satiri']},
    pastEcho:[{id:'law_first_client_echo',when:{flags:{clientPromisedConfidentiality:true}},turn:{speaker:'avukat_selin',emotion:'guarded',line:'Geçen görüşmede verdiğin gizlilik sözünü hatırlıyorum. Bu dosyada ağzından çıkacak her kelimeyi tart.'}}],exitSeal:{opens:['law:independent_casework'],seals:[]}},
   {id:'law_opposing_counsel',careerId:'law',factionId:'karsi_taraf_burosu',factionRole:'target',
    lexicon:{statusMarkers:['karşı vekil','uzlaşma yetkilisi','bilirkişi','tanık'],threatForms:['Bu çelişki duruşmada önünüze konacak.','Müvekkilinizin beyanı kendi belgesiyle uyuşmuyor.'],excusePatterns:['Belgenin aslı henüz incelenmedi.','Tanığın hatırladığı tarih kesin değil.'],praisePatterns:['İddianızı ilk kez somutlaştırdınız.','Bu kez dosyayı dikkatli okumuşsunuz.'],betrayalCost:['uzlaşma ihtimali','tanık güveni','duruşma pozisyonu']},
