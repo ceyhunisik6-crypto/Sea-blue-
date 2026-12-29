@@ -383,12 +383,13 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  assert.equal(result.paid,100);
  assert.equal(result.arrears,100);
  assert.equal(economy.liabilities.arrears['routine-arrear-ledger_arrears'].balance,100,'unpaid routine amount is represented in liabilities');
- const arrearKey='routine-arrear-ledger_arrears',arrear=economy.liabilities.arrears[arrearKey],netWorthWithArrear=Eco.netWorth(state);
+ const arrearKey='routine-arrear-ledger_arrears',arrear=economy.liabilities.arrears[arrearKey],operationalArrears=economy.arrears.slice(),netWorthWithArrear=Eco.netWorth(state);
  delete economy.liabilities.arrears[arrearKey];
+ economy.arrears=[];
  const netWorthWithoutArrear=Eco.netWorth(state);
- console.log('ARREAR_NET_WORTH_DEBUG',JSON.stringify({netWorthWithArrear,netWorthWithoutArrear,arrear,arrears:economy.liabilities.arrears,debts:economy.liabilities.debts,liquidCash:economy.liquidCash,bankBalance:economy.bankBalance,vaultReserve:economy.vaultReserve,economyKeys:Object.keys(economy)}));
  economy.liabilities.arrears[arrearKey]=arrear;
- assert.equal(netWorthWithoutArrear-netWorthWithArrear,100,'net worth subtracts the recorded unpaid routine liability');
+ economy.arrears=operationalArrears;
+ assert.equal(netWorthWithoutArrear-netWorthWithArrear,100,'net worth subtracts the mirrored unpaid routine liability once, not zero or twice');
 }
 
 console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
