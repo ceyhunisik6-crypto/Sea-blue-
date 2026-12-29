@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-engine.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-prose.js','miras3-engine.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
@@ -13,8 +13,11 @@ for(const name of names){
  assert.ok(fs.existsSync(file),'Missing Miras 3 module '+file);
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:name,timeout:10000});
 }
-const {MirasWorld:W,MirasConsequences:C,MirasHub:H,Miras3Content:D,Miras3:E}=window;
-assert.ok(W&&C&&H&&D&&E,'All 3.0 modules are linked in dependency order');
+const {MirasWorld:W,MirasConsequences:C,MirasHub:H,Miras3Content:D,Miras3Prose:P,Miras3:E}=window;
+assert.ok(W&&C&&H&&D&&P&&E,'All 3.0 modules are linked in dependency order');
+assert.equal(P.validate().ok,true,JSON.stringify(P.validate().errors));
+assert.equal(P.validate().openingExpansions,24);
+assert.equal(P.validate().outcomeExpansions,72);
 const audit=E.validate();
 if(!audit.ok)console.error('MIRAS 3.0 CONTENT VALIDATION',JSON.stringify(audit,null,2));
 assert.equal(audit.ok,true,'world and content validators must pass');
@@ -37,6 +40,7 @@ for(const id of D.ROUTE_IDS){
  assert.equal(route.episodeArcs.length,5);
  for(const ch of route.chapters){
   assert.ok(knownEnv.has(ch.env),ch.id+' environment exists');
+  assert.ok(P.words(ch.opening)>=180,ch.id+' long-form opening meets 180-word floor');
   for(const key of ch.cast)assert.ok(route.cast[key],ch.id+' references declared cast '+key);
   for(const [key,meta] of Object.entries(route.cast))assert.ok(knownSprites.has(meta.sprite),id+' uses registered sprite '+key);
   for(const turn of ch.turns){
@@ -49,6 +53,7 @@ for(const id of D.ROUTE_IDS){
   assert.ok(ch.choices.length>=2&&ch.choices.length<=4);
   for(const choice of ch.choices){
    choices++;
+   assert.ok(P.words(choice.outcome)>=75,choice.id+' distinct outcome meets 75-word floor');
    assert.equal(C.validateChoice(choice).length,0,ch.id+'/'+choice.id+' causal trace is valid');
    assert.ok(choice.pendingConsequences.length||choice.exitSeal.opens.length||choice.exitSeal.seals.length);
    assert.ok(choice.worldPacketId&&W.byId[choice.worldPacketId],choice.id+' is linked to a world packet');
