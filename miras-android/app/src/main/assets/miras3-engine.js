@@ -76,6 +76,7 @@
   m.episode.chapterNo=Math.min(40,m.episode.completedChapterIds.length+1);
   m.lastChoice={id:choice.id,sceneId:scene.id,outcome:choice.outcome,atAdvance:m.timeline.sceneAdvances};
   m.history=m.history||[];m.history.push({sceneId:scene.id,choiceId:choice.id,title:choice.title,outcome:choice.outcome,episode:m.episode.number});
+  if(choice.worldPacketId){m.activeWorldId=choice.worldPacketId;m.activeFactionId=choice.factionId||null;m.choiceWorldHistory=m.choiceWorldHistory||[];m.choiceWorldHistory.push({choiceId:choice.id,worldPacketId:choice.worldPacketId,factionId:choice.factionId||null,sceneId:scene.id})}
   const echoes=[];
   (m.routeWorldIds||[]).forEach(id=>{
    const lines=root.MirasWorld.collectEchoes(m,id);
@@ -83,7 +84,7 @@
   });
   let episodeResult=null;
   if(m.episode.completedChapterIds.length>=m.episode.expectedChapters)episodeResult=root.MirasHub.completeEpisode(m,m.episode.expectedChapters);
-  return {ok:true,queued,fired,echoes,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
+  return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
  }
  function visibleTurns(m,scene){
   return (scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
@@ -114,6 +115,9 @@
     if(ch.turns.some(t=>!route.cast[t.speaker]))errors.push(ch.id+': undefined speaker');
     (ch.cast||[]).forEach(key=>{if(!route.cast[key])errors.push(ch.id+': undefined cast key '+key)});
     ch.choices.forEach(choice=>{
+     if(!choice.worldPacketId||!root.MirasWorld.byId[choice.worldPacketId])errors.push(ch.id+'/'+choice.id+': missing or unknown worldPacketId');
+     else if(root.MirasWorld.byId[choice.worldPacketId].careerId!==id)errors.push(ch.id+'/'+choice.id+': world packet belongs to another career');
+     if(choice.factionId&&root.MirasWorld.byId[choice.worldPacketId]&&choice.factionId!==root.MirasWorld.byId[choice.worldPacketId].factionId)errors.push(ch.id+'/'+choice.id+': factionId does not match world packet');
      if(choiceIds.has(choice.id))errors.push('duplicate global choice id '+choice.id);choiceIds.add(choice.id);
      (choice.pendingConsequences||[]).forEach(item=>{
       if(eventIds.has(item.event.sceneId))errors.push('duplicate delayed event scene id '+item.event.sceneId);eventIds.add(item.event.sceneId);
