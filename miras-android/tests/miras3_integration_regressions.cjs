@@ -30,11 +30,14 @@ assert.equal(audit.ok,true,'all chapter 11–15 authored turns, world contracts 
 assert.equal(audit.authoredScenes,40,'eight careers each have five authored character scenes');
 assert.equal(audit.personalizedScenes,120,'all 120 scenes have a unique character-owned question and continuity card');
 assert.equal(audit.personalizedChoices,360,'all 360 choices persist a unique story branch trace');
-const questionIds=new Set(),branchIds=new Set();
+const questionIds=new Set(),questionTexts=new Set(),branchIds=new Set();
 for(const routeId of D.ROUTE_IDS){
  const route=D.ROUTES[routeId];
  for(const scene of route.chapters){
   assert.ok(scene.question&&scene.questionId&&scene.questionOwner,scene.id+' exposes a character-owned central question');
+  const questionText=scene.question.trim().toLocaleLowerCase('tr-TR');
+  assert.ok(!questionTexts.has(questionText),'every scene asks a distinct question: '+scene.id);
+  questionTexts.add(questionText);
   assert.ok(route.cast[scene.questionOwner],scene.id+' question owner belongs to the career cast');
   assert.ok(scene.continuity&&scene.continuity.returningNames,scene.id+' has a continuity card');
   assert.ok(!questionIds.has(scene.questionId),'scene question IDs are globally unique: '+scene.questionId);
@@ -49,6 +52,7 @@ for(const routeId of D.ROUTE_IDS){
  }
 }
 assert.equal(questionIds.size,120);
+assert.equal(questionTexts.size,120,'all 120 career questions are textually distinct');
 assert.equal(branchIds.size,360);
 
 const allLines=new Set();
