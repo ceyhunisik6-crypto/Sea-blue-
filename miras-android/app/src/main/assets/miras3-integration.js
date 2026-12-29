@@ -554,19 +554,23 @@
     ch.continuity.unresolvedThreads=[...new Set([...(ch.continuity.unresolvedThreads||[]),routeId+'_chapter_'+ch.chapter+'_unresolved_thread'])];
    });
   });
+  if(root.Miras3CharacterArcs)root.Miras3CharacterArcs.installContent(C);
  }
  function onStart(m,route){
   if(root.Miras3SaveAdapter)root.Miras3SaveAdapter.attachRuntime(m,route);
   if(root.Miras3Economy){root.Miras3Economy.ensure(m);root.Miras3Economy.syncFromLegacy(m)}
   if(root.Miras3StoryGraph)root.Miras3StoryGraph.ensure(m);
   m.characters=m.characters||{relationships:clone(m.relationships||{}),grudges:[],knowledge:{},secrets:{}};
+  if(root.Miras3CharacterArcs)root.Miras3CharacterArcs.ensure(m,route);
   return m;
  }
  function afterChoice(m,scene,choice){
   if(root.Miras3StoryGraph)root.Miras3StoryGraph.applyChoice(m,scene,choice);
   if(root.Miras3Economy)root.Miras3Economy.syncFromLegacy(m);
-  const affected=[...new Set([scene&&scene.questionOwner,...(choice&&choice.storyEffect&&choice.storyEffect.grudgesAdd||[]).map(x=>x.personId)].filter(Boolean))];
-  return {ok:true,branchKey:choice&&choice.storyEffect&&choice.storyEffect.branchKey||null,affectedCharacters:affected,questionOwner:scene&&scene.questionOwner||null};
+  const route=root.Miras3Content&&root.Miras3Content.ROUTES[m.careerId];
+  const arcResult=root.Miras3CharacterArcs&&route?root.Miras3CharacterArcs.applyChoice(m,route,scene,choice):{affectedCharacters:[],characterArcs:[],packEndings:null};
+  const affected=[...new Set([scene&&scene.questionOwner,...(choice&&choice.storyEffect&&choice.storyEffect.grudgesAdd||[]).map(x=>x.personId),...(arcResult.affectedCharacters||[])].filter(Boolean))];
+  return {ok:true,branchKey:choice&&choice.storyEffect&&choice.storyEffect.branchKey||null,affectedCharacters:affected,questionOwner:scene&&scene.questionOwner||null,characterArcs:arcResult.characterArcs||[],packEndings:arcResult.packEndings||null};
  }
  function protectHubCashflow(){
   if(!root.MirasHub||root.MirasHub.__miras31CashflowGuard)return;
@@ -630,6 +634,7 @@
   const worldPackets=(root.MirasWorld&&root.MirasWorld.PACKETS||[]).map(root.Miras3Contracts.adaptLegacyWorldPacket);
   worldPackets.forEach(p=>errors.push(...root.Miras3Contracts.validateWorldPacket(p)));
   const graph=root.Miras3StoryGraph.validate(C.ROUTES);errors.push(...graph.errors);
+  if(root.Miras3CharacterArcs){const arcs=root.Miras3CharacterArcs.validate(C.ROUTES);errors.push(...arcs.errors)}else errors.push('missing Miras3CharacterArcs');
   const personalizedScenes=C.ROUTE_IDS.reduce((n,id)=>n+C.ROUTES[id].chapters.filter(c=>c.question&&c.questionId&&c.questionOwner&&c.continuity).length,0);
   const personalizedChoices=C.ROUTE_IDS.reduce((n,id)=>n+C.ROUTES[id].chapters.reduce((sum,ch)=>sum+ch.choices.filter(c=>c.storyEffect&&c.storyEffect.branchKey&&c.storyEffect.flags).length,0),0);
   const branchKeys=new Set();
