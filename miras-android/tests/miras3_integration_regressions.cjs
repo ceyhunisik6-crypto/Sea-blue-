@@ -121,6 +121,11 @@ assert.equal(wealthy.economy.ruin.status,'stable','routine costs cannot trigger 
 assert.ok(Eco.netWorth(wealthy)>900000000,'billion-scale protected reserve remains substantially intact');
 assert.ok(Eco.netWorth(wealthy)<netWorthBefore,'paid expenses reduce net worth transparently');
 assert.equal(Eco.validate(wealthy).ok,true);
+for(let i=0;i<3;i++){
+ const shielded=Eco.recordSevereCost(wealthy,1000000,'Büyük servet varken ağır ama karşılanabilir maliyet','shielded_severe_'+i);
+ assert.equal(shielded.fragile,false,'accessible reserve prevents a false fragile-liquidity classification');
+}
+assert.equal(wealthy.economy.ruin.status,'stable','large accessible reserve blocks an automatic three-cost dark break');
 
 const fragile=W.createState('fragile_test',50);
 fragile.hub=H.create({displayName:'Likidite Testi',profession:'İşletme'},50);
@@ -134,6 +139,17 @@ assert.equal(shortfall.ok,true);
 assert.ok(shortfall.arrears>0);
 assert.equal(Object.keys(fragile.resources.debt).length,0,'shortfall is not silently converted into an interest-bearing loan');
 assert.equal(fragile.economy.ruin.status,'stable','one ordinary expense cannot trigger ruin');
+
+const threeCost=W.createState('three_cost_test',50);
+threeCost.hub=H.create({displayName:'Ağır Maliyet Testi',profession:'Esnaf'},50);
+Eco.ensure(threeCost);
+threeCost.economy.liquidCash=50;threeCost.economy.bankBalance=0;threeCost.economy.vaultReserve=0;
+threeCost.hub.finance.monthlyExpenses=1000;
+Eco.syncToLegacy(threeCost);
+for(let i=0;i<2;i++)assert.equal(Eco.recordSevereCost(threeCost,1500,'Art arda ağır yükümlülük','three_cost_'+i).ruinTriggered,false);
+const thirdCost=Eco.recordSevereCost(threeCost,1500,'Üçüncü ağır yükümlülük','three_cost_2');
+assert.equal(thirdCost.ruinTriggered,true,'three severe costs under genuinely fragile liquidity can trigger dark break');
+assert.ok(threeCost.economy.scars.includes('ruin_scar'));
 
 const frozen=W.createState('freeze_test',0);
 frozen.hub=H.create({displayName:'Varlık Testi',profession:'Kurumsal'},0);
@@ -208,5 +224,18 @@ const blockedPeriod=H.action(blockedState,{id:'cashflow-protection-test',type:'p
 assert.equal(blockedPeriod.ok,false,'life hub refuses an unfunded period instead of auto-opening credit');
 assert.equal(JSON.stringify(blockedState.resources.debt),beforeDebt,'blocked period does not create a new creditor loan');
 assert.equal(blockedState.hub.period,0,'blocked period does not advance time');
+
+const interestLegacy={version:2,slot:1,playerName:'Faiz Ön Kontrolü',firstName:'Faiz',lastName:'Testi',age:18};
+const interestState=E.startCareer(interestLegacy,'entrepreneur');
+interestState.hub.unlocked=true;
+interestState.resources.cleanMoney=2000;
+interestState.resources.debt.rent_creditor={creditorId:'rent_creditor',balance:1000,interestRate:.5,note:'Test borcu'};
+interestState.hub.finance.expenses=[{id:'rent',label:'Kira',amount:1000,creditorId:'rent_creditor',interestRate:.5,active:true}];
+Eco.syncFromLegacy(interestState);
+const debtBeforeInterestGate=JSON.stringify(interestState.resources.debt);
+const interestGate=H.action(interestState,{id:'interest-preflight',type:'period.advance'});
+assert.equal(interestGate.ok,false,'cashflow preflight includes the interest that the period engine will accrue');
+assert.equal(JSON.stringify(interestState.resources.debt),debtBeforeInterestGate,'blocked interest preflight does not capitalize a new arrears loan');
+assert.equal(interestState.hub.period,0,'interest shortfall does not advance the period');
 
 console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
