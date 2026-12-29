@@ -241,7 +241,7 @@
   },
   creator:{
    id:'creator',name:'Medya ve İçerik',contentStatus:'vertical-slice-3-of-40',tone:'Kaynak doğrulama, yayın ritmi, izleyici güveni, marka anlaşmaları ve dijital kalabalığın değişken dili.',
-   cast:{player:{name:'Sen',sprite:'ben'},eda:{name:'Editör Eda',sprite:'mentor'},mert:{name:'Ajans Mert',sprite:'ally'},deniz:{name:'Deniz',sprite:'friend'},anne:{name:'Anne',sprite:'mother'}},
+   cast:{player:{name:'Sen',sprite:'ben'},eda:{name:'Editör Eda',sprite:'mentor'},mert:{name:'Ajans Mert',sprite:'ally'},deniz:{name:'Deniz',sprite:'ally'},anne:{name:'Anne',sprite:'mother'}},
    worldIds:['media_newsroom','media_sponsor'],
    soundscape:{id:'creator_digital_room',ambience:'studio_monitor_fan_and_city',motif:'light_synth_mallet',foley:['camera_shutter','phone_vibrate','editing_keyboard'],dialogueTexture:'quick_energetic_intimate',transition:'digital_tap'},
    visual:{palette:'violet_cyan_screen_glow_charcoal',camera:'phone_screen_reflections_split_focus',environments:['press','office','home','street']},
