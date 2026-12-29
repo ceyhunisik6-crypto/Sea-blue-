@@ -7,6 +7,7 @@
   if(!m.timeline)m.timeline={sceneAdvances:0,episode:1,chapter:1};
   if(!Array.isArray(m.pendingConsequences))m.pendingConsequences=[];
   if(!Array.isArray(m.consequenceHistory))m.consequenceHistory=[];
+  if(!Array.isArray(m.readyConsequences))m.readyConsequences=[];
   if(!Array.isArray(m.sceneHistory))m.sceneHistory=[];
   return m;
  }
@@ -45,7 +46,8 @@
     if(effect.flags){m.flags=m.flags||{};Object.assign(m.flags,clone(effect.flags))}
     if(effect.relationships){m.relationships=m.relationships||{};Object.keys(effect.relationships).forEach(k=>m.relationships[k]=Math.max(0,Math.min(100,(Number(m.relationships[k])||50)+Number(effect.relationships[k]||0))))}
     if(root.MirasWorld&&root.MirasWorld.applyDoorChanges)root.MirasWorld.applyDoorChanges(m,row.exitSeal);
-    m.consequenceHistory.push({id:row.id,status:'fired',sourceChoiceId:row.sourceChoiceId,firedAtAdvance:row.firedAtAdvance});
+    m.consequenceHistory.push({id:row.id,status:'fired',sourceChoiceId:row.sourceChoiceId,firedAtAdvance:row.firedAtAdvance,presentedAt:null});
+    if(!m.readyConsequences.some(x=>x.id===row.id))m.readyConsequences.push({id:row.id,sourceChoiceId:row.sourceChoiceId,firedAtAdvance:row.firedAtAdvance,event:clone(row.event),factionId:row.factionId});
     ready.push(clone(row));
    }else if(m.timeline.sceneAdvances>=row.expiresAtAdvance){
     row.status='expired';row.expiredAtAdvance=m.timeline.sceneAdvances;
@@ -56,6 +58,15 @@
   });
   m.pendingConsequences=kept;
   return ready;
+ }
+ function consumeReady(m,eventId){
+  ensure(m);
+  const index=m.readyConsequences.findIndex(x=>x.id===eventId);
+  if(index<0)return null;
+  const item=m.readyConsequences.splice(index,1)[0];
+  const history=m.consequenceHistory.find(x=>x.id===eventId);
+  if(history)history.presentedAt=m.timeline.sceneAdvances;
+  return clone(item);
  }
  function validateChoice(choice){
   const errors=[];
@@ -84,5 +95,5 @@
   ensure(m);m.timeline.episode=Math.max(1,Math.floor(num(episode)||1));m.timeline.chapter=1;m.timeline.sceneAdvances=0;
   m.pendingConsequences=m.pendingConsequences.filter(x=>x.status==='pending');
  }
- root.MirasConsequences={ensure,enqueue,advance,validateChoice,validatePacks,resetEpisode};
+ root.MirasConsequences={ensure,enqueue,advance,consumeReady,validateChoice,validatePacks,resetEpisode};
 })(window);
