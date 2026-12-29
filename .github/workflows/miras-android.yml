@@ -83,8 +83,8 @@ jobs:
           cat miras-android/patches/career/patch_career_game.py.gz.b64.* | base64 --decode | gzip --decompress > /tmp/miras-patch_career_game.py
           python -m py_compile /tmp/miras-patch_career_game.py
           python /tmp/miras-patch_career_game.py miras-android/app/src/main/assets/index.html
-          python -m py_compile miras-android/patches/career/depth_compact.part03.py
-          python miras-android/patches/career/depth_compact.part03.py miras-android/app/src/main/assets/index.html
+          python -m py_compile miras-android/patches/career/apply_career_world_v4.py
+          python miras-android/patches/career/apply_career_world_v4.py miras-android/app/src/main/assets/index.html
           test -s miras-android/app/src/main/assets/art/city.svg
           test -s miras-android/app/src/main/assets/art/office.svg
           test -s miras-android/app/src/main/assets/art/garage.svg
@@ -107,8 +107,8 @@ jobs:
           gzip --decompress --stdout miras-android/tests/visual_regressions.cjs.gz > /tmp/miras-visual-regressions.cjs
           node --check /tmp/miras-visual-regressions.cjs
           node /tmp/miras-visual-regressions.cjs miras-android/app/src/main/assets/index.html
-          node --check miras-android/tests/career_depth_regressions_v3.cjs
-          node miras-android/tests/career_depth_regressions_v3.cjs miras-android/app/src/main/assets/index.html
+          node --check miras-android/tests/career_world_v4.cjs
+          node miras-android/tests/career_world_v4.cjs miras-android/app/src/main/assets/index.html
 
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
