@@ -35,8 +35,9 @@
   if(index>=r.chapters.length)return completePreview();
   var chapter=root.Miras3.nextScene(state)||r.chapters[index];if(!chapter)return completePreview();var cast=(chapter.cast||[]).map(function(key){return r.cast[key]&&r.cast[key].sprite||'ally'});
   state.age=18+index;setTop(true);$('ui').style.maxHeight='66%';$('ui').style.background='linear-gradient(180deg,rgba(5,8,14,.03),rgba(5,8,14,.93) 12%,#070a10 100%)';
-  setCareerStage({env:chapter.env||'city',weather:'clear',place:chapter.location,title:chapter.title,cast:cast});
-  root.MirasAudio&&root.MirasAudio.setScene(chapter.env||'city','clear');root.MirasAudio&&root.MirasAudio.walk(false);updateHud();
+  var env=chapter.env||'city',weather=chapter.weather||((r.id==='underworld'&&(env==='street'||env==='garage'))?'rain':'clear');
+  setCareerStage({career:r.id,env:env,weather:weather,place:chapter.location,title:chapter.title,cast:cast});
+  if(root.MirasAudio){root.MirasAudio.setCareerProfile(r.id);root.MirasAudio.setScene(env,weather);root.MirasAudio.walk(false);root.MirasAudio.dialogue()};updateHud();
   var turns=root.Miras3.visibleTurns(m,chapter),arrivalEchoes=root.Miras3.collectDueEchoTurns(state),choices=root.Miras3.availableChoices(m,chapter),box=$('in');turns=arrivalEchoes.concat(turns);
   var arcCards=root.Miras3CharacterArcs?root.Miras3CharacterArcs.sceneCards(m,r,chapter):[];
   var arcHtml=arcCards.length?'<div class="status-section">KARAKTERLERİN KENDİ MESELELERİ</div>'+arcCards.map(function(p){return '<div class="ledger-item"><b>'+esc(p.name)+' · '+esc(p.stance.toLocaleUpperCase('tr-TR'))+' · GÜVEN '+p.trust+'</b><p>'+esc(p.question)+'</p><small>'+esc(p.goal)+'</small>'+(p.secret?'<p><b>AÇIĞA ÇIKAN SIR:</b> '+esc(p.secret)+'</p>':'')+'</div>'}).join(''):'';
@@ -49,6 +50,7 @@
    b.innerHTML='<span class="choice-mark">'+(['A','B','C','D'][i]||String(i+1))+'</span><span class="choice-title">'+esc(c.title)+'</span><span class="choice-detail">'+esc(c.detail||'')+(entry.reason?' · '+esc(entry.reason):'')+'</span>';
    b.onclick=function(){
     if(b.disabled)return;
+    root.MirasAudio&&root.MirasAudio.choice();
     try{
      var result=root.Miras3.commitChoice(state,chapter,c);
      if(!result.ok){alert(result.reason||'Bu karar şu anda uygulanamıyor.');return}
@@ -63,6 +65,7 @@
  }
  function renderOutcome(){
   var out=state.miras3PreviewOutcome;if(!isOpen()||!out)return renderScene();
+  root.MirasAudio&&root.MirasAudio.transition();
   var r=route(),items=[];
   (out.readyConsequences||[]).forEach(function(item){(item.event&&item.event.turns||[]).forEach(function(t){items.push({label:item.event.consequenceLabel||item.event.sceneId,speaker:t.speaker,line:t.line})})});
   (out.echoes||[]).forEach(function(t){items.push({label:'Geçmiş kararının yankısı',speaker:t.speaker,line:t.line})});
