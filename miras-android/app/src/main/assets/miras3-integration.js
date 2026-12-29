@@ -575,7 +575,9 @@
    const e=root.Miras3Economy.syncFromLegacy(m),h=m.hub||{},finance=h.finance||{};
    const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>{
     const creditor=String(x.creditorId||'bill_'+x.id),old=m.resources&&m.resources.debt&&m.resources.debt[creditor];
-    return sum+Math.max(0,Number(x.amount)||0)+Math.max(0,Number(old&&old.balance)||0);
+    const principal=Math.max(0,Number(old&&old.balance)||0),rate=Math.max(0,Math.min(.5,Number(old&&old.interestRate)||0));
+    const dueInterest=Math.round(principal*rate*100)/100;
+    return sum+Math.max(0,Number(x.amount)||0)+principal+dueInterest;
    },0);
    const income=Math.max(0,Number(finance.monthlyIncome)||0)+Math.max(0,Number(finance.monthlyRentalIncome)||0);
    const reserveDraw=Math.min(e.vaultReserve,e.vaultReserve*.005);
