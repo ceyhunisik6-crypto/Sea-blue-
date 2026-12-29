@@ -467,9 +467,8 @@
  }
  function protectHubCashflow(){
   if(!root.MirasHub||root.MirasHub.__miras31CashflowGuard)return;
-  const original=root.MirasHub.advancePeriod;
-  root.MirasHub.advancePeriod=function(m){
-   if(!m||!(m.enabled||m.miras3&&m.miras3.enabled))return original.call(this,m);
+  function preparePeriod(m){
+   if(!m||!(m.enabled||m.miras3&&m.miras3.enabled))return {ok:true,bypass:true};
    const e=root.Miras3Economy.syncFromLegacy(m),h=m.hub||{},finance=h.finance||{};
    const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>{
     const creditor=String(x.creditorId||'bill_'+x.id),old=m.resources&&m.resources.debt&&m.resources.debt[creditor];
@@ -487,8 +486,23 @@
     e.liquidCash+=reserveNeeded;
     root.Miras3Economy.syncToLegacy(m);
    }
-   const result=original.call(this,m);
-   if(result&&result.ok)root.Miras3Economy.syncFromLegacy(m);
+   return {ok:true};
+  }
+  const originalAdvance=root.MirasHub.advancePeriod;
+  root.MirasHub.advancePeriod=function(m){
+   const preflight=preparePeriod(m);if(!preflight.ok)return preflight;
+   const result=originalAdvance.call(this,m);
+   if(result&&result.ok&&m&&(m.enabled||m.miras3&&m.miras3.enabled))root.Miras3Economy.syncFromLegacy(m);
+   return result;
+  };
+  const originalAction=root.MirasHub.action;
+  root.MirasHub.action=function(m,action){
+   const id=String(action&&action.id||''),kind=action&&action.type;
+   if(kind==='period.advance'&&!((m&&m.hub&&Array.isArray(m.hub.lastHubActionIds)&&m.hub.lastHubActionIds.includes(id)))){
+    const preflight=preparePeriod(m);if(!preflight.ok)return preflight;
+   }
+   const result=originalAction.call(this,m,action);
+   if(kind==='period.advance'&&result&&result.ok&&m&&(m.enabled||m.miras3&&m.miras3.enabled))root.Miras3Economy.syncFromLegacy(m);
    return result;
   };
   root.MirasHub.__miras31CashflowGuard=true;
