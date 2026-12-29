@@ -260,4 +260,4 @@ assert.equal(upkeep.active,false,'selling a vehicle stops its recurring upkeep')
 assert.equal(H.validate(vehicleState).ok,true,'vehicle ownership changes preserve hub validity');
 
 console.log('PASS: 8 distinct careers, 24 world packets, 32 authored chapters, 96 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
-console.log('CONTENT STATUS: 24/320 chapters authored; 296 episode chapters remain to be written and tested.');
+console.log('CONTENT STATUS: 32/320 chapters authored; 288 season chapters remain to be written and tested.');
