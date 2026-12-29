@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=process.argv[2]||'miras-android/app/src/main/assets';
-const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'];
+const names=['miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-engine.js','miras3-ui.js','miras3-life-hub.js'];
 const window={};
 const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
 vm.createContext(sandbox);
@@ -19,7 +19,7 @@ assert.ok(window.Miras3UI&&typeof window.Miras3UI.renderScene==='function','Mira
 assert.ok(window.Miras3LifeHub&&typeof window.Miras3LifeHub.render==='function','Miras 3.0 persistent life hub UI module is loaded');
 
 const gameHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const uiScriptOrder=['miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-prose.js','miras3-engine.js'];
+const uiScriptOrder=['miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js','miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js','miras3-prose.js','miras3-engine.js'];
 let lastScriptIndex=-1;
 for(const scriptName of uiScriptOrder){const nextIndex=gameHtml.indexOf('<script src="'+scriptName+'"></script>');assert.ok(nextIndex>lastScriptIndex,'Miras 3.0 content modules load in dependency order: '+scriptName);lastScriptIndex=nextIndex;}
 assert.ok(gameHtml.includes('window.Miras3UI.openCreator()'),'main menu exposes the Miras 3.0 preview creator');
@@ -41,12 +41,13 @@ assert.equal(P.validate().openingExpansions,24);
 assert.equal(P.validate().outcomeExpansions,72);
 assert.equal(window.Miras3Pack1Chapters6and7Prose.missing.length,0,'chapters six and seven prose expansions resolve every chapter and choice');
 assert.equal(window.Miras3Pack1Chapters8to10Prose.missing.length,0,'chapters eight through ten prose expansions resolve every chapter and choice');
+assert.equal(window.Miras3Pack1Chapters11To15Prose.missing.length,0,'chapters eleven through fifteen prose expansions resolve every chapter');
 const audit=E.validate();
 if(!audit.ok)console.error('MIRAS 3.0 CONTENT VALIDATION',JSON.stringify(audit,null,2));
 assert.equal(audit.ok,true,'world and content validators must pass');
 assert.equal(audit.routes,8);
 assert.equal(audit.worlds,24);
-assert.equal(audit.authoredChapters,80,'Ten complete chapters are authored per route in this vertical slice');
+assert.equal(audit.authoredChapters,120,'Fifteen complete chapters are authored per route in the first release pack');
 assert.equal(audit.plannedChapters,320,'Eight separate 40-chapter seasons are planned');
 assert.equal(D.ROUTE_IDS.length,8);
 assert.equal(W.validatePackets().ok,true);
@@ -57,8 +58,8 @@ const usedLines=new Set();
 let choices=0;
 for(const id of D.ROUTE_IDS){
  const route=D.ROUTES[id];
- assert.equal(route.chapters.length,10,id+' has ten explicitly authored chapters');
- assert.equal(route.contentStatus,'vertical-slice-10-of-40');
+ assert.equal(route.chapters.length,15,id+' has fifteen explicitly authored chapters');
+ assert.equal(route.contentStatus,'vertical-slice-15-of-40');
  assert.ok(route.soundscape.id&&route.visual.palette&&route.tone,id+' has route identity');
  assert.equal(route.episodeArcs.length,5);
  for(const ch of route.chapters){
@@ -107,7 +108,7 @@ for(const id of D.ROUTE_IDS){
   assert.ok(options.some(x=>x.available),id+'/'+ch.id+' has at least one reachable choice');
  }
 }
-assert.equal(choices,240,'80 authored chapters × 3 meaningful options each');
+assert.equal(choices,360,'120 authored chapters × 3 meaningful options each');
 
 
 // Synthetic chapter IDs below isolate publication-gate behavior; they do not count as authored narrative content.
@@ -298,5 +299,5 @@ assert.equal(vehicleState.hub.finance.bankBalance,5500,'vehicle sale proceeds ar
 assert.equal(upkeep.active,false,'selling a vehicle stops its recurring upkeep');
 assert.equal(H.validate(vehicleState).ok,true,'vehicle ownership changes preserve hub validity');
 
-console.log('PASS: 8 distinct careers, 24 world packets, 80 authored chapters, 240 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
-console.log('CONTENT STATUS: 80/320 chapters authored; 240 season chapters remain to be written and tested.');
+console.log('PASS: 8 distinct careers, 24 world packets, 120 authored chapters, 360 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
+console.log('CONTENT STATUS: 120/320 chapters authored; 200 season chapters remain to be written and tested.');
