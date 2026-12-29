@@ -408,8 +408,8 @@
    route.chapters.forEach(ch=>{
     ch.domainId=meta.domainId;
     ch.worldPacketIds=[...new Set((ch.choices||[]).map(x=>x.worldPacketId).filter(Boolean))];
-    ch.continuity=ch.continuity||{triggeringDecisionIds:[],returningNames:(ch.cast||[]).filter(x=>x!=='player').map(k=>route.cast[k]&&route.cast[k].name).filter(Boolean),permanentSeals:[],unresolvedThreads:[],nextBottleneckId:null,variantKeys:[],fallbackEdgeId:null};
-    ch.continuity.returningNames=ch.continuity.returningNames||[];
+    ch.continuity=ch.continuity||{triggeringDecisionIds:[],returningNames:[],permanentSeals:[],unresolvedThreads:[],nextBottleneckId:null,variantKeys:[],fallbackEdgeId:null};
+    ch.continuity.returningNames=[...new Set([...(ch.continuity.returningNames||[]),...(ch.turns||[]).map(t=>t.speaker).filter(k=>k!=='player').map(k=>route.cast[k]&&route.cast[k].name).filter(Boolean)])];
     ch.continuity.triggeringDecisionIds=ch.continuity.triggeringDecisionIds||[];
     ch.continuity.permanentSeals=ch.continuity.permanentSeals||[];
     ch.continuity.unresolvedThreads=ch.continuity.unresolvedThreads||[];
@@ -424,32 +424,63 @@
      ch.cast=['player'].concat(row.speakers);
      ch.turns=row.speakers.map((speaker,i)=>({id:ch.id+'_authored_turn_'+(i+1),speaker,emotion:['focused','guarded','concerned'][i],line:row.lines[i],stance:['transactional','guarded','supportive'][i],cameraFocus:speaker}));
      ch.dialogueAuthoredBy='miras3-1-character-pack';
-     ch.question=ch.conflict;
-     const suffix=(sceneSuffix[routeId]||[])[Number(ch.chapter)-11]||String(ch.chapter);
-     ch.choices.forEach((choice,i)=>{
-      const flag='m31_'+routeId+'_ch'+ch.chapter+'_choice'+(i+1);
-      const betrayal=i===1,alternate=i===2;
-      const grudgeTarget=route.cast[meta.grudge]&&route.cast[meta.grudge].name||meta.grudge;
-      const followup=row.followups[i];
-      choice.storyEffect={
-       branchKey:routeId+'.'+suffix+'.'+['clean_record','dirty_shortcut','side_exit'][i],
-       flags:{[flag]:true},
-       stainsAdd:betrayal?[meta.stain]:[],
-       loyalty:{[betrayal?meta.dirtyFaction:meta.faction]:betrayal?8:(alternate?-2:5),[meta.faction]:betrayal?-10:0},
-       grudge:alternate?{id:routeId+'_grudge_'+ch.chapter+'_'+i,personId:meta.grudge,personName:grudgeTarget,causeId:choice.id,severity:45,reason:'Oyuncunun seçimi karakterin güvenini değiştirdi.'}:null,
-       exitSeal:{unlocks:[meta.doors[alternate?1:0]+'_'+ch.chapter],locksForever:(betrayal||alternate)?[meta.doors[0]]:[]},
-       delay:2+i,
-       delayedTurn:{speaker:row.speakers[i],emotion:betrayal?'hostile':alternate?'guarded':'serious',stance:betrayal?'hostile':alternate?'transactional':'guarded',cameraFocus:row.speakers[i],line:followup}
-      };
-      choice.storyEffect.grudge=choice.storyEffect.grudge||null;
-      choice.narrativeOutcomeType=['principled','compromised','repositioned'][i];
-      choice.continuityRef=ch.id;
-      ch.continuity.variantKeys.push(flag);
-     });
-     ch.continuity.triggeringDecisionIds=route.chapters.filter(x=>Number(x.chapter)===Number(ch.chapter)-1).flatMap(x=>(x.choices||[]).map(c=>c.id));
-     ch.continuity.permanentSeals=ch.choices.flatMap(c=>(c.storyEffect.exitSeal.locksForever||[]));
-     ch.continuity.unresolvedThreads=[routeId+'_legacy_secret_'+suffix,routeId+'_faction_response_'+suffix];
     }
+    const asker=(ch.turns||[]).find(t=>t.speaker&&t.speaker!=='player');
+    ch.question=String(ch.conflict||ch.title||'Bu sahnede hangi yolu seçeceksin?');
+    ch.questionId=ch.id+'_central_question';
+    ch.questionOwner=asker?asker.speaker:'player';
+    ch.questionOwnerName=route.cast[ch.questionOwner]&&route.cast[ch.questionOwner].name||'Sen';
+    const suffix=(sceneSuffix[routeId]||[])[Number(ch.chapter)-11]||('chapter_'+ch.chapter);
+    const previous=route.chapters.find(x=>Number(x.chapter)===Number(ch.chapter)-1);
+    if(previous)ch.continuity.triggeringDecisionIds=[...new Set((previous.choices||[]).map(c=>c.id))];
+    ch.choices.forEach((choice,i)=>{
+     const fx=choice.effects||{},resources=fx.resources||{};
+     const oldSeal=choice.exitSeal||{};
+     const flags=Object.assign({},fx.flags||{},resources.flags||{},choice.memory&&choice.memory.flags||{});
+     flags['m31_choice_'+choice.id]=true;
+     const stains=[...new Set([...(resources.stainAdd||[]),...(resources.stain||[])])];
+     const loyalty=clone(resources.loyalty||{});
+     const relationshipChanges=Object.assign({},resources.relationships||{},fx.relationships||{});
+     const grudgesAdd=Object.keys(relationshipChanges).filter(k=>Number(relationshipChanges[k])<0&&route.cast[k]).map(k=>({
+      id:'m31_grudge_'+choice.id+'_'+k,personId:k,personName:route.cast[k].name,
+      causeId:choice.id,severity:Math.min(100,Math.abs(Number(relationshipChanges[k]))*5),
+      reason:choice.title
+     }));
+     const oldPending=(choice.pendingConsequences||[])[0];
+     const oldTurn=oldPending&&oldPending.event&&(oldPending.event.turns||[])[0];
+     const effect={
+      branchKey:routeId+'.'+suffix+'.'+choice.id,
+      flags,stainsAdd:stains,loyalty,grudgesAdd,
+      exitSeal:{unlocks:clone(oldSeal.opens||oldSeal.unlocks||[]),locksForever:clone(oldSeal.seals||oldSeal.locksForever||[])}
+     };
+     if(Number(ch.chapter)>=11&&Number(ch.chapter)<=15){
+      const row=rows[Number(ch.chapter)-11],speaker=row.speakers[i%row.speakers.length];
+      effect.branchKey=routeId+'.'+suffix+'.'+['principled','compromised','repositioned'][i%3]+'.'+choice.id;
+      effect.delayedTurn={speaker,emotion:i===1?'hostile':i===2?'guarded':'serious',stance:i===1?'hostile':i===2?'transactional':'guarded',cameraFocus:speaker,line:row.followups[i%row.followups.length]};
+      effect.delay=Math.max(2,Math.min(6,2+i));
+      if(i===1)effect.stainsAdd=[...new Set([...effect.stainsAdd,meta.stain])];
+      if(i===1)effect.loyalty[meta.dirtyFaction]=(Number(effect.loyalty[meta.dirtyFaction])||0)+8;
+      if(i===1)effect.loyalty[meta.faction]=(Number(effect.loyalty[meta.faction])||0)-10;
+      if(i===2&&!effect.grudgesAdd.some(g=>g.personId===meta.grudge)){
+       const person=route.cast[meta.grudge];
+       effect.grudgesAdd.push({id:routeId+'_grudge_'+ch.chapter+'_'+i,personId:meta.grudge,personName:person&&person.name||meta.grudge,causeId:choice.id,severity:45,reason:choice.title});
+      }
+      effect.exitSeal.unlocks.push(meta.doors[i===2?1:0]+'_'+ch.chapter);
+      if(i===1||i===2)effect.exitSeal.locksForever.push(meta.doors[0]);
+      choice.narrativeOutcomeType=['principled','compromised','repositioned'][i%3];
+      choice.dialogueReactionOwner=speaker;choice.dialogueReaction=effect.delayedTurn.line;
+     }else if(oldTurn&&oldPending){
+      choice.dialogueReactionOwner=oldTurn.speaker;choice.dialogueReaction=oldTurn.line;
+     }else{
+      choice.dialogueReactionOwner=ch.questionOwner;choice.dialogueReaction=choice.outcome;
+     }
+     effect.exitSeal.unlocks=[...new Set(effect.exitSeal.unlocks)];
+     effect.exitSeal.locksForever=[...new Set(effect.exitSeal.locksForever)];
+     choice.storyEffect=effect;choice.continuityRef=ch.id;
+     ch.continuity.variantKeys.push(effect.branchKey);
+    });
+    ch.continuity.permanentSeals=[...new Set(ch.choices.flatMap(c=>c.storyEffect.exitSeal.locksForever||[]))];
+    ch.continuity.unresolvedThreads=[...new Set([...(ch.continuity.unresolvedThreads||[]),routeId+'_chapter_'+ch.chapter+'_unresolved_thread'])];
    });
   });
  }
@@ -525,7 +556,11 @@
   const worldPackets=(root.MirasWorld&&root.MirasWorld.PACKETS||[]).map(root.Miras3Contracts.adaptLegacyWorldPacket);
   worldPackets.forEach(p=>errors.push(...root.Miras3Contracts.validateWorldPacket(p)));
   const graph=root.Miras3StoryGraph.validate(C.ROUTES);errors.push(...graph.errors);
-  return {ok:errors.length===0,errors,authoredScenes:C.ROUTE_IDS.reduce((n,id)=>n+C.ROUTES[id].chapters.filter(c=>c.dialogueAuthoredBy==='miras3-1-character-pack').length,0),worldPacketCount:worldPackets.length};
+  const personalizedScenes=C.ROUTE_IDS.reduce((n,id)=>n+C.ROUTES[id].chapters.filter(c=>c.question&&c.questionId&&c.questionOwner&&c.continuity).length,0);
+  const personalizedChoices=C.ROUTE_IDS.reduce((n,id)=>n+C.ROUTES[id].chapters.reduce((sum,ch)=>sum+ch.choices.filter(c=>c.storyEffect&&c.storyEffect.branchKey&&c.storyEffect.flags).length,0),0);
+  const branchKeys=new Set();
+  C.ROUTE_IDS.forEach(id=>C.ROUTES[id].chapters.forEach(ch=>ch.choices.forEach(c=>{if(branchKeys.has(c.storyEffect&&c.storyEffect.branchKey))errors.push(c.id+': duplicate story branch key');branchKeys.add(c.storyEffect&&c.storyEffect.branchKey)})));
+  return {ok:errors.length===0,errors,authoredScenes:C.ROUTE_IDS.reduce((n,id)=>n+C.ROUTES[id].chapters.filter(c=>c.dialogueAuthoredBy==='miras3-1-character-pack').length,0),personalizedScenes,personalizedChoices,worldPacketCount:worldPackets.length};
  }
  installContent();
  protectHubCashflow();
