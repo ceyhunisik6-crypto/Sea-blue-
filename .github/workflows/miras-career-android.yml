@@ -61,7 +61,7 @@ jobs:
           assert 'CAREER_STORY' in html and 'MIRAS_MINI' in html
           assert 'three.min.js' in html
           assert 'miras-audio.js' in html and 'miras-narrative.js' in html and 'miras-cinematic.css' in html
-          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-engine.js'):
+          for name in ('miras-world.js','miras-consequences.js','miras3-hub.js','miras3-content.js','miras3-prose.js','miras3-engine.js'):
               assert f'<script src="{name}"></script>' in html, f'Missing loaded Miras 3 module: {name}'
           assert 'https://' not in html and 'http://' not in html
           assets = Path('miras-android/app/src/main/assets')
@@ -101,7 +101,7 @@ jobs:
           node --check miras-android/app/src/main/assets/miras-narrative.js
           node --check miras-android/tests/miras_narrative_regressions.cjs
           node --check miras-android/tests/miras3_regressions.cjs
-          for module in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-engine.js; do node --check "miras-android/app/src/main/assets/$module"; done
+          for module in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-prose.js miras3-engine.js; do node --check "miras-android/app/src/main/assets/$module"; done
 
       - name: Run career simulation regression suite
         run: |
@@ -138,7 +138,7 @@ jobs:
           unzip -p "$APK" assets/miras-narrative.js | sha256sum | cut -d' ' -f1 > /tmp/apk-narrative.sha
           sha256sum miras-android/app/src/main/assets/miras-narrative.js | cut -d' ' -f1 > /tmp/source-narrative.sha
           diff -u /tmp/source-narrative.sha /tmp/apk-narrative.sha
-          for asset in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-engine.js; do
+          for asset in miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-prose.js miras3-engine.js; do
             unzip -p "$APK" "assets/$asset" | sha256sum | cut -d' ' -f1 > "/tmp/apk-$asset.sha"
             sha256sum "miras-android/app/src/main/assets/$asset" | cut -d' ' -f1 > "/tmp/source-$asset.sha"
             diff -u "/tmp/source-$asset.sha" "/tmp/apk-$asset.sha"
