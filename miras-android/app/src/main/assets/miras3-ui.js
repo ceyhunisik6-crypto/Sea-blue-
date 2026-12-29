@@ -33,12 +33,12 @@
   if(state.miras3PreviewOutcome)return renderOutcome();
   var m=state.miras3,r=route(),index=(m.episode.completedChapterIds||[]).length;
   if(index>=r.chapters.length)return completePreview();
-  var chapter=root.Miras3.nextScene(state)||r.chapters[index];if(!chapter)return completePreview();var cast=(chapter.cast||[]).map(function(key){return r.cast[key]&&r.cast[key].sprite||'ally'});
+  var chapter=root.Miras3.nextScene(state)||r.chapters[index];if(!chapter)return completePreview();var turns=root.Miras3.visibleTurns(m,chapter),arrivalEchoes=root.Miras3.collectDueEchoTurns(state),choices=root.Miras3.availableChoices(m,chapter);turns=arrivalEchoes.concat(turns);var castKeys=(chapter.cast||[]).slice(),leadSpeaker=turns.find(function(t){return castKeys.includes(t.speaker)});if(leadSpeaker){var leadIndex=castKeys.indexOf(leadSpeaker.speaker);if(leadIndex>0){castKeys.splice(leadIndex,1);castKeys.splice(Math.min(1,castKeys.length),0,leadSpeaker.speaker)}}var cast=castKeys.map(function(key){return r.cast[key]&&r.cast[key].sprite||'ally'});
   state.age=18+index;setTop(true);$('ui').style.maxHeight='66%';$('ui').style.background='linear-gradient(180deg,rgba(5,8,14,.03),rgba(5,8,14,.93) 12%,#070a10 100%)';
   var env=chapter.env||'city',weather=chapter.weather||((r.id==='underworld'&&(env==='street'||env==='garage'))?'rain':'clear');
   setCareerStage({career:r.id,env:env,weather:weather,place:chapter.location,title:chapter.title,cast:cast});
   if(root.MirasAudio){root.MirasAudio.setCareerProfile(r.id);root.MirasAudio.setScene(env,weather);root.MirasAudio.walk(false);root.MirasAudio.dialogue()};updateHud();
-  var turns=root.Miras3.visibleTurns(m,chapter),arrivalEchoes=root.Miras3.collectDueEchoTurns(state),choices=root.Miras3.availableChoices(m,chapter),box=$('in');turns=arrivalEchoes.concat(turns);
+  var box=$('in');
   var arcCards=root.Miras3CharacterArcs?root.Miras3CharacterArcs.sceneCards(m,r,chapter):[];
   var arcHtml=arcCards.length?'<div class="status-section">KARAKTERLERİN KENDİ MESELELERİ</div>'+arcCards.map(function(p){return '<div class="ledger-item"><b>'+esc(p.name)+' · '+esc(p.stance.toLocaleUpperCase('tr-TR'))+' · GÜVEN '+p.trust+'</b><p>'+esc(p.question)+'</p><small>'+esc(p.goal)+'</small>'+(p.secret?'<p><b>AÇIĞA ÇIKAN SIR:</b> '+esc(p.secret)+'</p>':'')+'</div>'}).join(''):'';
   box.classList.remove('scene-enter');
