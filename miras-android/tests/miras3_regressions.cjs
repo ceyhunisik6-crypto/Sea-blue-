@@ -77,7 +77,7 @@ for(const id of D.ROUTE_IDS){
   assert.ok(options.some(x=>x.available),id+'/'+ch.id+' has at least one reachable choice');
  }
 }
-assert.equal(choices,216,'24 authored chapters × 3 meaningful options each');
+assert.equal(choices,72,'24 authored chapters × 3 meaningful options each');
 
 const underworldLegacy={version:2,slot:1,playerName:'Ali Kaya',firstName:'Ali',lastName:'Kaya',age:18,career:{path:'underworld'}};
 const m=E.startCareer(underworldLegacy,'underworld');
@@ -147,5 +147,5 @@ const retryState=W.createState('test',1000);
 const critical={id:'critical',critical:true,title:'Test',detail:'Test',outcome:'Test',pendingConsequences:[{id:'later',dueAfterSceneAdvances:3,event:{sceneId:'later_scene',turns:[{speaker:'x',emotion:'calm',line:'later'}]}}]};
 assert.equal(C.enqueue(retryState,critical,'start').length,1);
 assert.equal(C.enqueue(retryState,critical,'start').length,0,'same choice cannot duplicate pending consequences');
-console.log('PASS: 8 distinct careers, 24 world packets, 24 authored chapters, 216 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
+console.log('PASS: 8 distinct careers, 24 world packets, 24 authored chapters, 72 choices, 3–6 scene consequence scheduling, creditor ledgers, clean/dirty money, door seals, hub/bank/investments/family/phone/social/assets and 40-chapter episode gate.');
 console.log('CONTENT STATUS: 24/320 chapters authored; 296 episode chapters remain to be written and tested.');
