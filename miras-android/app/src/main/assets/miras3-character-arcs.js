@@ -90,7 +90,9 @@
  }
  function classify(choice){
   const text=[choice&&choice.narrativeOutcomeType,choice&&choice.id,choice&&choice.title].join(' ').toLocaleLowerCase('tr-TR');
-  if(/privacy_breach|conceal|scapegoat|institutional_denial|false_report|coverup|accept_gift|expose_source|sponsor_control|silent_edit|ragebait|favor_supporters|vote_trade|attack_claimants|betray|without_proof|reckless|rush_purchase|overpromise|nepotism|accuse|sustur|gizle|kanıtsız|sızdır|sakla/.test(text))return 'harmful';
+  const stains=(choice&&choice.storyEffect&&choice.storyEffect.stainsAdd||[]).concat(choice&&choice.effects&&choice.effects.resources&&choice.effects.resources.stainAdd||[]);
+  const grudges=choice&&choice.storyEffect&&choice.storyEffect.grudgesAdd||[];
+  if(stains.length||grudges.length||/privacy_breach|conceal|scapegoat|institutional_denial|false_report|coverup|accept_gift|expose_source|sponsor_control|silent_edit|ragebait|favor_supporters|vote_trade|attack_claimants|betray|without_proof|reckless|rush_purchase|overpromise|nepotism|accuse|sustur|gizle|kanıtsız|sızdır|sakla/.test(text))return 'harmful';
   if(/protect|due_process|audit|transparent|fair|recovery|independent|evidence|accountability|service_first|correction|consult|team_support|development_plan|quiet_performance|responsible|customer_notice|joint|pilot|stay_and_develop|refuse|truth|honest|adil|koru|kanıt|şeffaf|uzlaş|düzelt|sorumlu|bağımsız/.test(text))return 'constructive';
   if(/salary_pressure|individual_pressure|self_promotion|max_credit|race_to_bottom|political_priority|trend_growth|shortcut|pressure|hızlı|acele|baskı/.test(text))return 'pressured';
   return 'mixed';
