@@ -91,12 +91,14 @@
    log.symbol=symbol;log.shares=amount;log.price=price;log.proceeds=proceeds;
   }else if(kind==='home.purchase'){
    if(h.assets.home)return fail('Zaten kayıtlı bir ana konutun var.');
-   if(amount<=0||Math.max(0,num(r.cleanMoney))+h.finance.bankBalance<amount)return fail('Konut için yeterli temiz varlık bulunmuyor.');
-   const fromWallet=Math.min(Math.max(0,num(r.cleanMoney)),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
+   if(num(r.cleanMoney)<0)return fail('Cüzdan bakiyen negatif; önce açık nakit borcunu kapatmalısın.');
+   if(amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Konut için yeterli temiz varlık bulunmuyor.');
+   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
    h.assets.home={id:action.assetId||'home_'+h.period,name:action.name||'Yeni ev',marketValue:amount,quality:action.quality||'standart',familyCapacity:action.familyCapacity||3};
   }else if(kind==='property.purchase'){
-   if(amount<=0||Math.max(0,num(r.cleanMoney))+h.finance.bankBalance<amount)return fail('Mülk alımı için yeterli temiz varlık bulunmuyor.');
-   const fromWallet=Math.min(Math.max(0,num(r.cleanMoney)),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
+   if(num(r.cleanMoney)<0)return fail('Cüzdan bakiyen negatif; önce açık nakit borcunu kapatmalısın.');
+   if(amount<=0||num(r.cleanMoney)+h.finance.bankBalance<amount)return fail('Mülk alımı için yeterli temiz varlık bulunmuyor.');
+   const fromWallet=Math.min(num(r.cleanMoney),amount);r.cleanMoney-=fromWallet;h.finance.bankBalance-=amount-fromWallet;
    h.assets.properties.push({id:action.assetId||'property_'+(h.assets.properties.length+1),name:action.name||'Yatırım mülkü',marketValue:amount,rent:Math.round(amount*.003)});
   }else if(kind==='family.gift'){
    const person=h.family.members.find(x=>x.id===action.personId);
