@@ -107,11 +107,12 @@
  function validate(){
   const errors=[];
   const worlds=root.MirasWorld.validatePackets();errors.push(...worlds.errors);
-  const content=root.Miras3Content.validate();errors.push(...content.errors);
+  const content=root.Miras3Content.validate();errors.push(...content.errors);if(content.lineConflicts&&content.lineConflicts.length)errors.push(...content.lineConflicts);
   if(root.Miras3Prose){const prose=root.Miras3Prose.validate();errors.push(...prose.errors)}else errors.push('missing Miras3Prose long-form pack');
+  const warnings=[];
   const sprites=new Set(['ben','mentor','partner','rival','police','ally','mother']),choiceIds=new Set(),eventIds=new Set();
   root.Miras3Content.ROUTE_IDS.forEach(id=>{
-   const route=root.Miras3Content.ROUTES[id];
+   const route=root.Miras3Content.ROUTES[id],writtenFlags=new Set(),readFlags=new Set();
    route.worldIds.forEach(w=>{if(!root.MirasWorld.byId[w])errors.push(id+': unknown world packet '+w)});
    Object.entries(route.cast||{}).forEach(([key,person])=>{if(!sprites.has(person.sprite))errors.push(id+': unknown sprite '+key+'/'+person.sprite)});
    if(!route.household||!Array.isArray(route.household.family)||!route.household.family.length)errors.push(id+': missing route household');
@@ -125,8 +126,12 @@
      else if(root.MirasWorld.byId[choice.worldPacketId].careerId!==id)errors.push(ch.id+'/'+choice.id+': world packet belongs to another career');
      if(choice.factionId&&root.MirasWorld.byId[choice.worldPacketId]&&choice.factionId!==root.MirasWorld.byId[choice.worldPacketId].factionId)errors.push(ch.id+'/'+choice.id+': factionId does not match world packet');
      if(choiceIds.has(choice.id))errors.push('duplicate global choice id '+choice.id);choiceIds.add(choice.id);
+     Object.keys(choice.effects&&choice.effects.flags||choice.effects&&choice.effects.resources&&choice.effects.resources.flags||{}).forEach(k=>writtenFlags.add(k));
+     Object.keys(choice.memory&&choice.memory.flags||{}).forEach(k=>writtenFlags.add(k));
+     Object.keys(choice.requires&&choice.requires.flags||{}).forEach(k=>readFlags.add(k));
      (choice.pendingConsequences||[]).forEach(item=>{
       if(eventIds.has(item.event.sceneId))errors.push('duplicate delayed event scene id '+item.event.sceneId);eventIds.add(item.event.sceneId);
+      Object.keys(item.condition&&item.condition.flags||{}).forEach(k=>readFlags.add(k));
       const eventCast=new Set(item.event.cast||[]);
       (item.event.cast||[]).forEach(key=>{if(!route.cast[key])errors.push(item.event.sceneId+': undefined event cast '+key)});
       (item.event.turns||[]).forEach(turn=>{
@@ -137,9 +142,12 @@
       if(item.event.env&&!root.Miras3Content.ENVIRONMENTS.includes(item.event.env))errors.push(item.event.sceneId+': undefined event environment '+item.event.env);
      });
     });
+    readFlags.forEach(flag=>{if(!writtenFlags.has(flag))errors.push(id+': referenced flag has no writer in this authored route: '+flag)});
+    route.worldIds.forEach(w=>{const packet=root.MirasWorld.byId[w];(packet&&packet.entryTrigger&&packet.entryTrigger.anyFlags||[]).forEach(flag=>{if(!writtenFlags.has(flag))warnings.push(id+': future world gate flag not yet authored in the 3-scene slice: '+flag)})});
    });
-  });
-  return {ok:errors.length===0,errors,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
+  const phrases=new Map();
+  Object.values(root.MirasWorld.byId).forEach(packet=>['threatForms','excusePatterns','praisePatterns'].forEach(field=>(packet.lexicon&&packet.lexicon[field]||[]).forEach(phrase=>{const key=phrase.trim().toLocaleLowerCase('tr-TR');if(phrases.has(key)&&phrases.get(key)!==packet.id)errors.push('reused world lexicon phrase across '+phrases.get(key)+' and '+packet.id+': '+phrase);else phrases.set(key,packet.id)})));
+  return {ok:errors.length===0,errors,warnings,worlds:worlds.packetCount,routes:root.Miras3Content.ROUTE_IDS.length,authoredChapters:content.authoredChapters,plannedChapters:content.plannedSeasonChapters};
  }
  root.Miras3={startCareer,commitChoice,visibleTurns,availableChoices,startNextEpisode,addChapter,validate};
 })(window);
