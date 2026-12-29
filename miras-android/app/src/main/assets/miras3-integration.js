@@ -470,12 +470,21 @@
   root.MirasHub.advancePeriod=function(m){
    if(!m||!m.miras3)return original.call(this,m);
    const e=root.Miras3Economy.syncFromLegacy(m),h=m.hub||{},finance=h.finance||{};
-   const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>sum+Math.max(0,Number(x.amount)||0),0);
+   const expenses=(finance.expenses||[]).filter(x=>x.active!==false).reduce((sum,x)=>{
+    const creditor=String(x.creditorId||'bill_'+x.id),old=m.resources&&m.resources.debt&&m.resources.debt[creditor];
+    return sum+Math.max(0,Number(x.amount)||0)+Math.max(0,Number(old&&old.balance)||0);
+   },0);
    const income=Math.max(0,Number(finance.monthlyIncome)||0)+Math.max(0,Number(finance.monthlyRentalIncome)||0);
    const reserveDraw=Math.min(e.vaultReserve,e.vaultReserve*.005);
    const available=e.liquidCash+e.bankBalance+income+reserveDraw;
    if(expenses>available){
     return {ok:false,reason:'Bu dönem giderleri mevcut likit kaynakları aşıyor. Otomatik yeni borç açılmadı; önce giderleri azalt, gelir oluştur veya açıkça bir finansman kararı ver.',required:expenses,available:Math.round(available*100)/100,shortfall:Math.round((expenses-available)*100)/100};
+   }
+   const reserveNeeded=Math.max(0,expenses-(e.liquidCash+e.bankBalance+income));
+   if(reserveNeeded>0){
+    e.vaultReserve-=reserveNeeded;
+    e.liquidCash+=reserveNeeded;
+    root.Miras3Economy.syncToLegacy(m);
    }
    const result=original.call(this,m);
    if(result&&result.ok)root.Miras3Economy.syncFromLegacy(m);
