@@ -317,16 +317,16 @@ function verifyPremiumGate(routeId,sourceChapter,sourceChoiceIndex,targetChapter
  const source=chapter(routeId,sourceChapter),target=chapter(routeId,targetChapter);
  const premium=target.choices.find(x=>x.id===choiceId);
  assert.ok(premium,routeId+' premium story choice is authored');
- assert.equal(E.availableChoices(state.miras3,target).find(x=>x.choice.id===choiceId).available,false,routeId+' premium branch stays locked before its prerequisite');
+ assert.equal(E.availableChoices(state,target).find(x=>x.choice.id===choiceId).available,false,routeId+' premium branch stays locked before its prerequisite');
  const trigger=source.choices[sourceChoiceIndex];
  const committedTrigger=E.commitChoice(legacy,source,trigger);
  assert.equal(committedTrigger.ok,true,routeId+' prerequisite decision commits');
- assert.equal(E.availableChoices(state.miras3,target).find(x=>x.choice.id===choiceId).available,true,routeId+' prior decision unlocks the premium branch');
+ assert.equal(E.availableChoices(state,target).find(x=>x.choice.id===choiceId).available,true,routeId+' prior decision unlocks the premium branch');
  const committed=E.commitChoice(legacy,target,premium);
  assert.equal(committed.ok,true,routeId+' premium branch commits in the live story engine');
- assert.ok(state.miras3.storyGraph.decisionJournal.some(x=>x.choiceId===choiceId&&x.narrativeType===narrativeType),routeId+' narrative type is preserved in the story journal');
- assert.ok(state.miras3.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choiceId&&x.turn.speaker===speaker),routeId+' premium betrayal schedules its authored delayed character response');
- assert.ok(state.miras3.economy.stain.length>0,routeId+' premium dark option leaves a persistent stain');
+ assert.ok(state.storyGraph.decisionJournal.some(x=>x.choiceId===choiceId&&x.narrativeType===narrativeType),routeId+' narrative type is preserved in the story journal');
+ assert.ok(state.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choiceId&&x.turn.speaker===speaker),routeId+' premium betrayal schedules its authored delayed character response');
+ assert.ok(state.economy.stain.length>0,routeId+' premium dark option leaves a persistent stain');
 }
 assert.equal(window.Miras3PremiumChoices.choiceCount,6,'six special premium choices are installed');
 assert.equal(window.Miras3DepthAuthoredA.applied,80,'underworld, law, public-service and athlete chapters receive 40 authored depth expansions');
@@ -346,7 +346,7 @@ verifyPremiumGate('underworld',11,3,13,'uw13_open_fathers_letter','underworld_le
  const state=E.startCareer(legacy,'underworld'),s=chapter('underworld',11),c=s.choices.find(x=>x.id==='uw11_secure_fathers_letter');
  assert.ok(c,'sealed father letter is an actual choice in the mafia route');
  assert.equal(E.commitChoice(legacy,s,c).ok,true,'player can secure the unopened letter');
- assert.equal(state.miras3.flags.underworld_father_letter_found,true,'letter discovery persists as a save flag');
+ assert.equal(state.flags.underworld_father_letter_found,true,'letter discovery persists as a save flag');
 }
 verifyPremiumGate('law',12,1,13,'law13_sell_client_file','law_client_sale','baran');
 verifyPremiumGate('public',11,1,13,'pol13_bribe_close_case','police_file_bribe','leyla');
@@ -366,24 +366,24 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
 // Wealth protection: a large reserve covers an ordinary expense without entering ruin.
 {
  const legacy={version:2,slot:90,playerName:'Rezerv Kalkanı',firstName:'Rezerv',lastName:'Kalkanı',age:18};
- const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state.miras3);
+ const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state);
  economy.liquidCash=0;economy.bankBalance=0;economy.vaultReserve=100000000;
- const cost=Eco.applyRoutineCost(state.miras3,1000000,'Yerel bakım gideri','routine-reserve-shield');
+ const cost=Eco.applyRoutineCost(state,1000000,'Yerel bakım gideri','routine-reserve-shield');
  assert.equal(cost.paid,1000000,'routine expense can draw within the five-percent reserve shield');
  assert.equal(cost.arrears,0,'large reserve prevents a minor routine expense from becoming arrears');
  assert.equal(economy.ruin.status,'stable','ordinary reserve draw cannot trigger ruin');
- assert.equal(Eco.applyRoutineCost(state.miras3,1000000,'Yerel bakım gideri','routine-reserve-shield').duplicate,true,'routine transaction is idempotent');
+ assert.equal(Eco.applyRoutineCost(state,1000000,'Yerel bakım gideri','routine-reserve-shield').duplicate,true,'routine transaction is idempotent');
 }
 // Routine arrears are counted as liabilities and do not disappear from net worth.
 {
  const legacy={version:2,slot:91,playerName:'Açık Hesap',firstName:'Açık',lastName:'Hesap',age:18};
- const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state.miras3);
- economy.liquidCash=100;economy.bankBalance=0;economy.vaultReserve=0;Eco.syncToLegacy(state.miras3);
- const result=Eco.applyRoutineCost(state.miras3,200,'Küçük bakım faturası','routine-arrear-ledger');
+ const state=E.startCareer(legacy,'entrepreneur'),economy=Eco.ensure(state);
+ economy.liquidCash=100;economy.bankBalance=0;economy.vaultReserve=0;Eco.syncToLegacy(state);
+ const result=Eco.applyRoutineCost(state,200,'Küçük bakım faturası','routine-arrear-ledger');
  assert.equal(result.paid,100);
  assert.equal(result.arrears,100);
  assert.equal(economy.liabilities.arrears.routine-arrear-ledger_arrears.balance,100,'unpaid routine amount is represented in liabilities');
- assert.equal(Eco.netWorth(state.miras3),-100,'net worth includes the unpaid routine liability');
+ assert.equal(Eco.netWorth(state),-100,'net worth includes the unpaid routine liability');
 }
 
 console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
