@@ -1,0 +1,169 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const root=process.argv[2]||'miras-android/app/src/main/assets';
+const modules=[
+ 'miras-world.js','miras-consequences.js','miras3-hub.js',
+ 'miras3-contracts.js','miras3-economy.js','miras3-story-graph.js','miras3-save-adapter.js',
+ 'miras3-content.js','miras3-pack1-additions.js','miras3-pack1-chapter5.js',
+ 'miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js',
+ 'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js',
+ 'miras3-pack1-chapters8-10.js','miras3-pack1-chapters8-10-prose.js',
+ 'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
+ 'miras3-prose.js','miras3-integration.js','miras3-engine.js'
+];
+const window={};
+const sandbox={window,console,Date,Math,JSON,Number,String,Object,Array,Map,Set,Intl};
+vm.createContext(sandbox);
+for(const name of modules){
+ const file=path.join(root,name);
+ assert.ok(fs.existsSync(file),'Missing integration module '+file);
+ vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:name,timeout:10000});
+}
+const {MirasWorld:W,MirasHub:H,Miras3Content:D,Miras3:E,Miras3Economy:Eco,Miras3StoryGraph:G,Miras3SaveAdapter:Save,Miras3Integration:I}=window;
+assert.ok(W&&H&&D&&E&&Eco&&G&&Save&&I,'all Miras 3.1 integration modules loaded');
+
+const audit=I.validate();
+assert.equal(audit.ok,true,'all chapter 11–15 authored turns, world contracts and graph references validate: '+audit.errors.join(' | '));
+assert.equal(audit.authoredScenes,40,'eight careers each have five authored character scenes');
+
+const allLines=new Set();
+for(const routeId of D.ROUTE_IDS){
+ const route=D.ROUTES[routeId];
+ const pack=route.chapters.filter(ch=>ch.chapter>=11&&ch.chapter<=15);
+ assert.equal(pack.length,5,routeId+' has five first-pack finale scenes');
+ for(const scene of pack){
+  assert.equal(scene.dialogueAuthoredBy,'miras3-1-character-pack',scene.id+' must use hand-authored character dialogue');
+  assert.ok(scene.question&&scene.question===scene.conflict,scene.id+' has a route-specific central question');
+  assert.equal(scene.turns.length,3,scene.id+' has three character turns');
+  assert.equal(scene.choices.length,3,scene.id+' has three authored decisions');
+  for(const turn of scene.turns){
+   assert.ok(route.cast[turn.speaker],scene.id+' speaker belongs to this career cast: '+turn.speaker);
+   const key=turn.line.trim().toLocaleLowerCase('tr-TR');
+   assert.ok(!allLines.has(key),'character dialogue must not be copied between scenes: '+key);
+   allLines.add(key);
+  }
+  for(const choice of scene.choices){
+   assert.ok(choice.storyEffect&&choice.storyEffect.branchKey,choice.id+' changes a narrative branch');
+   assert.ok(choice.storyEffect.delayedTurn&&choice.storyEffect.delayedTurn.line,choice.id+' has an authored delayed character reaction');
+   assert.ok(choice.storyEffect.delay>=2&&choice.storyEffect.delay<=6,choice.id+' delayed reaction is 2–6 scenes');
+   assert.ok(choice.storyEffect.exitSeal.unlocks.length,choice.id+' opens a persistent path');
+  }
+ }
+}
+assert.ok(allLines.size>=120,'all 120 authored NPC lines are unique');
+
+const oldSave={
+ version:2,slot:3,gameMode:'miras3-preview',playerName:'Kayıt Testi',history:[{sceneId:'law_01',choiceId:'old_choice'}],
+ miras3:{
+  enabled:true,careerId:'law',
+  resources:{cleanMoney:123456,dirtyMoney:700,debt:{client:{balance:9000,interestRate:.02}},heat:12,stain:['old_stain'],leverage:{file:2},loyalty:{baro_buro:33}},
+  episode:{number:1,completedChapterIds:['law_01','law_02'],status:'active'},
+  hub:{finance:{bankBalance:5000,portfolio:{}},assets:{properties:[],businesses:[],vehicles:[],home:null},family:{members:[{id:'mother',relation:77,trust:66}]}},
+  flags:{clientPromisedConfidentiality:true},storyMemory:{facts:{sealedFile:true},promises:[{id:'call_client'}]}
+ }
+};
+const originalSave=JSON.stringify(oldSave);
+const migrated=Save.migrateSave(oldSave);
+assert.equal(migrated.ok,true,'old Miras 3 save migrates');
+assert.equal(JSON.stringify(oldSave),originalSave,'migration does not mutate the source save');
+assert.equal(migrated.migratedSave.miras3.schemaVersion,1);
+assert.equal(migrated.migratedSave.miras3.economy.liquidCash,123456);
+assert.equal(migrated.migratedSave.miras3.economy.dirtyMoney,700);
+assert.equal(migrated.migratedSave.miras3.economy.liabilities.debts.client.balance,9000);
+assert.deepEqual(migrated.migratedSave.miras3.episode.completedChapterIds,['law_01','law_02']);
+assert.equal(migrated.migratedSave.miras3.flags.clientPromisedConfidentiality,true);
+assert.equal(migrated.migratedSave.miras3.hub.family.members[0].relation,77);
+assert.equal(Save.migrateSave({version:99,miras3:{schemaVersion:99}}).readOnly,true,'newer save version is read-only');
+
+const wealthy=W.createState('wealthy_test',200);
+wealthy.hub=H.create({displayName:'Servet Testi',profession:'Kurumsal'},200);
+Eco.ensure(wealthy);
+wealthy.economy.vaultReserve=1000000000;
+wealthy.economy.liquidCash=200;
+wealthy.economy.bankBalance=0;
+Eco.syncToLegacy(wealthy);
+const netWorthBefore=Eco.netWorth(wealthy);
+for(let i=0;i<25;i++){
+ const result=Eco.applyRoutineCost(wealthy,20000,'Olağan işletme gideri','routine_'+i);
+ assert.equal(result.ok,true);
+ assert.equal(result.ruinTriggered,false);
+}
+assert.equal(wealthy.economy.ruin.status,'stable','routine costs cannot trigger ruin');
+assert.ok(Eco.netWorth(wealthy)>900000000,'billion-scale protected reserve remains substantially intact');
+assert.ok(Eco.netWorth(wealthy)<netWorthBefore,'paid expenses reduce net worth transparently');
+assert.equal(Eco.validate(wealthy).ok,true);
+
+const fragile=W.createState('fragile_test',50);
+fragile.hub=H.create({displayName:'Likidite Testi',profession:'İşletme'},50);
+Eco.ensure(fragile);
+fragile.economy.liquidCash=50;
+fragile.economy.vaultReserve=0;
+fragile.economy.bankBalance=0;
+Eco.syncToLegacy(fragile);
+const shortfall=Eco.applyRoutineCost(fragile,10000,'Beklenmeyen küçük gider','fragile_cost');
+assert.equal(shortfall.ok,true);
+assert.ok(shortfall.arrears>0);
+assert.equal(Object.keys(fragile.resources.debt).length,0,'shortfall is not silently converted into an interest-bearing loan');
+assert.equal(fragile.economy.ruin.status,'stable','one ordinary expense cannot trigger ruin');
+
+const frozen=W.createState('freeze_test',0);
+frozen.hub=H.create({displayName:'Varlık Testi',profession:'Kurumsal'},0);
+Eco.ensure(frozen);
+frozen.economy.vaultReserve=1000000000;
+const freeze=Eco.freezeAssets(frozen,800000000,{id:'court_order_1',authority:'Mahkeme',reason:'Doğrulanmış tedbir kararı',sourceEventId:'asset_freeze_scene'});
+assert.equal(freeze.ok,true);
+assert.equal(frozen.economy.restrictedVaultReserve,800000000);
+assert.equal(frozen.economy.ruin.status,'restricted','asset restriction is tied to recorded authority evidence');
+assert.equal(Eco.validate(frozen).ok,true);
+
+const reckless=W.createState('reckless_test',0);
+reckless.hub=H.create({displayName:'Risk Testi',profession:'Girişimci'},0);
+Eco.ensure(reckless);
+reckless.economy.vaultReserve=100000000;
+const denied=Eco.burnCapital(reckless,40000000,'high_risk_investment',false,'Oyuncu onaylamadı');
+assert.equal(denied.ok,false,'capital loss requires explicit player consent');
+const burned=Eco.burnCapital(reckless,40000000,'high_risk_investment',true,'Oyuncunun kabul ettiği yüksek riskli yatırım');
+assert.equal(burned.ok,true);
+assert.equal(reckless.economy.ruin.status,'dark_break','a deliberately burned major share of capital can trigger dark break');
+assert.ok(reckless.economy.scars.includes('ruin_scar'),'dark break leaves a persistent scar');
+assert.equal(Eco.validate(reckless).ok,true);
+
+for(const routeId of D.ROUTE_IDS){
+ const route=D.ROUTES[routeId];
+ const legacy={version:2,slot:1,playerName:'Hikâye Testi',firstName:'Hikâye',lastName:'Testi',age:18};
+ const m=E.startCareer(legacy,routeId);
+ m.episode.completedChapterIds=route.chapters.filter(ch=>ch.chapter<11).map(ch=>ch.id);
+ const scene=route.chapters.find(ch=>ch.chapter===11);
+ const choice=scene.choices[2];
+ const result=E.commitChoice(legacy,scene,choice);
+ assert.equal(result.ok,true,routeId+' chapter 11 critical choice commits');
+ assert.ok(m.storyGraph.decisionJournal.some(x=>x.choiceId===choice.id),routeId+' decision enters story journal');
+ assert.ok(m.storyGraph.pendingEchoes.some(x=>x.sourceChoiceId===choice.id),routeId+' decision queues a personal delayed echo');
+ assert.ok(m.economy.grudges.some(x=>x.causeId===choice.id),routeId+' betrayal/side-exit option changes a named relationship');
+ assert.ok(m.storyGraph.sealedDoors.length>0,routeId+' choice permanently closes at least one path');
+ const echo=m.storyGraph.pendingEchoes.find(x=>x.sourceChoiceId===choice.id);
+ m.timeline.sceneAdvances=echo.triggerAtAdvance;
+ const due=G.collectDueEchoTurns(m,route);
+ assert.equal(due.length,1,routeId+' delayed character reaction fires after its chosen delay');
+ assert.equal(due[0].speaker,choice.storyEffect.delayedTurn.speaker);
+ assert.equal(due[0].line,choice.storyEffect.delayedTurn.line);
+ assert.ok(!m.storyGraph.pendingEchoes.some(x=>x.id===echo.id),'fired character echo is removed from pending queue');
+}
+
+const blockedLegacy={version:2,slot:1,playerName:'Nakit Akışı',firstName:'Nakit',lastName:'Akışı',age:18};
+const blockedState=E.startCareer(blockedLegacy,'entrepreneur');
+blockedState.hub.unlocked=true;
+blockedState.hub.finance.expenses=[{id:'rent',label:'Kira',amount:50000,creditorId:'rent-creditor',active:true}];
+blockedState.resources.cleanMoney=100;
+blockedState.economy.vaultReserve=0;
+Eco.syncFromLegacy(blockedState);
+const beforeDebt=JSON.stringify(blockedState.resources.debt);
+const blockedPeriod=H.action(blockedState,{id:'cashflow-protection-test',type:'period.advance'});
+assert.equal(blockedPeriod.ok,false,'life hub refuses an unfunded period instead of auto-opening credit');
+assert.equal(JSON.stringify(blockedState.resources.debt),beforeDebt,'blocked period does not create a new creditor loan');
+assert.equal(blockedState.hub.period,0,'blocked period does not advance time');
+
+console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
