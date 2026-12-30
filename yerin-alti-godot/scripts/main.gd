@@ -347,7 +347,7 @@ func _render_story() -> void:
 	var idx=int(GameState.data.episode)+1
 	var scenes: Array=ep.get("scenes",[])
 	var scene_idx=int(GameState.data.scene)
-	scroll_content.add_child(_label("SEZON 1  •  BÖLÜM "+str(idx)+" / 15",11,ACCENT,true))
+	scroll_content.add_child(_label("SEZON 1  •  BÖLÜM "+str(idx)+" / "+str(StorySeason1.EPISODES.size()),11,ACCENT,true))
 	scroll_content.add_child(_label(String(ep.get("title","")),24,TEXT,true))
 	scroll_content.add_child(_label(String(ep.get("subtitle",""))+"  ·  "+String(ep.get("location","İstanbul")),13,GOLD))
 	var progress=ProgressBar.new()
