@@ -29,7 +29,7 @@ assert.equal(JSON.stringify(state.miras3),before,'blocked decision leaves save u
 assert.equal(E.authorizeRewardedChoice(legacy,choice.id,{source:'not_google',requestId:'bad'}).ok,false,'untrusted proof is rejected');
 assert.equal(E.authorizeRewardedChoice(legacy,choice.id,{source:'google_mobile_ads_rewarded',requestId:'earned'}).ok,true);
 assert.equal(E.commitChoice(legacy,scene,choice).ok,true,'decision commits after native reward');
-assert.equal(state.miras3.monetization.rewardTokens[choice.id],undefined,'reward token is one-use');
+assert.equal(state.monetization.rewardTokens[choice.id],undefined,'reward token is one-use');
 const adsWindow={MirasAndroid:{showRewardedAd(id){adsWindow.pending=id},openPrivacyOptions(){adsWindow.opened=true}},document:{getElementById(){return null}}};
 adsWindow.pending=null;vm.runInNewContext(fs.readFileSync(path.join(root,'miras-ads.js'),'utf8'),{window:adsWindow,Map,Promise,Date,String});
 (async()=>{
