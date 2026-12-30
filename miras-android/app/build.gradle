@@ -3,34 +3,35 @@ plugins {
 }
 
 def ciRunNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+def configuredGmaAppId = project.findProperty('gmaAppId')?.toString()?.trim()
+def configuredGamRewardedAdUnitId = project.findProperty('gamRewardedAdUnitId')?.toString()?.trim()
+def gmaAppId = configuredGmaAppId ?: 'ca-app-pub-3940256099942544~3347511713'
+def gamRewardedAdUnitId = configuredGamRewardedAdUnitId ?: '/21775744923/example/rewarded'
+def isReleaseTask = gradle.startParameter.taskNames.any { it.toLowerCase(Locale.ROOT).contains('release') }
+if (isReleaseTask && (!configuredGmaAppId || !configuredGamRewardedAdUnitId)) {
+    throw new GradleException('Release requires -PgmaAppId and -PgamRewardedAdUnitId from the approved Google Ad Manager account. Debug uses test IDs only.')
+}
 
 android {
     namespace 'com.miras.oyun'
     compileSdk 36
-
+    buildFeatures { buildConfig true }
     defaultConfig {
-        // Separate app identity keeps the previously installed Miras and its saves intact.
         applicationId 'com.miras.kariyer.preview'
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionCode 3100 + ciRunNumber
         versionName "3.1.${ciRunNumber}"
+        manifestPlaceholders = [gmaAppId: gmaAppId]
+        buildConfigField 'String', 'GAM_REWARDED_AD_UNIT_ID', '"' + gamRewardedAdUnitId + '"'
+        buildConfigField 'boolean', 'GMA_TEST_ADS', String.valueOf(!configuredGamRewardedAdUnitId)
     }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false; shrinkResources false; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' } }
+    androidResources { noCompress 'html', 'js', 'css', 'json' }
+}
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-            shrinkResources false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-
-    androidResources {
-        noCompress 'html', 'js', 'css', 'json'
-    }
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

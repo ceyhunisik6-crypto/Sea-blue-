@@ -46,6 +46,9 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
 
+      - name: Install rewarded ads and choice monetization
+        run: python miras-android/patches/install_miras_ads.py
+
       - name: Validate loaded Miras 3.1 modules
         run: |
           set -euo pipefail
@@ -61,7 +64,7 @@ jobs:
             'miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',
             'miras3-prose.js','miras3-character-arcs.js','miras3-premium-choices.js','miras3-depth-authored-a.js','miras3-depth-authored-b.js',
             'miras3-depth-authored-c.js','miras3-depth-authored-d.js','miras3-world-packet-contract.js','miras3-integration.js','miras3-engine.js',
-            'miras3-ui.js','miras3-life-hub.js'
+            'miras3-monetization.js','miras-ads.js','miras3-ui.js','miras3-life-hub.js'
           )
           for name in modules:
             assert f'<script src="{name}"></script>' in html, f'Module not loaded: {name}'
@@ -75,9 +78,10 @@ jobs:
       - name: Syntax-check JavaScript
         run: |
           set -euo pipefail
-          for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-pack1-chapters11-15.js miras3-pack1-chapters11-15-prose.js miras3-prose.js miras3-character-arcs.js miras3-premium-choices.js miras3-depth-authored-a.js miras3-depth-authored-b.js miras3-depth-authored-c.js miras3-depth-authored-d.js miras3-world-packet-contract.js miras3-engine.js miras3-ui.js miras3-life-hub.js; do
+          for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-integration.js miras-world.js miras-consequences.js miras3-hub.js miras3-content.js miras3-pack1-additions.js miras3-pack1-chapter5.js miras3-pack1-prose.js miras3-pack1-chapter5-prose.js miras3-pack1-chapters6-7.js miras3-pack1-chapters6-7-prose.js miras3-pack1-chapters8-10.js miras3-pack1-chapters8-10-prose.js miras3-pack1-chapters11-15.js miras3-pack1-chapters11-15-prose.js miras3-prose.js miras3-character-arcs.js miras3-premium-choices.js miras3-depth-authored-a.js miras3-depth-authored-b.js miras3-depth-authored-c.js miras3-depth-authored-d.js miras3-world-packet-contract.js miras3-engine.js miras3-monetization.js miras-ads.js miras3-ui.js miras3-life-hub.js; do
             node --check "miras-android/app/src/main/assets/$module"
           done
+          node --check miras-android/tests/miras_ads_regressions.cjs
           node --check miras-android/tests/miras3_regressions.cjs
           node --check miras-android/tests/miras3_integration_regressions.cjs
           node --check miras-android/tests/career_depth_regressions.cjs
@@ -92,6 +96,7 @@ jobs:
           node miras-android/tests/career_android_smoke.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/assets
           node miras-android/tests/miras_audio_regressions.cjs miras-android/app/src/main/assets/miras-audio.js
           node miras-android/tests/miras_narrative_regressions.cjs miras-android/app/src/main/assets/miras-narrative.js
+          node miras-android/tests/miras_ads_regressions.cjs miras-android/app/src/main/assets
           node miras-android/tests/miras3_regressions.cjs miras-android/app/src/main/assets
           node miras-android/tests/miras3_integration_regressions.cjs miras-android/app/src/main/assets
 
@@ -109,8 +114,10 @@ jobs:
           EXPECTED_VERSION_CODE=$((3100 + GITHUB_RUN_NUMBER))
           grep -F "versionCode='$EXPECTED_VERSION_CODE'" /tmp/miras31-badging.txt
           grep -F "versionName='3.1.$GITHUB_RUN_NUMBER'" /tmp/miras31-badging.txt
-          grep -F "application-label:'Miras 3.1 Integration Test'" /tmp/miras31-badging.txt
-          for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-character-arcs.js miras3-premium-choices.js miras3-depth-authored-a.js miras3-depth-authored-b.js miras3-depth-authored-c.js miras3-depth-authored-d.js miras3-world-packet-contract.js miras3-integration.js; do
+          grep -F "sdkVersion:'24'" /tmp/miras31-badging.txt
+          grep -F "targetSdkVersion:'36'" /tmp/miras31-badging.txt
+          grep -F "application-label:'Miras 3.1'" /tmp/miras31-badging.txt
+          for module in miras3-contracts.js miras3-economy.js miras3-story-graph.js miras3-save-adapter.js miras3-character-arcs.js miras3-premium-choices.js miras3-depth-authored-a.js miras3-depth-authored-b.js miras3-depth-authored-c.js miras3-depth-authored-d.js miras3-world-packet-contract.js miras3-integration.js miras3-monetization.js miras-ads.js; do
             unzip -l "$APK" "assets/$module" | grep -F "assets/$module"
           done
           sha256sum "$APK" | tee /tmp/miras31-apk.sha256
