@@ -23,6 +23,8 @@ const uiSource=fs.readFileSync(path.join(root,'miras3-ui.js'),'utf8');
 const lifeHubSource=fs.readFileSync(path.join(root,'miras3-life-hub.js'),'utf8');
 assert.ok(lifeHubSource.includes('lifeVaultDeposit')&&lifeHubSource.includes('lifeVaultWithdraw')&&lifeHubSource.includes('lifePayDebt'),'life hub exposes reserve controls and arrears repayment');
 assert.ok(uiSource.includes('setCareerProfile(r.id)')&&uiSource.includes('MirasAudio.choice()')&&uiSource.includes('MirasAudio.dialogue()')&&uiSource.includes('MirasAudio.transition()'),'career-specific ambience and interaction cues are wired into the actual UI');
+assert.ok(uiSource.includes('function openCreator(requestedSlot)'),'Miras creator honors the selected empty save slot');
+assert.ok(menuSource.includes("go.textContent='Yeni Miras 3.1 kariyeri';go.onclick=()=>window.Miras3UI.openCreator(i)"),'empty career slots open the new story, not the legacy mode');
 assert.ok(uiSource.includes("(env==='street'||env==='garage')"),'underworld street and garage scenes can activate rain ambience');
 assert.ok(window.Miras3LifeHub&&typeof window.Miras3LifeHub.render==='function','Miras 3.0 persistent life hub UI module is loaded');
 assert.ok(window.Miras3Contracts&&window.Miras3Economy&&window.Miras3StoryGraph&&window.Miras3SaveAdapter&&window.Miras3Integration,'Miras 3.1 runtime modules are loaded before the engine');
