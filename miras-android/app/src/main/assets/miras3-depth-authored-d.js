@@ -70,7 +70,7 @@
   'politics_13_kriz_aciklamasi':"İnceleme sürerken geçici hizmet önlemleri devam etmeli; denetim tamamlandığında maliyet artışının hangi karardan doğduğu ve düzeltmenin nasıl yapılacağı açıklanmalıdır.",
   'politics_14_vatandas_sozu':"Vatandaşlar bu takvimi bir sonraki toplantıda karşılaştırabilecek; gerçekleşmeyen her hedef için yeni tarih kadar gecikmenin sorumlusu olan birim de açıklanmalıdır."
  };
- let openings=0,outcomes=0,uniqueClosers=0;
+ let openings=0,outcomes=0,uniqueClosers=0,usedClosers=[];
  Object.entries(routes).forEach(([routeId,route])=>{
   for(const scene of route.chapters.filter(x=>Number(x.chapter)>=11&&Number(x.chapter)<=15)){
    if(countWords(scene.opening)<180&&!scene.mirasDepthDOpening){
@@ -85,15 +85,16 @@
      const closer=((SCENE_CLOSERS[routeId]||[])[Number(scene.chapter)-11]||[])[index%3];
      if(!closer)throw new Error('Missing scene-specific closure: '+scene.id+'/'+choice.id);
      choice.outcome+='\n\n'+BRANCH[routeId][index%3]+' '+closer;
+     usedClosers.push(closer);
      uniqueClosers++;
      choice.mirasDepthDOutcome=true;
-     if(countWords(choice.outcome)<75)choice.outcome+=' '+BRANCH[routeId][index];
+     if(countWords(choice.outcome)<75)choice.outcome+=' '+String(choice.storyEchoLine||scene.conflict||routeId.replace(/_/g,' ')+' kararının etkisi sonraki bölümde yeniden değerlendirilecek.');
      outcomes++;
     }
    });
   }
  });
  const audit=root.Miras3Prose.validate();
- root.Miras3DepthAuthoredD={openings,outcomes,uniqueClosers,audit};
+ root.Miras3DepthAuthoredD={openings,outcomes,uniqueClosers,closers:usedClosers,audit};
  if(!audit.ok)throw new Error('Depth pass D did not close all content gaps: '+audit.errors.join(' | '));
 })(window);
