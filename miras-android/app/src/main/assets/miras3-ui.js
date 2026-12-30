@@ -9,8 +9,8 @@
   var items=[['₺','Temiz para',money(m.resources.cleanMoney)],['◈','Kirli para',money(m.resources.dirtyMoney)],['▤','Borç',money(root.MirasWorld.totalDebt(m))],['⚑','Baskı',m.resources.heat+'/100']];
   $('hud').innerHTML='<div class="hud-progress-row"><span class="hud-progress-label">MİRAS 3.1 · '+esc(r.name)+'</span><b class="hud-progress-value">İLK PAKET · '+done+'/15</b></div><div class="hud-progress-track" role="progressbar" aria-label="İlk yayın paketi ilerlemesi" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+Math.min(done,15)+'"><span class="hud-progress-fill" style="width:'+Math.round(Math.min(done,15)/15*100)+'%"></span></div><div class="hud-chips">'+items.map(function(x,i){return '<span class="chip" style="--chip-i:'+i+'"><i>'+x[0]+'</i>'+x[1]+'<b>'+x[2]+'</b></span>'}).join('')+'</div>';
  }
- function openCreator(){
-  var slot=[1,2,3,4].find(function(i){return !readSlot(i)});
+ function openCreator(requestedSlot){
+  var preferred=Number(requestedSlot),slot=[1,2,3,4].includes(preferred)&&!readSlot(preferred)?preferred:[1,2,3,4].find(function(i){return !readSlot(i)});
   if(!slot){alert('Dört kayıt yuvası dolu. Önce bir yuvayı boşalt veya mevcut kariyeri yedekle.');return}
   stopTyping();set3DActive(false);setTop(false);$('w').dataset.view='creator';$('stage').style.display='block';$('stage').style.backgroundImage="url('art/city.webp'),url('art/city.svg')";
   $('stage').innerHTML='<div class="stage-atmosphere" aria-hidden="true"></div><div class="stage-menu-copy"><span class="overline">MİRAS 3.1 · YENİ NESİL KARİYER</span><strong>YENİ BİR YOL</strong><em>HER KARARIN HAFIZASI VAR</em></div>';
