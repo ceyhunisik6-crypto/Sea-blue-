@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 720 900">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#070910"/><stop offset=".56" stop-color="#14131a"/><stop offset="1" stop-color="#050508"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#e94b4d"/><stop offset="1" stop-color="#5a101a"/></linearGradient><radialGradient id="moon"><stop stop-color="#f1e6d1"/><stop offset="1" stop-color="#a69b90"/></radialGradient></defs>
+<rect width="720" height="900" fill="url(#bg)"/><circle cx="565" cy="110" r="63" fill="url(#moon)" opacity=".92"/>
+<path d="M0 420L40 388 60 397 84 338 104 350 129 286 151 315 176 260 198 315 225 300 248 345 280 320 312 367 348 314 376 360 405 295 433 332 462 280 492 337 523 295 550 348 582 270 615 330 646 286 680 350 720 310V560H0Z" fill="#101722"/>
+<path d="M0 500L45 480 65 435 82 481 118 463 150 500 185 455 219 499 255 469 290 508 325 460 358 515 390 465 424 503 460 457 495 505 530 460 564 510 602 450 639 498 675 456 720 496V900H0Z" fill="#080b11"/>
+<path d="M0 530H720M0 570H720" stroke="#5e252d" stroke-width="2" opacity=".5"/><path d="M0 670L110 640 180 675 260 620 340 670 425 622 515 682 610 625 720 664" fill="none" stroke="#bd313b" stroke-width="3" opacity=".6"/>
+<path d="M80 690V600M95 690V620M115 690V585M132 690V630M580 680V570M600 680V590M622 680V560" stroke="#202c3b" stroke-width="9"/>
+<path d="M0 785Q200 742 360 790T720 775V900H0Z" fill="#210c11"/><path d="M0 815Q200 765 360 815T720 805" fill="none" stroke="#b52934" stroke-width="4" opacity=".8"/>
+<text x="360" y="160" fill="#d8c9b7" font-size="18" letter-spacing="8" text-anchor="middle">İSTANBUL • GECE</text><text x="360" y="440" fill="#ede5de" font-size="80" font-family="Georgia,serif" font-weight="bold" text-anchor="middle" letter-spacing="-3">YERİN</text><text x="360" y="535" fill="url(#red)" font-size="102" font-family="Georgia,serif" font-weight="bold" text-anchor="middle" letter-spacing="-3">ALTI</text><text x="360" y="578" fill="#e5d8d0" font-size="20" font-family="Arial,sans-serif" text-anchor="middle" letter-spacing="3">GÜÇ • İSTİHBARAT • İHANET</text>
+</svg>
