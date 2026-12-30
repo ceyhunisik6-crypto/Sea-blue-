@@ -439,6 +439,16 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  assert.equal(H.action(state,{id:'vault-overdraw-test',type:'vault.withdraw',amount:99999}).ok,false,'reserve cannot be overdrawn');
 }
 {
+// Choice commits are atomic: an exception after state mutations restores the complete save snapshot.
+{
+ const legacy={version:2,slot:104,playerName:'İşlem Geri Alma',firstName:'İşlem',lastName:'Geri Alma',age:18};
+ const state=E.startCareer(legacy,'law'),scene=chapter('law',11),choice=scene.choices[0];
+ const before=JSON.stringify(state.miras3),original=I.afterChoice;
+ I.afterChoice=function(){throw new Error('forced-transaction-fault')};
+ assert.throws(()=>E.commitChoice(legacy,scene,choice),/forced-transaction-fault/,'unexpected integration failure is surfaced');
+ I.afterChoice=original;
+ assert.equal(JSON.stringify(state.miras3),before,'failed choice restores the complete Miras state without partial mutations');
+}
 // Players can repay a one-off routine arrear partially and then close it fully.
  const legacy={version:2,slot:103,playerName:'Gider Ödemesi',firstName:'Gider',lastName:'Ödemesi',age:18};
  const state=E.startCareer(legacy,'entrepreneur'),eco=Eco.ensure(state);
