@@ -311,6 +311,12 @@ assert.equal(interestState.hub.period,1,'funded current-period expenses advance 
 
 // Authored premium branches: each risky route is unlocked by a specific prior decision or discovered family clue.
 function chapter(routeId,n){return D.ROUTES[routeId].chapters.find(x=>Number(x.chapter)===n)}
+assert.equal(chapter('underworld',14).id,'underworld_14_son_hesap','renaming the repeated title preserves the saved scene ID');
+assert.equal(chapter('underworld',14).title,'Nihai Mutabakat','underworld chapter 14 has its unique editorial title');
+assert.equal(chapter('law',12).id,'law_12_uzman_raporu','law scene ID remains stable for existing saves');
+assert.equal(chapter('law',12).title,'Bilirkişi Raporuna İtiraz','law chapter 12 has its unique editorial title');
+assert.equal(chapter('corporate',13).id,'corporate_13_yonetim_kurulu','corporate scene ID remains stable for existing saves');
+assert.equal(chapter('corporate',13).title,'Kurula Teslim Planı','corporate chapter 13 has its unique editorial title');
 function verifyPremiumGate(routeId,sourceChapter,sourceChoiceIndex,targetChapter,choiceId,narrativeType,speaker){
  const legacy={version:2,slot:70+sourceChapter,playerName:'Premium Gate',firstName:'Premium',lastName:'Gate',age:18};
  const state=E.startCareer(legacy,routeId);
