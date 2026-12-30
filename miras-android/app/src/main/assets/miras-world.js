@@ -101,7 +101,7 @@
  function createState(careerId,initialCleanMoney){
   return {schemaVersion:1,careerId,activeWorldId:null,resources:{cleanMoney:Math.max(0,num(initialCleanMoney)),dirtyMoney:0,debt:{},heat:0,stain:[],leverage:{},loyalty:{},ledger:[]},flags:{},sceneHistory:[],openDoors:[],sealedDoors:[],echoesHeard:[],activeFactionIds:[]};
  }
- function totalDebt(state){const d=state&&state.resources&&state.resources.debt||{};return Object.keys(d).reduce((sum,k)=>sum+Math.max(0,num(d[k]&&d[k].balance)),0)}
+ function totalDebt(state){if(root.Miras3Economy&&state&&state.resources)return root.Miras3Economy.totalLiabilities(state);const d=state&&state.resources&&state.resources.debt||{};return Object.keys(d).reduce((sum,k)=>sum+Math.max(0,num(d[k]&&d[k].balance)),0)}
  function evaluateRequirements(req,state){
   if(!req)return {ok:true,reason:''};
   const m=state&&state.miras3||state||{},r=m.resources||{};
