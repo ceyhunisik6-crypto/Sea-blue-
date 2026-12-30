@@ -16,6 +16,8 @@ assert.match(html,/function renderPropertyManagement\(/);
 assert.match(html,/function exportCareerBackup\(/);
 assert.match(html,/function showCareerBackupImport\(/);
 assert.match(html,/MIRAS 2D WALK TRANSITION/);
+assert.ok(html.includes('miras3-career-progression.js'));
+assert.ok(fs.existsSync(path.join(assetDir,'miras3-career-progression.js')),'Missing profession-specific progression engine');
 assert.ok(html.includes('miras-audio.js'));
 assert.ok(html.includes('miras-narrative.js'));
 assert.ok(html.includes('miras-cinematic.css'));

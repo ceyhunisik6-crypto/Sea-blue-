@@ -14,6 +14,7 @@
   base.activeWorldId=null;
   base.routeWorldIds=clone(route.worldIds);
   base.profile={displayName:legacyState.playerName||legacyState.firstName||'Yeni Kariyer',profession:route.name,age:legacyState.age||18};
+  if(root.Miras3CareerProgression)base.careerProgression=root.Miras3CareerProgression.create(careerId);
   base.relationships={};
   base.storyMemory={facts:{},promises:[],events:[],choices:[]};
   base.episode={number:1,chapterNo:1,expectedChapters:40,completedChapterIds:[],status:'active'};
@@ -133,6 +134,7 @@
  }
  function validate(){
   const errors=[];
+  if(root.Miras3CareerProgression){const progression=root.Miras3CareerProgression.validate(root.Miras3Content.ROUTES);errors.push(...progression.errors)}else errors.push('missing Miras3CareerProgression');
   const worlds=root.MirasWorld.validatePackets();errors.push(...worlds.errors);
   const content=root.Miras3Content.validate();errors.push(...content.errors);if(content.lineConflicts&&content.lineConflicts.length)errors.push(...content.lineConflicts);
   if(root.Miras3Prose){const prose=root.Miras3Prose.validate();errors.push(...prose.errors)}else errors.push('missing Miras3Prose long-form pack');

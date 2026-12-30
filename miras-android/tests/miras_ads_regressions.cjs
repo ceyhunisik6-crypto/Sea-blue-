@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const root=process.argv[2]||'miras-android/app/src/main/assets';
 const modules=[
 'miras-world.js','miras-consequences.js','miras3-hub.js','miras3-contracts.js','miras3-economy.js',
-'miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-pack1-additions.js',
+'miras3-story-graph.js','miras3-save-adapter.js','miras3-content.js','miras3-career-progression.js','miras3-pack1-additions.js',
 'miras3-pack1-chapter5.js','miras3-pack1-prose.js','miras3-pack1-chapter5-prose.js',
 'miras3-pack1-chapters6-7.js','miras3-pack1-chapters6-7-prose.js','miras3-pack1-chapters8-10.js',
 'miras3-pack1-chapters8-10-prose.js','miras3-pack1-chapters11-15.js','miras3-pack1-chapters11-15-prose.js',

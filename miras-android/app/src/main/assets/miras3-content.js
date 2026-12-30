@@ -391,7 +391,7 @@
    });
    if(route.episodeArcs.length!==5)errors.push(id+': 40-chapter season requires five authored eight-chapter acts');
   });
-  return {ok:errors.length===0&&lineConflicts.length===0,errors,lineConflicts,routeCount:ROUTE_IDS.length,authoredChapters:allChapters().length,plannedSeasonChapters:ROUTE_IDS.length*40,contentStatus:'vertical-slice-10-of-40-per-route'};
+  const writtenPerRoute=ROUTE_IDS.map(id=>ROUTES[id].chapters.length);const minWritten=writtenPerRoute.length?Math.min.apply(null,writtenPerRoute):0;const maxWritten=writtenPerRoute.length?Math.max.apply(null,writtenPerRoute):0;return {ok:errors.length===0&&lineConflicts.length===0,errors,lineConflicts,routeCount:ROUTE_IDS.length,authoredChapters:allChapters().length,plannedSeasonChapters:ROUTE_IDS.length*40,minWrittenPerRoute:minWritten,maxWrittenPerRoute:maxWritten,contentStatus:'vertical-slice-'+minWritten+'-of-40-per-route'};
  }
  root.Miras3Content={ROUTES,ROUTE_IDS,ENVIRONMENTS,allChapters,validate};
 })(window);
