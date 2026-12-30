@@ -442,11 +442,11 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  state.resources.cleanMoney=200;Eco.syncFromLegacy(state);
  const partial=H.action(state,{id:'arrear-partial-test',type:'debt.pay',creditorId:'payable-arrear-test_arrears',amount:40});
  assert.equal(partial.ok,true,'arrear can be partially paid');
- assert.equal(Eco.ensure(state).liabilities.arrears.payable-arrear-test_arrears.balance,60,'partial payment updates liability');
+ assert.equal(Eco.ensure(state).liabilities.arrears['payable-arrear-test_arrears'].balance,60,'partial payment updates liability');
  assert.equal(Eco.ensure(state).arrears.find(x=>x.id==='payable-arrear-test_arrears').balance,60,'partial payment updates the operational arrear mirror');
  const final=H.action(state,{id:'arrear-final-test',type:'debt.pay',creditorId:'payable-arrear-test_arrears',amount:60});
  assert.equal(final.ok,true,'arrear can be closed with a final payment');
- assert.equal(Eco.ensure(state).liabilities.arrears.payable-arrear-test_arrears,undefined,'closed arrear leaves no liability');
+ assert.equal(Eco.ensure(state).liabilities.arrears['payable-arrear-test_arrears'],undefined,'closed arrear leaves no liability');
  assert.equal(Eco.ensure(state).arrears.find(x=>x.id==='payable-arrear-test_arrears').status,'paid','operational arrear is marked paid');
 }
 
