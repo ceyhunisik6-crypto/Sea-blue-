@@ -124,8 +124,10 @@
   const propertiesValue=(h.assets.properties||[]).reduce((n,x)=>n+num(x.marketValue),0)+(h.assets.home?num(h.assets.home.marketValue):0);
   const vehicleValue=(h.assets.vehicles||[]).reduce((n,x)=>n+num(x.marketValue),0);
   const recurringExpenses=(h.finance.expenses||[]).filter(x=>x.active!==false).reduce((n,x)=>n+num(x.amount),0);
-  const debt=root.MirasWorld?root.MirasWorld.totalDebt(m):0;
-  return {name:h.profile.displayName,profession:h.profile.profession,followers:h.social.followers,bankBalance:h.finance.bankBalance,cleanMoney:num(r.cleanMoney),dirtyMoney:num(r.dirtyMoney),debt,portfolioValue,propertiesValue,vehicleValue,monthlyIncome:num(h.finance.monthlyIncome)+num(h.finance.monthlyRentalIncome),monthlyExpenses:recurringExpenses,netWorth:num(r.cleanMoney)+num(r.dirtyMoney)+h.finance.bankBalance+portfolioValue+propertiesValue+vehicleValue-debt,home:h.assets.home&&h.assets.home.name,vehicles:(h.assets.vehicles||[]).length,phone:h.phone.model,careerStatus:m.careerStatus||'Devam ediyor'};
+  const economy=root.Miras3Economy?root.Miras3Economy.syncFromLegacy(m):null;
+  const debt=economy&&root.Miras3Economy?root.Miras3Economy.totalLiabilities(m):(root.MirasWorld?root.MirasWorld.totalDebt(m):0);
+  const netWorth=economy&&root.Miras3Economy?root.Miras3Economy.netWorth(m):num(r.cleanMoney)+num(r.dirtyMoney)+h.finance.bankBalance+portfolioValue+propertiesValue+vehicleValue-debt;
+  return {name:h.profile.displayName,profession:h.profile.profession,followers:h.social.followers,bankBalance:h.finance.bankBalance,cleanMoney:num(r.cleanMoney),dirtyMoney:num(r.dirtyMoney),vaultReserve:economy?num(economy.vaultReserve):0,restrictedVaultReserve:economy?num(economy.restrictedVaultReserve):0,debt,portfolioValue,propertiesValue,vehicleValue,monthlyIncome:num(h.finance.monthlyIncome)+num(h.finance.monthlyRentalIncome),monthlyExpenses:recurringExpenses,netWorth,home:h.assets.home&&h.assets.home.name,vehicles:(h.assets.vehicles||[]).length,phone:h.phone.model,careerStatus:m.careerStatus||'Devam ediyor'};
  }
  function action(m,action){
   ensure(m);const h=m.hub,r=m.resources||{},id=String(action&&action.id||'');
@@ -134,7 +136,22 @@
   const amount=Math.max(0,num(action.amount)),kind=action.type;
   const log={id,type:kind,amount,period:h.period};
   function fail(reason){return {ok:false,reason}}
-  if(kind==='bank.deposit'){
+  if(kind==='vault.deposit'||kind==='vault.withdraw'){
+   if(!root.Miras3Economy)return fail('Kasa rezervi sistemi yüklenemedi.');
+   const economy=root.Miras3Economy.ensure(m);
+   if(amount<=0)return fail('Kasa işlemi için pozitif bir tutar gir.');
+   if(kind==='vault.deposit'){
+    if(num(economy.liquidCash)<amount)return fail('Kasa rezervine yatırmak için yeterli temiz nakdin yok.');
+    economy.liquidCash=Math.round((num(economy.liquidCash)-amount)*100)/100;
+    economy.vaultReserve=Math.round((num(economy.vaultReserve)+amount)*100)/100;
+   }else{
+    if(num(economy.vaultReserve)<amount)return fail('Kasa rezervinde bu tutar bulunmuyor.');
+    economy.vaultReserve=Math.round((num(economy.vaultReserve)-amount)*100)/100;
+    economy.liquidCash=Math.round((num(economy.liquidCash)+amount)*100)/100;
+   }
+   root.Miras3Economy.syncToLegacy(m);
+   log.vaultReserve=economy.vaultReserve;
+  }else if(kind==='bank.deposit'){
    if(amount<=0||num(r.cleanMoney)<amount)return fail('Banka hesabına yalnızca yeterli durumdaki temiz para yatırılabilir.');
    r.cleanMoney-=amount;h.finance.bankBalance+=amount;
   }else if(kind==='bank.withdraw'){
@@ -165,17 +182,30 @@
    h.assets.properties.push({id:action.assetId||'property_'+(h.assets.properties.length+1),name:action.name||'Yatırım mülkü',marketValue:amount,rent:Math.round(amount*.003)});
   }else if(kind==='debt.pay'){
    const creditorId=String(action.creditorId||''),debt=r.debt&&r.debt[creditorId];
-   if(!debt||num(debt.balance)<=0)return fail('Ödenecek alacaklı veya açık borç bulunamadı.');
-   const requested=amount>0?amount:num(debt.balance);
-   const walletPaid=Math.min(requested,num(debt.balance),Math.max(0,num(r.cleanMoney)));
-   const bankPaid=action.useBank===false?0:Math.min(requested-walletPaid,num(debt.balance)-walletPaid,Math.max(0,num(h.finance.bankBalance)));
+   const economy=root.Miras3Economy?root.Miras3Economy.ensure(m):null;
+   const arrear=!debt&&economy&&economy.liabilities.arrears&&economy.liabilities.arrears[creditorId];
+   const balance=debt?num(debt.balance):arrear?num(arrear.balance):0;
+   if(balance<=0)return fail('Ödenecek alacaklı veya açık borç bulunamadı.');
+   const requested=amount>0?amount:balance;
+   const walletPaid=Math.min(requested,balance,Math.max(0,num(r.cleanMoney)));
+   const bankPaid=action.useBank===false?0:Math.min(requested-walletPaid,balance-walletPaid,Math.max(0,num(h.finance.bankBalance)));
    const paid=walletPaid+bankPaid;
    if(paid<=0)return fail('Temiz nakit veya banka bakiyesi bulunmuyor.');
    r.cleanMoney-=walletPaid;h.finance.bankBalance-=bankPaid;
-   debt.balance=Math.max(0,Math.round((num(debt.balance)-paid)*100)/100);
-   if(debt.balance<=0)delete r.debt[creditorId];
-   log.creditorId=creditorId;log.paid=paid;log.walletPaid=walletPaid;log.bankPaid=bankPaid;log.remainingDebt=debt.balance;
-   m.flags=m.flags||{};m.flags['debt_paid_'+creditorId]=debt.balance<=0;
+   const remaining=Math.max(0,Math.round((balance-paid)*100)/100);
+   if(debt){
+    debt.balance=remaining;
+    if(remaining<=0)delete r.debt[creditorId];
+   }else if(arrear){
+    if(remaining<=0)delete economy.liabilities.arrears[creditorId];
+    else arrear.balance=remaining;
+    (economy.arrears||[]).forEach(row=>{
+     if(String(row.id)===creditorId){row.balance=remaining;row.amount=remaining;row.status=remaining<=0?'paid':'unpaid'}
+    });
+    root.Miras3Economy.syncToLegacy(m);
+   }
+   log.creditorId=creditorId;log.paid=paid;log.walletPaid=walletPaid;log.bankPaid=bankPaid;log.remainingDebt=remaining;
+   m.flags=m.flags||{};m.flags['debt_paid_'+creditorId]=remaining<=0;
   }else if(kind==='expense.add'){
    const expenseId=String(action.expenseId||'').trim(),label=String(action.label||'').trim();
    if(!expenseId||!label||amount<=0)return fail('Gider için benzersiz kimlik, açıklama ve pozitif tutar gerekli.');
