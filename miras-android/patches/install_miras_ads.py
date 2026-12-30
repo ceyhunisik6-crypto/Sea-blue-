@@ -43,7 +43,7 @@ old_click = """   b.onclick=function(){
      var result=root.Miras3.commitChoice(state,chapter,c);
      if(!result.ok){alert(result.reason||'Bu karar şu anda uygulanamıyor.');return}
      state.miras3PreviewOutcome={chapterId:chapter.id,chapterTitle:chapter.title,choiceId:c.id,choiceTitle:c.title,outcome:c.outcome,narrativeResult:result.narrativeResult||null,careerEnding:result.careerEnding||null,readyConsequences:result.readyConsequences||[],echoes:result.echoes||[]};
-     state.history.push({age:state.age,title:chapter.title,choice:c.title,outcome:c.outcome,impact:'Miras 3.1 kalıcı dünya sonucu'});
+     state.history.push({age:state.age,ageMonths:state.ageMonths||state.age*12,ageLabel:progression?progression.ageLabel:(state.age+' yaş'),careerStage:progression?progression.stage:null,title:chapter.title,choice:c.title,outcome:c.outcome,impact:'Miras 3.1 kalıcı dünya sonucu'});
      writeSave();renderOutcome();
     }catch(error){console.error(error);alert('Karar kaydedilemedi: '+error.message)}
    };"""
@@ -55,7 +55,7 @@ new_click = """   b.onclick=function(){
       var result=root.Miras3.commitChoice(state,chapter,c);
       if(!result.ok){alert(result.reason||'Bu karar şu anda uygulanamıyor.');b.disabled=false;return}
       state.miras3PreviewOutcome={chapterId:chapter.id,chapterTitle:chapter.title,choiceId:c.id,choiceTitle:c.title,outcome:c.outcome,narrativeResult:result.narrativeResult||null,careerEnding:result.careerEnding||null,readyConsequences:result.readyConsequences||[],echoes:result.echoes||[]};
-      state.history.push({age:state.age,title:chapter.title,choice:c.title,outcome:c.outcome,impact:'Miras 3.1 kalıcı dünya sonucu'});
+      state.history.push({age:state.age,ageMonths:state.ageMonths||state.age*12,ageLabel:progression?progression.ageLabel:(state.age+' yaş'),careerStage:progression?progression.stage:null,title:chapter.title,choice:c.title,outcome:c.outcome,impact:'Miras 3.1 kalıcı dünya sonucu'});
       writeSave();renderOutcome();
      }catch(error){console.error(error);alert('Karar kaydedilemedi: '+error.message);b.disabled=false}
     }
