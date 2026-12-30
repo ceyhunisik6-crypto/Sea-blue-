@@ -16,7 +16,12 @@ for(const name of names){
 const {MirasWorld:W,MirasConsequences:C,MirasHub:H,Miras3Content:D,Miras3Prose:P,Miras3:E}=window;
 assert.ok(W&&C&&H&&D&&P&&E,'All 3.0 modules are linked in dependency order');
 assert.ok(window.Miras3UI&&typeof window.Miras3UI.renderScene==='function','Miras 3.0 preview UI module is loaded');
+const menuSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.ok(menuSource.includes('MİRAS 3.1 · YENİ HİKÂYE KARİYERİ')&&menuSource.includes("quickStart').onclick=()=>window.Miras3UI.openCreator()"),'new eight-world story is the primary career entry');
+assert.ok(menuSource.includes('KLASİK KARİYER · 72 BÖLÜM')&&menuSource.includes("classicQuickStart').onclick=()=>"),'legacy 72-chapter mode remains available as a secondary route');
 const uiSource=fs.readFileSync(path.join(root,'miras3-ui.js'),'utf8');
+const lifeHubSource=fs.readFileSync(path.join(root,'miras3-life-hub.js'),'utf8');
+assert.ok(lifeHubSource.includes('lifeVaultDeposit')&&lifeHubSource.includes('lifeVaultWithdraw')&&lifeHubSource.includes('lifePayDebt'),'life hub exposes reserve controls and arrears repayment');
 assert.ok(uiSource.includes('setCareerProfile(r.id)')&&uiSource.includes('MirasAudio.choice()')&&uiSource.includes('MirasAudio.dialogue()')&&uiSource.includes('MirasAudio.transition()'),'career-specific ambience and interaction cues are wired into the actual UI');
 assert.ok(uiSource.includes("(env==='street'||env==='garage')"),'underworld street and garage scenes can activate rain ambience');
 assert.ok(window.Miras3LifeHub&&typeof window.Miras3LifeHub.render==='function','Miras 3.0 persistent life hub UI module is loaded');
