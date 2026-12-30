@@ -85,6 +85,8 @@ jobs:
           python /tmp/miras-patch_career_game.py miras-android/app/src/main/assets/index.html
           python -m py_compile miras-android/patches/career/apply_career_world_v4.py
           python miras-android/patches/career/apply_career_world_v4.py miras-android/app/src/main/assets/index.html
+          python -m py_compile miras-android/patches/yerin_alti_story.py
+          python miras-android/patches/yerin_alti_story.py miras-android/app/src/main/assets/index.html
           test -s miras-android/app/src/main/assets/art/city.svg
           test -s miras-android/app/src/main/assets/art/office.svg
           test -s miras-android/app/src/main/assets/art/garage.svg
@@ -109,6 +111,8 @@ jobs:
           node /tmp/miras-visual-regressions.cjs miras-android/app/src/main/assets/index.html
           node --check miras-android/tests/career_world_v4.cjs
           node miras-android/tests/career_world_v4.cjs miras-android/app/src/main/assets/index.html
+          node --check miras-android/tests/yerin_alti_regressions.cjs
+          node miras-android/tests/yerin_alti_regressions.cjs miras-android/app/src/main/assets/index.html
 
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
@@ -142,30 +146,30 @@ jobs:
           diff -u /tmp/source-three.sha /tmp/apk-three.sha
           unzip -p "$APK" assets/THREE-LICENSE.txt | grep -F 'The MIT License'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          cp "$APK" "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-$GITHUB_RUN_NUMBER.apk"
-          sha256sum "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-$GITHUB_RUN_NUMBER.apk"
-          ls -lh "miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-$GITHUB_RUN_NUMBER.apk"
+          cp "$APK" "miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-$GITHUB_RUN_NUMBER.apk"
+          sha256sum "miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-$GITHUB_RUN_NUMBER.apk"
+          ls -lh "miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-$GITHUB_RUN_NUMBER.apk"
 
       - name: Upload career APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Miras-Kariyer-Android-v1.1-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-${{ github.run_number }}.apk
+          name: Yerin-Alti-Android-v1.2-${{ github.run_number }}
+          path: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.1-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish career APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: miras-kariyer-v1.1.${{ github.run_number }}
-          name: Miras Kariyer Android v1.1.${{ github.run_number }}
+          tag_name: yerin-alti-v1.2.${{ github.run_number }}
+          name: YERİN ALTI Android v1.2.${{ github.run_number }}
           body: |
-            Miras Kariyer standalone Android debug APK.
+            YERİN ALTI standalone Android debug APK.
 
             - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
             - App version: 1.1.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
-            - Eight career starts and 72 main story chapters
-            - 200 authored mini-event seeds selected by player context; not all occur in one campaign
+            - 15 story episodes and 72 authored scenes; 8 backgrounds converge into one protagonist arc
+            - 8 goal-driven autonomous characters, character memory, inter-character conversations, investigation, relationships and economy
             - Eight city districts and six competing power groups
             - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
             - Illustrated 2D articulated character motion and ten local scene backgrounds
@@ -174,6 +178,6 @@ jobs:
             - Offline runtime; no internet permission required
             - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
             - Automated CI does not replace physical handset testing.
-          files: miras-android/app/build/outputs/apk/debug/Miras-Kariyer-v1.1-${{ github.run_number }}.apk
+          files: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.1-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
