@@ -1,4 +1,4 @@
-name: Build Miras Career Android APK
+name: Build YERİN ALTI Android APK
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Miras Career APK
+    name: Build, test and publish YERİN ALTI APK
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -126,10 +126,10 @@ jobs:
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-badging.txt
           grep -F "package: name='com.miras.kariyer'" /tmp/miras-badging.txt
-          EXPECTED_VERSION_CODE=$((1100 + GITHUB_RUN_NUMBER))
+          EXPECTED_VERSION_CODE=$((1200 + GITHUB_RUN_NUMBER))
           echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
           grep -F "versionCode='${EXPECTED_VERSION_CODE}'" /tmp/miras-badging.txt
-          grep -F "versionName='1.1.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
+          grep -F "versionName='1.2.${GITHUB_RUN_NUMBER}'" /tmp/miras-badging.txt
           unzip -p "$APK" assets/index.html | sha256sum | cut -d' ' -f1 > /tmp/apk-html.sha
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
@@ -154,7 +154,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Yerin-Alti-Android-v1.2-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.1-${{ github.run_number }}.apk
+          path: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -167,7 +167,7 @@ jobs:
             YERİN ALTI standalone Android debug APK.
 
             - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
-            - App version: 1.1.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
+            - App version: 1.2.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
             - 15 story episodes and 72 authored scenes; 8 backgrounds converge into one protagonist arc
             - 8 goal-driven autonomous characters, character memory, inter-character conversations, investigation, relationships and economy
             - Eight city districts and six competing power groups
@@ -178,6 +178,6 @@ jobs:
             - Offline runtime; no internet permission required
             - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
             - Automated CI does not replace physical handset testing.
-          files: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.1-${{ github.run_number }}.apk
+          files: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
