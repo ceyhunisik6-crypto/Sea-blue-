@@ -312,7 +312,7 @@ js = r"""
     r.insertAdjacentHTML('afterbegin','<header class="ya-brand"><div class="ya-brand-kicker">GÜÇ · İSTİHBARAT · YERALTI · İHANET · SİYASET</div><div class="ya-brand-title">YERİN <em>ALTI</em></div><div class="ya-brand-sub">İstanbul’un gölgesinde her kararın bir bedeli var.</div></header>');
   }
   const oldMenu=menu;
-  menu=function(){oldMenu();ensureYerinState();installNav();};
+  menu=function(){oldMenu();if(!state)return;ensureYerinState();installNav();};
   const oldShowStatus=typeof showStatus==='function'?showStatus:null;
   globalThis.YERIN_ALTI={
     episodes:EPISODES,story:CAREER_STORY,agents,ensureYerinState,applyYerinEffects,advanceAgentTurns,
