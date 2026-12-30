@@ -58,11 +58,20 @@
  function debtTotal(e){
   const debtTotalValue=rowTotal(e.liabilities&&e.liabilities.debts);
   const guaranteeTotal=rowTotal(e.liabilities&&e.liabilities.guarantees);
-  const liabilityArrears=rowTotal(e.liabilities&&e.liabilities.arrears);
-  const operationalArrears=rowTotal(Object.fromEntries((e.arrears||[]).filter(x=>x&&x.status!=='paid').map(x=>[x.id||String(x.createdAtTurn)+'_'+String(x.reason||''),x])));
-  // The operational arrears list and liability sub-ledger mirror the same receivable.
-  // Count whichever is more complete, never both, so the same unpaid bill cannot be double charged.
-  return debtTotalValue+guaranteeTotal+Math.max(liabilityArrears,operationalArrears);
+  const arrearBalances=new Map();
+  Object.entries(e.liabilities&&e.liabilities.arrears||{}).forEach(([id,row])=>{
+   arrearBalances.set(String(id),num(row&&row.balance!=null?row.balance:row));
+  });
+  (e.arrears||[]).filter(row=>row&&row.status!=='paid').forEach((row,index)=>{
+   const id=String(row.id||('operational_arrear_'+index));
+   arrearBalances.set(id,Math.max(arrearBalances.get(id)||0,num(row.balance!=null?row.balance:row.amount)));
+  });
+  const arrearsTotal=Array.from(arrearBalances.values()).reduce((sum,value)=>sum+value,0);
+  return debtTotalValue+guaranteeTotal+arrearsTotal;
+ }
+ function totalLiabilities(m){
+  const e=syncFromLegacy(m);
+  return debtTotal(e);
  }
  function netWorth(m){
   const e=ensure(m),assets=num(e.liquidCash)+num(e.dirtyMoney)+num(e.vaultReserve)+num(e.restrictedVaultReserve)+num(e.bankBalance);
@@ -171,5 +180,5 @@
   if(e.scars.includes('ruin_scar')&&!e.ruin.evidence.some(x=>['player_burned_capital','assets_restricted_by_authority','fragile_severe_cost_chain'].includes(x.type)))errors.push('ruin_scar has no qualifying evidence');
   return {ok:errors.length===0,errors,netWorth:netWorth(m)};
  }
- root.Miras3Economy={ensure,syncFromLegacy,syncToLegacy,netWorth,applyRoutineCost,recordSevereCost,freezeAssets,releaseRestrictedAssets,burnCapital,openRecoveryOffer,acceptRecovery,stabilize,validate};
+ root.Miras3Economy={ensure,syncFromLegacy,syncToLegacy,totalLiabilities,netWorth,applyRoutineCost,recordSevereCost,freezeAssets,releaseRestrictedAssets,burnCapital,openRecoveryOffer,acceptRecovery,stabilize,validate};
 })(window);
