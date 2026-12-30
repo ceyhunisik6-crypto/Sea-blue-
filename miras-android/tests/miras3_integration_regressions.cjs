@@ -334,6 +334,8 @@ assert.equal(window.Miras3DepthAuthoredB.applied,80,'commerce, corporate, creato
 assert.equal(window.Miras3DepthAuthoredC.applied,6,'all six premium branches receive bespoke aftermath prose');
 assert.equal(window.Miras3DepthAuthoredD.openings,11,'eleven short scene openings receive route-specific continuity');
 assert.equal(window.Miras3DepthAuthoredD.outcomes,98,'ninety-eight short choice outcomes receive route-specific consequences');
+assert.equal(window.Miras3DepthAuthoredD.uniqueClosers,98,'all repaired outcomes use a scene-specific ending');
+assert.equal(new Set(window.Miras3DepthAuthoredD.closers).size,98,'no repaired outcome reuses another scene ending');
 assert.equal(window.Miras3DepthAuthoredD.audit.ok,true,'all 120 scenes and 360 base choice outcomes meet the full narrative depth contract');
 assert.equal(window.Miras3WorldPacketContract.audit.ok,true,'scene and choice worldPacket schema validates before integration');
 const proseAudit=window.Miras3Prose.validate();
@@ -355,9 +357,14 @@ verifyPremiumGate('creator',13,1,14,'creator14_sell_source_access','creator_sour
 
 // Chapter 11–15 prose must remain authored per scene, with no repeated generic tail injection.
 assert.ok(!/const OUTCOME_TAILS|const CHAPTER_DEPTH/.test(fs.readFileSync(path.join(root,'miras3-pack1-chapters11-15-prose.js'),'utf8')),'shared prose tails are removed');
+assert.ok(!fs.readFileSync(path.join(root,'miras3-depth-authored-d.js'),'utf8').includes('Bu sonuç özellikle'),'generic universal outcome tail is removed');
 const longForm=window.Miras3Pack1Chapters11To15Prose;
 assert.ok(longForm&&longForm.missing.length===0,'all 40 chapter 11–15 continuations resolve to a real scene');
 assert.equal(Object.keys(longForm.continuations).length,40,'every career has five individually authored long-form continuations');
+for(const routeId of D.ROUTE_IDS){
+ const lateTitles=D.ROUTES[routeId].chapters.map(scene=>scene.title.trim().toLocaleLowerCase('tr-TR'));
+ assert.equal(new Set(lateTitles).size,lateTitles.length,routeId+' has no duplicate chapter titles');
+}
 for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.filter(x=>x.chapter>=11&&x.chapter<=15)){
  assert.ok(scene.opening.includes(longForm.continuations[scene.id]),scene.id+' retains its unique authored continuation');
  assert.ok(scene.choices.every(x=>!x.outcome.includes('Bölüm: '+scene.title+'. Seçimin: ')),scene.id+' has no appended generic choice ending');
@@ -390,6 +397,57 @@ for(const routeId of D.ROUTE_IDS)for(const scene of D.ROUTES[routeId].chapters.f
  economy.liabilities.arrears[arrearKey]=arrear;
  economy.arrears=operationalArrears;
  assert.equal(netWorthWithoutArrear-netWorthWithArrear,100,'net worth subtracts the mirrored unpaid routine liability once, not zero or twice');
+}
+
+
+{
+// All distinct liabilities count once; mirrored routine arrears are deduplicated by their stable ID.
+ const legacy={version:2,slot:101,playerName:'Toplam Borç',firstName:'Toplam',lastName:'Borç',age:18};
+ const state=E.startCareer(legacy,'entrepreneur'),eco=Eco.ensure(state);
+ state.resources.debt={creditor_a:{balance:200}};
+ eco.liquidCash=10000;eco.bankBalance=0;eco.vaultReserve=5000;
+ eco.liabilities.debts={creditor_a:{balance:200}};
+ eco.liabilities.guarantees={guarantee_a:{balance:50}};
+ eco.liabilities.arrears={same_bill:{balance:100},liability_only:{balance:70}};
+ eco.arrears=[{id:'same_bill',balance:100,status:'unpaid'},{id:'operational_only',balance:30,status:'unpaid'}];
+ assert.equal(Eco.totalLiabilities(state),450,'debt, guarantee and three distinct arrears are counted once');
+ state.hub.assets.businesses=[{id:'shop',name:'İşletme',marketValue:25000}];
+ Eco.syncFromLegacy(state);
+ const dashboard=H.dashboard(state);
+ assert.equal(dashboard.netWorth,Eco.netWorth(state),'dashboard and economy net worth use the same assets, reserves and liabilities');
+ assert.equal(dashboard.vaultReserve,5000,'dashboard exposes the protected reserve');
+}
+{
+// Reserve deposits and withdrawals are explicit, balanced and idempotent through the hub action ledger.
+ const legacy={version:2,slot:102,playerName:'Kasa Testi',firstName:'Kasa',lastName:'Testi',age:18};
+ const state=E.startCareer(legacy,'entrepreneur'),eco=Eco.ensure(state);
+ eco.liquidCash=10000;eco.vaultReserve=0;Eco.syncToLegacy(state);
+ const deposit=H.action(state,{id:'vault-deposit-test',type:'vault.deposit',amount:3000});
+ assert.equal(deposit.ok,true,'cash can be moved into the protected reserve');
+ assert.equal(state.resources.cleanMoney,7000,'vault deposit debits the wallet once');
+ assert.equal(Eco.ensure(state).vaultReserve,3000,'vault deposit increases protected reserve');
+ const withdraw=H.action(state,{id:'vault-withdraw-test',type:'vault.withdraw',amount:1250});
+ assert.equal(withdraw.ok,true,'cash can be moved back from reserve');
+ assert.equal(state.resources.cleanMoney,8250,'vault withdrawal credits the wallet once');
+ assert.equal(Eco.ensure(state).vaultReserve,1750,'vault withdrawal decreases protected reserve');
+ assert.equal(H.action(state,{id:'vault-overdraw-test',type:'vault.withdraw',amount:99999}).ok,false,'reserve cannot be overdrawn');
+}
+{
+// Players can repay a one-off routine arrear partially and then close it fully.
+ const legacy={version:2,slot:103,playerName:'Gider Ödemesi',firstName:'Gider',lastName:'Ödemesi',age:18};
+ const state=E.startCareer(legacy,'entrepreneur'),eco=Eco.ensure(state);
+ eco.liquidCash=100;eco.bankBalance=0;eco.vaultReserve=0;Eco.syncToLegacy(state);
+ const created=Eco.applyRoutineCost(state,200,'Beklenmeyen bakım','payable-arrear-test');
+ assert.equal(created.arrears,100,'shortfall becomes an arrear');
+ state.resources.cleanMoney=200;Eco.syncFromLegacy(state);
+ const partial=H.action(state,{id:'arrear-partial-test',type:'debt.pay',creditorId:'payable-arrear-test_arrears',amount:40});
+ assert.equal(partial.ok,true,'arrear can be partially paid');
+ assert.equal(Eco.ensure(state).liabilities.arrears.payable-arrear-test_arrears.balance,60,'partial payment updates liability');
+ assert.equal(Eco.ensure(state).arrears.find(x=>x.id==='payable-arrear-test_arrears').balance,60,'partial payment updates the operational arrear mirror');
+ const final=H.action(state,{id:'arrear-final-test',type:'debt.pay',creditorId:'payable-arrear-test_arrears',amount:60});
+ assert.equal(final.ok,true,'arrear can be closed with a final payment');
+ assert.equal(Eco.ensure(state).liabilities.arrears.payable-arrear-test_arrears,undefined,'closed arrear leaves no liability');
+ assert.equal(Eco.ensure(state).arrears.find(x=>x.id==='payable-arrear-test_arrears').status,'paid','operational arrear is marked paid');
 }
 
 console.log('PASS: 40 bespoke chapter scenes, 120 unique NPC lines, 120 personal delayed choice reactions, route-specific branch marks, save-copy migration, wealth shield, asset freeze evidence, explicit ruin, persistent ruin scar and no-auto-debt cashflow.');
