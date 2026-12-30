@@ -144,7 +144,10 @@ func change_relation(id: String, changes: Dictionary) -> void:
 		if String(c.id)==id:
 			for key in changes:
 				c[key]=clampi(int(c.get(key,50))+int(changes[key]),0,100)
-			c.memory.append({"day":data.day,"text":"Oyuncunun kararı: "+String(data.history.back().get("choice",""))}) if c.has("memory") else c.set("memory",[{"day":data.day,"text":"Oyuncunun kararı ilişkisini etkiledi."}])
+			if c.has("memory"):
+				c["memory"].append({"day":data.day,"text":"Oyuncunun kararı ilişkisini etkiledi."})
+			else:
+				c["memory"]=[{"day":data.day,"text":"Oyuncunun kararı ilişkisini etkiledi."}]
 			return
 
 func advance_day(simulate := true) -> void:
