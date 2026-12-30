@@ -275,7 +275,7 @@ func _render_home() -> void:
 		body.add_child(_label("SEZON 1  /  BÖLÜM "+str(int(GameState.data.episode)+1)+" — "+String(ep.get("title","")),19,TEXT,true))
 		body.add_child(_label(String(ep.get("subtitle","")),13,MUTED))
 		var progress=ProgressBar.new()
-		progress.max_value=15
+		progress.max_value=StorySeason1.EPISODES.size()
 		progress.value=int(GameState.data.episode)+1
 		progress.show_percentage=false
 		progress.custom_minimum_size.y=10
