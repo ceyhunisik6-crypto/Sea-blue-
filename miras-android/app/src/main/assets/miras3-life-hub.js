@@ -39,7 +39,7 @@
   var debtOptions=debts.map(function(pair){return '<option value="'+escText(pair[0])+'">'+escText(pair[1].note||pair[0])+' · '+moneyFmt(pair[1].balance)+'</option>'}).join('');
   var stockOptions=root.MirasHub.STOCKS.map(function(x){return '<option value="'+escText(x.symbol)+'">'+escText(x.name)+' · '+moneyFmt(h.finance.market.prices[x.symbol])+'</option>'}).join('');
   setTop(false);$('stage').style.display='block';$('stage').style.backgroundImage="url('art/city.webp'),url('art/city.svg')";
-  $('stage').innerHTML='<div class="stage-atmosphere" aria-hidden="true"></div><div class="stage-menu-copy"><span class="overline">MİRAS 3.0 · HAYATININ YENİ DÖNEMİ</span><strong>YAŞAM MERKEZİ</strong><em>'+escText(state.playerName)+' · '+escText(r.name)+'</em></div>';
+  $('stage').innerHTML='<div class="stage-atmosphere" aria-hidden="true"></div><div class="stage-menu-copy"><span class="overline">MİRAS 3.1 · HAYATININ YENİ DÖNEMİ</span><strong>YAŞAM MERKEZİ</strong><em>'+escText(state.playerName)+' · '+escText(r.name)+'</em></div>';
   $('ui').style.maxHeight='100%';$('ui').style.background='linear-gradient(180deg,rgba(5,8,14,.08),rgba(5,8,14,.97) 14%,#070a10 100%)';
   $('in').innerHTML='<main class="life-hub-screen">'+
    '<header class="life-hub-header"><div><div class="eyebrow">YAYIN PAKETİ TAMAMLANDI · DÖNEM '+Number(h.period||0)+'</div><h1 class="scene-title">'+escText(state.playerName)+'</h1><p class="scene-text">'+escText(r.name)+' kariyerinde ilk 15 bölümlük paket tamamlandı. Kararların, ilişkilerin ve borçların aynı kayıtta korunuyor.</p></div><div class="life-pack-mark"><b>'+done+'/40</b><small>SEZON</small></div></header>'+
