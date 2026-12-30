@@ -364,6 +364,8 @@ verifyPremiumGate('creator',13,1,14,'creator14_sell_source_access','creator_sour
 // Chapter 11–15 prose must remain authored per scene, with no repeated generic tail injection.
 assert.ok(!/const OUTCOME_TAILS|const CHAPTER_DEPTH/.test(fs.readFileSync(path.join(root,'miras3-pack1-chapters11-15-prose.js'),'utf8')),'shared prose tails are removed');
 assert.ok(!fs.readFileSync(path.join(root,'miras3-depth-authored-d.js'),'utf8').includes('Bu sonuç özellikle'),'generic universal outcome tail is removed');
+const depthSource=fs.readFileSync(path.join(root,'miras3-depth-authored-d.js'),'utf8');
+assert.ok(!depthSource.includes('const BRANCH=')&&!depthSource.includes('BRANCH[routeId]'),'route-reused outcome prefixes are removed');
 const longForm=window.Miras3Pack1Chapters11To15Prose;
 assert.ok(longForm&&longForm.missing.length===0,'all 40 chapter 11–15 continuations resolve to a real scene');
 assert.equal(Object.keys(longForm.continuations).length,40,'every career has five individually authored long-form continuations');
