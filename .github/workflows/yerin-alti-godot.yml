@@ -1,0 +1,113 @@
+name: YERİN ALTI Android APK
+
+on:
+  push:
+    branches:
+      - yerin-alti-godot-migration
+    paths:
+      - 'yerin-alti-godot/**'
+      - '.github/workflows/yerin-alti-godot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Godot 4.8 Android export and verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Godot 4.8 and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configure debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" -noprompt
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Import project and validate GDScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version
+          godot --headless --path yerin-alti-godot --editor --quit
+
+      - name: Run narrative integrity tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path yerin-alti-godot --script res://tests/story_smoke_test.gd
+
+      - name: Export Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p yerin-alti-godot/build
+          godot --headless --path yerin-alti-godot --export-debug "Android" yerin-alti-godot/build/YERIN-ALTI-debug.apk
+          test -s yerin-alti-godot/build/YERIN-ALTI-debug.apk
+          unzip -t yerin-alti-godot/build/YERIN-ALTI-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging yerin-alti-godot/build/YERIN-ALTI-debug.apk | tee /tmp/badging.txt
+          grep -F "package: name='com.ceyhun.yerinalti'" /tmp/badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose yerin-alti-godot/build/YERIN-ALTI-debug.apk
+          sha256sum yerin-alti-godot/build/YERIN-ALTI-debug.apk | tee yerin-alti-godot/build/SHA256SUMS.txt
+          ls -lh yerin-alti-godot/build/YERIN-ALTI-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YERIN-ALTI-Android-debug
+          path: |
+            yerin-alti-godot/build/YERIN-ALTI-debug.apk
+            yerin-alti-godot/build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: yerin-alti-godot-v0.1.\${{ github.run_number }}
+          name: YERİN ALTI Android v0.1.\${{ github.run_number }} (Debug)
+          body: |
+            YERİN ALTI Godot 4.8 Android debug build.
+            - Separate migration branch; original MİRAS main branch was not overwritten.
+            - 17 authored narrative episodes, 68 scenes and 51 critical-choice options.
+            - 16 persistent characters, relationship values, local saves, delayed events and basic agent simulation.
+            - Istanbul district map, team, business/economy, messages and investigation screens.
+            - ARM64 APK, debug-signed for test installation only.
+            - This is not a Play Store release signature. Real-device QA is still required.
+          files: yerin-alti-godot/build/YERIN-ALTI-debug.apk
+          prerelease: true
+          overwrite_files: true
