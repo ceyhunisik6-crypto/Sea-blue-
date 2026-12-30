@@ -391,12 +391,12 @@
   politics:{domainId:'bureaucracy',faction:'civic_coalition',dirtyFaction:'coalition_broker',grudge:'elif',stain:'political_trust_breach',doors:['politics:public_trust','politics:coalition_deal']}
  };
  const sceneSuffix={
-  underworld:['borcun_sahibi','kirilma_noktasi','evin_kapisi','nihai_mutabakat','yeni_sabah'],
-  law:['tanigin_beyani','rapora_itiraz','muvvekkil_siniri','karar_gunu','meslegin_yolu'],
+  underworld:['borcun_sahibi','kirilma_noktasi','evin_kapisi','son_hesap','yeni_sabah'],
+  law:['tanigin_beyani','uzman_raporu','muvvekkil_siniri','karar_gunu','meslegin_yolu'],
   public:['denetim_raporu','butce_tercihi','personel_sorumlulugu','kamuoyunun_sorusu','hizmet_sozu'],
   athlete:['fiziksel_rapor','menajer_teklifi','takim_arkadasi','sezon_hedefi','yeni_sezonun_esigi'],
   entrepreneur:['tedarik_krizi','calisan_karari','fiyatlandirma','borc_ve_buyume','isletmenin_gelecegi'],
-  corporate:['uyum_incelemesi','ekip_catismasi','kurula_teslim_plani','etik_tercih','liderlik_yolu'],
+  corporate:['uyum_incelemesi','ekip_catismasi','yonetim_kurulu','etik_tercih','liderlik_yolu'],
   creator:['kaynak_guvenligi','sponsor_baskisi','duzeltme_yayini','topluluk_krizi','kanalin_yonu'],
   politics:['butce_komisyonu','ittifak_sinavi','kriz_aciklamasi','vatandasin_sozu','liderlik_mirasi']
  };
