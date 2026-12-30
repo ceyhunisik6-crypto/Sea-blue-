@@ -61,6 +61,8 @@
   if(!choice.worldPacketId||!root.MirasWorld.byId[choice.worldPacketId])return {ok:false,reason:'Bu seçim için tanımlı kariyer dünyası bulunamadı.'};
   const check=req(choice,m);if(!check.ok)return {ok:false,reason:check.reason};
   if(root.MirasConsequences){const audit=root.MirasConsequences.validateChoice(choice);if(audit.length)throw new Error(audit.join('; '))}
+  const transactionSnapshot=clone(m);
+  try{
   const effect=choice.effects||{};
   if(effect.resources)root.MirasWorld.applyEffects(m,effect.resources,'choice:'+choice.id);
   Object.assign(m.flags,clone(effect.flags||effect.resources&&effect.resources.flags||{}));
@@ -94,6 +96,11 @@
   if(m.episode.completedChapterIds.length>=releaseEnd)episodeResult=root.MirasHub.completeReleasePack(m);
   const careerEnding=m.episode&&m.episode.completed&&root.Miras3CharacterArcs?root.Miras3CharacterArcs.resolveCareer(m,root.Miras3Content.ROUTES[m.careerId]):null;
   return {ok:true,queued,fired,readyConsequences:clone(m.readyConsequences||[]),echoes,narrativeResult:clone(narrativeResult),careerEnding:clone(careerEnding),activeWorldId:m.activeWorldId,activeFactionId:m.activeFactionId,activeWorldChanged:priorActive!==m.activeWorldId,episodeResult,chapterCount:m.episode.completedChapterIds.length,resources:clone(m.resources)};
+  }catch(error){
+   Object.keys(m).forEach(key=>delete m[key]);
+   Object.assign(m,clone(transactionSnapshot));
+   throw error;
+  }
  }
  function visibleTurns(m,scene){
   const turns=(scene.turns||[]).filter(t=>!t.when||root.MirasWorld.evaluateRequirements(t.when,m).ok).map(clone);
