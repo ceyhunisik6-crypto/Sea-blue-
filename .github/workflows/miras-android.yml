@@ -99,6 +99,7 @@ jobs:
           test -s miras-android/app/src/main/assets/art/home.svg
           test -s miras-android/app/src/main/assets/art/press.svg
 
+      # Rebuild the responsive UI injector and full Android package on every UI fix.
       - name: Apply responsive cinematic YERİN ALTI interface
         run: |
           set -euo pipefail
