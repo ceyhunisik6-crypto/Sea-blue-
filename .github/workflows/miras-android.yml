@@ -2,7 +2,7 @@ name: Build YERİN ALTI Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, yerin-alti-godot-migration ]
     paths:
       - 'miras-android/**'
       - '.github/workflows/miras-android.yml'

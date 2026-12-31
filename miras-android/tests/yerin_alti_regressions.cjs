@@ -47,4 +47,8 @@ for(let i=0;i<5000;i++)api.applyYerinEffects({suspicion:i%2?1:-1,districts:{beyo
 assert.ok(y.investigation.suspicion>=0&&y.investigation.suspicion<=100,'Suspicion clamp');
 assert.ok(y.districts.beyoglu.influence>=0&&y.districts.beyoglu.influence<=100,'Influence clamp');
 for(const fn of ['resolveStoryChoice','renderStory','renderCity','renderTeam','renderIntel','renderRelationships','renderMessages','renderEconomy','renderOperations'])assert.equal(typeof api[fn],'function',fn+' exists');
-console.log('PASS: 15 episodes, 72 scenes, original 8 starts retained as backgrounds, 8 autonomous agents, 8 districts, 6 factions, memory/conversations, investigation, economy, local persistence and clamped world-state simulation');
+assert.ok(html.includes('ya-map-wrap'),'City screen must render a dynamic district influence map');
+assert.ok(html.includes('ya-avatar'),'Team screen must render character portrait cards');
+assert.ok(/@media\\s*\\(orientation:\\s*landscape\\)/.test(html),'Landscape layout rules missing');
+assert.ok(html.includes('100dvh'),'Viewport-height fit rules missing');
+console.log('PASS: 15 episodes, 72 scenes, original 8 starts retained as backgrounds, 8 autonomous agents, 8 districts, 6 factions, memory/conversations, investigation, economy, local persistence, portrait/map UI, responsive orientation and clamped world-state simulation');
