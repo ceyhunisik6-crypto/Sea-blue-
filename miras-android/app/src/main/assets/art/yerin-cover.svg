@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1350" viewBox="0 0 900 1350">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#050a14"/><stop offset=".48" stop-color="#172436"/><stop offset=".75" stop-color="#24141c"/><stop offset="1" stop-color="#06080d"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#263649"/><stop offset="1" stop-color="#070a11"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="1"><stop stop-color="#f34b50"/><stop offset="1" stop-color="#7e121e"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f5d69a"/><stop offset="1" stop-color="#7c573c"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e38b54" stop-opacity=".45"/><stop offset="1" stop-color="#e38b54" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="20"/></filter>
+</defs>
+<rect width="900" height="1350" fill="url(#sky)"/>
+<circle cx="690" cy="120" r="85" fill="#dbe4ed" opacity=".12"/>
+<path d="M711 75 A66 66 0 1 0 770 174 A76 76 0 1 1 711 75Z" fill="#e7e5d5" opacity=".7"/>
+<path d="M792 95 l8 17 18 1 -14 11 5 18 -17 -10 -15 10 4 -18 -14 -11 18 -1z" fill="#e5d1a3" opacity=".75"/>
+<ellipse cx="460" cy="770" rx="430" ry="280" fill="url(#glow)" filter="url(#blur)"/>
+<!-- Bosphorus skyline -->
+<path d="M0 690 L0 520 42 520 42 467 57 467 57 520 92 520 92 443 112 443 112 520 141 520 141 478 169 478 169 520 201 520 201 460 229 460 229 520 262 520 262 488 283 488 283 520 319 520 319 430 344 430 344 520 378 520 378 472 402 472 402 520 430 520 430 449 457 449 457 520 492 520 492 479 520 479 520 520 552 520 552 460 580 460 580 520 615 520 615 439 642 439 642 520 676 520 676 483 703 483 703 520 736 520 736 458 760 458 760 520 792 520 792 472 819 472 819 520 850 520 850 450 879 450 879 520 900 520 900 700Z" fill="#090d15"/>
+<path d="M42 520 L42 408 54 388 66 408 66 520 M313 520 L313 370 330 343 347 370 347 520 M730 520 L730 410 747 386 764 410 764 520" fill="#131a25" stroke="#4c3440" stroke-width="3"/>
+<!-- Galata tower -->
+<path d="M783 520 L793 398 L802 380 L811 398 L821 520Z" fill="#141b27" stroke="#a76b58" stroke-width="3"/>
+<path d="M786 402 L798 370 L814 402 M790 428 L815 428 M791 460 L817 460" fill="none" stroke="#d49a65" stroke-width="3"/>
+<!-- Bridge -->
+<path d="M0 620 Q185 586 350 620 Q528 655 900 607" fill="none" stroke="#bf303b" stroke-width="8" opacity=".82"/>
+<path d="M84 604 L105 400 M105 400 L128 604 M747 614 L769 392 M769 392 L793 614" stroke="#ba343d" stroke-width="7" fill="none"/>
+<path d="M105 400 L0 620 M105 400 L350 620 M769 392 L528 655 M769 392 L900 607" stroke="#a53a45" stroke-width="2" opacity=".75"/>
+<path d="M0 690 L900 690 L900 1350 L0 1350Z" fill="url(#water)"/>
+<g opacity=".35" stroke="#df9a66" stroke-width="2"><path d="M0 744 Q220 725 440 748 T900 737"/><path d="M0 795 Q240 770 470 798 T900 788"/><path d="M0 880 Q240 858 500 887 T900 866"/><path d="M0 965 Q250 946 520 972 T900 953"/></g>
+<!-- Title -->
+<text x="450" y="210" text-anchor="middle" fill="#e8ded0" font-family="Georgia,serif" font-weight="900" font-size="95" letter-spacing="5">YERİN</text>
+<text x="450" y="315" text-anchor="middle" fill="url(#red)" font-family="Georgia,serif" font-weight="900" font-size="104" letter-spacing="7">ALTI</text>
+<path d="M165 336 H735" stroke="#b32a36" stroke-width="3"/>
+<text x="450" y="372" text-anchor="middle" fill="#e6cfaa" font-family="Arial,sans-serif" font-size="18" letter-spacing="3">GÜÇ  •  İSTİHBARAT  •  YERALTI  •  İHANET  •  SİYASET</text>
+<!-- Character silhouettes -->
+<g>
+ <path d="M0 1350 Q35 1038 176 990 Q250 965 302 1019 Q355 1100 364 1350Z" fill="#090d14" stroke="#313b49" stroke-width="5"/>
+ <ellipse cx="196" cy="880" rx="72" ry="100" fill="#a9755f"/>
+ <path d="M124 888 Q109 769 192 750 Q273 761 269 877 Q231 837 204 829 Q162 858 124 888Z" fill="#171820"/>
+ <path d="M120 908 Q143 982 197 988 Q249 978 271 908 Q253 1017 197 1026 Q139 1011 120 908Z" fill="#21191a"/>
+ <path d="M346 1350 Q362 1097 452 1013 Q511 961 577 1012 Q652 1092 668 1350Z" fill="#0a0c12" stroke="#3a3a45" stroke-width="5"/>
+ <ellipse cx="506" cy="861" rx="78" ry="110" fill="#c28d71"/>
+ <path d="M428 868 Q410 747 503 725 Q601 745 586 872 Q556 823 527 817 Q486 839 428 868Z" fill="#171719"/>
+ <path d="M433 910 Q444 1003 507 1011 Q563 1003 580 906 Q575 1035 508 1050 Q437 1035 433 910Z" fill="#171719"/>
+ <path d="M633 1350 Q641 1090 728 1022 Q795 971 860 1031 Q895 1075 900 1350Z" fill="#0a0c12" stroke="#393a43" stroke-width="5"/>
+ <ellipse cx="767" cy="885" rx="73" ry="102" fill="#b88470"/>
+ <path d="M695 882 Q691 759 766 742 Q853 752 842 891 Q820 844 788 838 Q743 857 695 882Z" fill="#777c7d"/>
+ <path d="M696 912 Q705 1010 766 1020 Q829 1010 839 912 Q828 1054 764 1057 Q704 1046 696 912Z" fill="#838889"/>
+</g>
+<path d="M0 1160 L900 1080 L900 1350 L0 1350Z" fill="#07090e" opacity=".64"/>
+<text x="52" y="1274" fill="#cbb48f" font-family="Arial" font-size="18" letter-spacing="4">İSTANBUL · SEZON 1</text>
+<text x="52" y="1307" fill="#9299a4" font-family="Arial" font-size="12" letter-spacing="2">HER KARARIN BİR BEDELİ VAR</text>
+</svg>

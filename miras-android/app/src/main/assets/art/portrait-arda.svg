@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" viewBox="0 0 320 420">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1b2636"/><stop offset=".55" stop-color="#111720"/><stop offset="1" stop-color="#080a0f"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#8b5350" stop-opacity=".7"/><stop offset="1" stop-color="#8b5350" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x2=".9" y2="1"><stop stop-color="#bf8c70"/><stop offset="1" stop-color="#7d4c43"/></linearGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#313844"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+</defs>
+<rect width="320" height="420" fill="url(#bg)"/>
+<ellipse cx="166" cy="160" rx="132" ry="160" fill="url(#light)"/>
+<path d="M18 420 Q24 322 82 292 Q112 270 160 270 Q212 270 242 294 Q296 332 306 420Z" fill="url(#coat)" stroke="#4f4245" stroke-width="3"/>
+<path d="M113 284 L160 326 L210 284 L234 420 L82 420Z" fill="#151a22" stroke="#55505a" stroke-width="2"/>
+<path d="M132 236 L130 283 Q160 315 191 282 L185 232Z" fill="url(#skin)"/>
+<ellipse cx="162" cy="166" rx="70" ry="91" fill="url(#skin)"/>
+<path d="M94 153 Q80 92 124 73 Q184 43 222 98 Q240 121 229 163 Q210 124 188 118 Q151 147 94 153Z" fill="#17191d"/>
+<path d="M95 154 Q103 82 160 75 Q225 78 231 157 Q207 124 183 119 Q148 139 95 154Z" fill="#17191d"/>
+<path d="M103 174 Q119 161 137 172 M183 172 Q202 159 219 171" fill="none" stroke="#201a1b" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="135" cy="180" rx="6" ry="4" fill="#161619"/><ellipse cx="194" cy="180" rx="6" ry="4" fill="#161619"/>
+<path d="M163 185 L154 219 Q162 226 175 219" fill="none" stroke="#754941" stroke-width="3" stroke-linecap="round"/>
+<path d="M142 242 Q163 252 185 240" fill="none" stroke="#4e292b" stroke-width="4" stroke-linecap="round"/>
+<path d="M106 215 Q117 260 162 268 Q206 261 218 211 Q194 232 179 230 Q157 247 142 229 Q121 231 106 215Z" fill="#17191d" opacity=".92"/>
+<path d="M120 300 L159 334 L199 299" fill="none" stroke="#a52d36" stroke-width="4" opacity=".65"/>
+<path d="M25 20 L295 20" stroke="#b32c37" stroke-width="3" opacity=".8"/>
+<text x="18" y="394" fill="#d6b579" font-family="Arial" font-size="11" letter-spacing="2">ARDA KAYA</text>
+</svg>
