@@ -116,7 +116,20 @@ if js_marker not in html:
     if not scripts:
         raise SystemExit("UI polish failed: no inline game script found")
     last = scripts[-1]
-    html = html[:last.end(2)] + "\n" + js + "\n" + html[last.end(2):]
+    initializer = re.search(r'\\binit3D\\(\\);\\s*menu\\(\\);?\\s*
+
+if css_marker not in html or js_marker not in html:
+    raise SystemExit("UI polish injection did not complete")
+if 'name="viewport"' not in html:
+    raise SystemExit("Responsive viewport was not set")
+
+path.write_text(html, encoding="utf-8")
+print(f"Applied responsive cinematic UI to {path} ({len(html)} characters)")
+, last.group(2))
+    if not initializer:
+        raise SystemExit("UI polish failed: final game initializer not found")
+    insert_at = last.start(2) + initializer.start()
+    html = html[:insert_at] + "\n" + js + "\n" + html[insert_at:]
 
 if css_marker not in html or js_marker not in html:
     raise SystemExit("UI polish injection did not complete")
