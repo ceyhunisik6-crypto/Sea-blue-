@@ -141,6 +141,9 @@ landscape_css = r"""
 </style>
 """
 
+if "YERIN ALTI LANDSCAPE CINEMATIC V2" not in html:
+    html = html.replace("</head>", landscape_css + "\\n</head>", 1)
+
 js = r"""
 /* YERIN ALTI RESPONSIVE SHELL V1 */
 (function(){
