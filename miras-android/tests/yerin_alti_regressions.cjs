@@ -2,9 +2,9 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2],'utf8');
-const scripts=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/(?:^|\\s)src\\s*=/.test(m[1]));
+const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/(?:^|\s)src\s*=/.test(m[1]));
 assert.ok(scripts.length,'Inline game script missing');
-const source=scripts.at(-1)[2].replace(/\\binit3D\\(\\);\\s*menu\\(\\);?\\s*$/,'')+'\\nglobalThis.__yaTest={api:YERIN_ALTI,careers:CAREERS,story:CAREER_STORY};';
+const source=scripts.at(-1)[2].replace(/\binit3D\(\);\s*menu\(\);?\s*$/,'')+'\nglobalThis.__yaTest={api:YERIN_ALTI,careers:CAREERS,story:CAREER_STORY};';
 function el(id=''){return{id,style:{},children:[],textContent:'',innerHTML:'',onclick:null,disabled:false,dataset:{},classList:{add(){},remove(){}},append(...v){this.children.push(...v)},replaceChildren(...v){this.children=[...v]},insertAdjacentHTML(){},addEventListener(){},querySelector(){return null},querySelectorAll(){return[]},remove(){}}}
 const elements=new Map();
 const document={hidden:false,head:el('head'),body:el('body'),getElementById(id){if(!elements.has(id))elements.set(id,el(id));return elements.get(id)},createElement:el,addEventListener(){},querySelector(){return null},querySelectorAll(){return[]}};
