@@ -105,23 +105,22 @@ landscape_css = r"""
  #in .ya-map-wrap{background:linear-gradient(120deg,rgba(7,10,16,.38),rgba(7,10,16,.68)),url('art/istanbul-night.webp') center/cover!important;border-color:#7c5551!important}
  #in .ya-map-wrap svg{max-height:46vh!important}
  #in .ya-map-wrap svg>rect:first-of-type{opacity:.42}
- #in .ya-scene{padding:clamp(10px,1.6vw,18px)!important;border:1px solid #775056!important;border-radius:12px!important;background:linear-gradient(90deg,rgba(6,8,13,.94),rgba(6,8,13,.72)),url('art/story-riza-scene.webp') center 35%/cover!important;box-shadow:0 10px 28px #0008}
- #in .ya-avatar{width:clamp(46px,6vw,72px)!important;height:clamp(54px,8vw,88px)!important;flex-basis:clamp(46px,6vw,72px)!important;border:1px solid #b58b65!important;background-size:cover!important;background-position:center 27%!important;box-shadow:0 4px 13px #0009!important}
+ #in .ya-scene{padding:clamp(10px,1.6vw,18px)!important;border:1px solid #775056!important;border-radius:12px!important;background:linear-gradient(90deg,rgba(6,8,13,.94),rgba(6,8,13,.72)),url('art/istanbul-night.webp') center 35%/cover!important;box-shadow:0 10px 28px #0008}
+ #in .ya-avatar{width:clamp(46px,6vw,72px)!important;height:clamp(54px,8vw,88px)!important;flex-basis:clamp(46px,6vw,72px)!important;border:1px solid #b58b65!important;background-image:url('art/character-portraits.webp')!important;background-size:400% 100%!important;background-position:0% 35%!important;box-shadow:0 4px 13px #0009!important}
  #in .ya-avatar:before,#in .ya-avatar:after{display:none!important;content:none!important}
  #in .ya-avatar span{display:none!important}
- #in .ya-avatar-baran{background-image:url('art/portrait-baran.webp')!important}
- #in .ya-avatar-ezgi{background-image:url('art/portrait-ezgi.webp')!important}
- #in .ya-avatar-riza{background-image:url('art/portrait-riza.webp')!important}
- #in .ya-avatar-yavuz,#in .ya-avatar-koral,#in .ya-avatar-tahir{background-image:url('art/portrait-riza.webp')!important}
- #in .ya-avatar-aylin,#in .ya-avatar-leyla,#in .ya-avatar-derya{background-image:url('art/portrait-ezgi.webp')!important}
+ #in .ya-avatar-baran{background-position:33.333% 35%!important}
+ #in .ya-avatar-ezgi,#in .ya-avatar-aylin,#in .ya-avatar-leyla,#in .ya-avatar-derya{background-position:66.667% 35%!important}
+ #in .ya-avatar-riza,#in .ya-avatar-tahir{background-position:100% 35%!important}
+ #in .ya-avatar-yavuz,#in .ya-avatar-koral{background-position:0% 35%!important}
  #in .ya-person-info b{font-size:clamp(11px,1.2vw,15px)!important}
  #in .ya-choice{padding:10px 12px!important;min-height:66px!important;background:linear-gradient(110deg,rgba(92,22,31,.97),rgba(17,19,25,.98))!important}
  #in .ya-primary,#in .ya-secondary{min-height:38px!important;padding:8px 12px!important}
  #in .ya-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  #in .ya-dashboard button:first-child{grid-column:auto}
  #in .ya-message{max-width:900px}
- #in .ya-panel.ya-intel{background:linear-gradient(90deg,rgba(6,8,13,.92),rgba(6,8,13,.86)),url('art/intel-dossier.webp') center top/cover!important}
- #in .ya-panel.ya-story{background:linear-gradient(180deg,rgba(6,8,13,.94),rgba(6,8,13,.89)),url('art/story-riza-scene.webp') center/cover!important}
+ #in .ya-panel.ya-intel{background:linear-gradient(90deg,rgba(6,8,13,.92),rgba(6,8,13,.86)),url('art/istanbul-night.webp') center top/cover!important}
+ #in .ya-panel.ya-story{background:linear-gradient(180deg,rgba(6,8,13,.94),rgba(6,8,13,.89)),url('art/istanbul-night.webp') center/cover!important}
 }
 @media screen and (orientation:landscape) and (min-width:1100px){
  #in #yerinNav{width:164px!important}
