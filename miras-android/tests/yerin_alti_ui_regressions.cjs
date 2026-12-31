@@ -53,7 +53,7 @@ for(const [screen,label] of screens){
 api.UI.render('city');
 assert.equal((root.innerHTML.match(/data-district=/g)||[]).length,8,'City map must expose all eight interactive districts');
 api.UI.render('team');
-assert.ok(root.innerHTML.includes('portrait-baran.webp'),'Team cards must use local character artwork');
+assert.ok(root.innerHTML.includes('art/portrait-baran.svg'),'Team cards must use local character artwork');
 api.UI.render('intel');
 assert.ok(root.innerHTML.includes('Y-417'),'Intelligence screen must show the active investigation file');
 const before=api.ensureYerinState().districts.beyoglu.publicSupport;

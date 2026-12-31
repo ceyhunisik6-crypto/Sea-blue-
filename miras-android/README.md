@@ -38,7 +38,7 @@ After a successful run, use the matching GitHub Release or Actions artifact name
 - Application ID: `com.miras.kariyer` (kept stable to preserve the installed package identity)
 - Namespace/activity: `com.miras.oyun.M`
 - CI version: `1.1.N` (version code `1100 + N`)
-- Minimum Android: 6.0 (API 23)
+- Minimum Android: 6.0 (API 24)
 - The new app is deliberately installed alongside the previous Miras package. It does not automatically import the old app's save file.
 - The launcher label is now `YERİN ALTI`. The current GitHub CI output is debug-signed with the runner's debug certificate. It is suitable for testing, not Play Store production. Do not uninstall the old Miras app to install this one; both packages can coexist.
 - CI checks automated game rules and APK integrity. It does not substitute for a final physical-device test across different Android phones, GPU drivers, screen sizes and lifecycle conditions.

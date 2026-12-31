@@ -90,13 +90,12 @@ jobs:
           python miras-android/patches/career/apply_career_world_v4.py miras-android/app/src/main/assets/index.html
           python -m py_compile miras-android/patches/yerin_alti_story.py
           python miras-android/patches/yerin_alti_story.py miras-android/app/src/main/assets/index.html
-          python miras-android/patches/yerin_alti_reference_ui.py miras-android/app/src/main/assets/index.html
-          test -s miras-android/app/src/main/assets/art/yerin-cover.webp
-          test -s miras-android/app/src/main/assets/art/portrait-arda.webp
-          test -s miras-android/app/src/main/assets/art/portrait-leyla.webp
-          test -s miras-android/app/src/main/assets/art/portrait-riza.webp
-          test -s miras-android/app/src/main/assets/art/portrait-baran.webp
-          test -s miras-android/app/src/main/assets/art/istanbul-night.webp
+                    test -s miras-android/app/src/main/assets/art/yerin-cover.svg
+          test -s miras-android/app/src/main/assets/art/portrait-arda.svg
+          test -s miras-android/app/src/main/assets/art/portrait-leyla.svg
+          test -s miras-android/app/src/main/assets/art/portrait-riza.svg
+          test -s miras-android/app/src/main/assets/art/portrait-baran.svg
+          test -s miras-android/app/src/main/assets/art/istanbul-night.svg
           test -s miras-android/app/src/main/assets/art/city.svg
           test -s miras-android/app/src/main/assets/art/office.svg
           test -s miras-android/app/src/main/assets/art/garage.svg
@@ -145,7 +144,7 @@ jobs:
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
           grep -F '8 kariyer yolu' miras-android/app/src/main/assets/index.html
-          for asset in yerin-cover.webp portrait-arda.webp portrait-leyla.webp portrait-riza.webp portrait-baran.webp istanbul-night.webp; do
+          for asset in yerin-cover.svg portrait-arda.svg portrait-leyla.svg portrait-riza.svg portrait-baran.svg istanbul-night.svg; do
             unzip -p "$APK" "assets/art/$asset" > "/tmp/$asset"
             test -s "/tmp/$asset"
             cmp "/tmp/$asset" "miras-android/app/src/main/assets/art/$asset"
