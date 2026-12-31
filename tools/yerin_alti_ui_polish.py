@@ -112,12 +112,12 @@ js = r"""
 if css_marker not in html:
     html = html.replace("</head>", css + "\n</head>", 1)
 if js_marker not in html:
-    inline_script = re.compile(r'(<script\\b(?![^>]*\\bsrc=)[^>]*>)([\\s\\S]*?)(</script>)', re.I)
+    inline_script = re.compile(r'(<script\b(?![^>]*\bsrc=)[^>]*>)([\s\S]*?)(</script>)', re.I)
     scripts = list(inline_script.finditer(html))
     if not scripts:
         raise SystemExit("UI polish failed: no inline game script found")
     last = scripts[-1]
-    html = html[:last.end(2)] + "\\n" + js + "\\n" + html[last.end(2):]
+    html = html[:last.end(2)] + "\n" + js + "\n" + html[last.end(2):]
 
 if css_marker not in html or js_marker not in html:
     raise SystemExit("UI polish injection did not complete")
