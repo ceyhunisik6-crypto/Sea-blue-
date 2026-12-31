@@ -116,7 +116,11 @@ if js_marker not in html:
     if not scripts:
         raise SystemExit("UI polish failed: no inline game script found")
     last = scripts[-1]
-    initializer = re.search(r'\\binit3D\\(\\);\\s*menu\\(\\);?\\s*
+    initializer_index = last.group(2).rfind("init3D(); menu();")
+    if initializer_index < 0:
+        raise SystemExit("UI polish failed: final game initializer not found")
+    insert_at = last.start(2) + initializer_index
+    html = html[:insert_at] + chr(10) + js + chr(10) + html[insert_at:]
 
 if css_marker not in html or js_marker not in html:
     raise SystemExit("UI polish injection did not complete")
