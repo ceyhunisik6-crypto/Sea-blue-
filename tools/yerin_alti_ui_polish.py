@@ -83,7 +83,7 @@ js = r"""
   var previous=menu;
   function mountHeader(){
     var root=document.getElementById("in");
-    if(!root)return;
+    if(!root||!root.querySelector||!root.classList||!root.insertBefore)return;
     root.classList.add("yerin-premium-root");
     var nav=root.querySelector("#mirasWorldNav");
     if(!nav)return;
@@ -101,10 +101,9 @@ js = r"""
     mountHeader();
     return result;
   };
-  if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",function(){if(typeof menu==="function")menu();},{once:true});
-  }else if(typeof menu==="function"){
-    menu();
+  if(typeof document!=="undefined"){
+    if(document.readyState==="loading"&&document.addEventListener)document.addEventListener("DOMContentLoaded",mountHeader,{once:true});
+    else mountHeader();
   }
 })();
 """
