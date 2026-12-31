@@ -74,6 +74,73 @@ body{margin:0;min-width:320px;min-height:100dvh;overflow-x:hidden;background:rad
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 """
+landscape_css = r"""
+<style id="yerin-alti-landscape-v2">
+/* YERIN ALTI LANDSCAPE CINEMATIC V2 */
+:root{--ya-ink:#f4eee8;--ya-gold:#d8b27b;--ya-red:#b51f2b;--ya-red-hi:#ef3945}
+@media screen and (orientation:landscape){
+ html,body,#w{width:100%;height:100%;min-height:100%;overflow:hidden}
+ body{padding:0!important;background:#07090e!important}
+ #w{min-height:100dvh!important;height:100dvh!important}
+ #in{position:relative!important;width:100%!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:8px!important;overflow:hidden!important}
+ #in .ya-brand{position:absolute!important;z-index:20;left:8px;right:8px;top:8px;height:62px;margin:0!important;padding:7px 18px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;text-align:left!important;border:1px solid rgba(223,160,108,.52)!important;border-radius:13px!important;background:linear-gradient(90deg,rgba(4,6,11,.88),rgba(9,10,15,.42) 48%,rgba(4,6,11,.9)),url('art/istanbul-night.webp') center 48%/cover!important;box-shadow:0 9px 28px #000b,inset 0 1px #ffffff18!important;overflow:hidden}
+ #in .ya-brand-kicker{font-size:8px!important;letter-spacing:1.5px!important;color:#e6bf8c!important;white-space:nowrap}
+ #in .ya-brand-title{font-size:clamp(24px,3.5vw,39px)!important;line-height:.98!important;letter-spacing:1.5px!important;margin:0!important;text-shadow:0 3px 13px #000!important}
+ #in .ya-brand-sub{margin:0 0 0 auto!important;font-size:clamp(9px,1.1vw,13px)!important;color:#efe0ce!important;text-align:right!important;max-width:260px}
+ #in #yerinNav{position:absolute!important;z-index:25;left:8px;top:78px;bottom:8px;width:clamp(112px,15vw,164px)!important;margin:0!important;padding:8px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start;gap:6px!important;overflow-y:auto!important;overflow-x:hidden!important;border:1px solid #4a3035!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(23,18,23,.97),rgba(8,10,15,.98))!important;box-shadow:0 14px 35px #000b!important}
+ #in #yerinNav button{flex:0 0 auto;min-width:0!important;width:100%!important;min-height:clamp(30px,7.8vh,43px)!important;padding:5px 8px!important;text-align:left!important;border:1px solid #42343a!important;border-left:3px solid #8c2833!important;border-radius:8px!important;background:linear-gradient(100deg,#29212a,#11151c)!important;color:#eee8e3!important;font-size:clamp(9px,1.1vw,12px)!important;font-weight:700!important;line-height:1.15!important;white-space:normal!important}
+ #in #yerinNav button:active,#in #yerinNav button:focus{border-color:#e44a53!important;background:linear-gradient(100deg,#6d1e2a,#24151d)!important}
+ #in .ya-panel{position:absolute!important;z-index:5;left:calc(clamp(112px,15vw,164px) + 18px)!important;right:8px!important;top:78px!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:10px clamp(10px,1.5vw,20px)!important;overflow:auto!important;border:1px solid rgba(201,129,94,.48)!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(7,9,14,.94),rgba(7,9,14,.9)),url('art/istanbul-night.webp') center/cover fixed!important;box-shadow:0 16px 38px #000b,inset 0 1px #ffffff12!important}
+ #in .ya-panel-head{position:sticky;top:-10px;z-index:10;margin:-10px -10px 8px;padding:7px 10px;background:linear-gradient(90deg,rgba(24,15,20,.98),rgba(9,12,18,.96));border-bottom:1px solid #58353b}
+ #in .ya-panel h2{margin:5px 0 9px!important;font-size:clamp(17px,2.2vw,25px)!important;line-height:1.05!important;color:#efd3af!important}
+ #in .ya-panel h3{font-size:clamp(14px,1.6vw,19px)!important}
+ #in .ya-panel p{font-size:clamp(11px,1.15vw,14px)!important;line-height:1.5!important}
+ #in .ya-nav{grid-template-columns:1fr!important}
+ #in .ya-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ #in .ya-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ #in .ya-card{margin:0!important;background:linear-gradient(145deg,rgba(25,26,32,.96),rgba(9,12,17,.97))!important;border-color:#58444a!important}
+ #in .ya-cover-title{min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:16px 22px!important;border:1px solid #89535a!important;border-radius:12px!important;background:linear-gradient(90deg,rgba(5,7,12,.93),rgba(7,8,13,.42) 70%),url('art/istanbul-night.webp') center 53%/cover!important;box-shadow:inset 0 0 50px #0008}
+ #in .ya-cover-title h3{font-size:clamp(20px,3vw,34px)!important;color:#fff!important;text-shadow:0 3px 12px #000}
+ #in .ya-cover-title p{max-width:520px}
+ #in .ya-map-wrap{background:linear-gradient(120deg,rgba(7,10,16,.38),rgba(7,10,16,.68)),url('art/istanbul-night.webp') center/cover!important;border-color:#7c5551!important}
+ #in .ya-map-wrap svg{max-height:46vh!important}
+ #in .ya-map-wrap svg>rect:first-of-type{opacity:.42}
+ #in .ya-scene{padding:clamp(10px,1.6vw,18px)!important;border:1px solid #775056!important;border-radius:12px!important;background:linear-gradient(90deg,rgba(6,8,13,.94),rgba(6,8,13,.72)),url('art/story-riza-scene.webp') center 35%/cover!important;box-shadow:0 10px 28px #0008}
+ #in .ya-avatar{width:clamp(46px,6vw,72px)!important;height:clamp(54px,8vw,88px)!important;flex-basis:clamp(46px,6vw,72px)!important;border:1px solid #b58b65!important;background-size:cover!important;background-position:center 27%!important;box-shadow:0 4px 13px #0009!important}
+ #in .ya-avatar:before,#in .ya-avatar:after{display:none!important;content:none!important}
+ #in .ya-avatar span{display:none!important}
+ #in .ya-avatar-baran{background-image:url('art/portrait-baran.webp')!important}
+ #in .ya-avatar-ezgi{background-image:url('art/portrait-ezgi.webp')!important}
+ #in .ya-avatar-riza{background-image:url('art/portrait-riza.webp')!important}
+ #in .ya-avatar-yavuz,#in .ya-avatar-koral,#in .ya-avatar-tahir{background-image:url('art/portrait-riza.webp')!important}
+ #in .ya-avatar-aylin,#in .ya-avatar-leyla,#in .ya-avatar-derya{background-image:url('art/portrait-ezgi.webp')!important}
+ #in .ya-person-info b{font-size:clamp(11px,1.2vw,15px)!important}
+ #in .ya-choice{padding:10px 12px!important;min-height:66px!important;background:linear-gradient(110deg,rgba(92,22,31,.97),rgba(17,19,25,.98))!important}
+ #in .ya-primary,#in .ya-secondary{min-height:38px!important;padding:8px 12px!important}
+ #in .ya-dashboard{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #in .ya-dashboard button:first-child{grid-column:auto}
+ #in .ya-message{max-width:900px}
+ #in .ya-panel.ya-intel{background:linear-gradient(90deg,rgba(6,8,13,.92),rgba(6,8,13,.86)),url('art/intel-dossier.webp') center top/cover!important}
+ #in .ya-panel.ya-story{background:linear-gradient(180deg,rgba(6,8,13,.94),rgba(6,8,13,.89)),url('art/story-riza-scene.webp') center/cover!important}
+}
+@media screen and (orientation:landscape) and (min-width:1100px){
+ #in #yerinNav{width:164px!important}
+ #in .ya-panel{left:182px!important}
+ #in .ya-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #in .ya-scene{max-width:1000px}
+ #in .ya-map-wrap svg{max-height:56vh!important}
+}
+@media screen and (orientation:landscape) and (max-height:430px){
+ #in .ya-brand{height:54px!important}
+ #in #yerinNav{top:68px!important}
+ #in .ya-panel{top:68px!important}
+ #in #yerinNav button{min-height:29px!important}
+ #in .ya-cover-title{min-height:115px}
+}
+@media(prefers-reduced-motion:reduce){#in *,#in *:before,#in *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+"""
+
 js = r"""
 /* YERIN ALTI RESPONSIVE SHELL V1 */
 (function(){
@@ -85,20 +152,45 @@ js = r"""
     var root=document.getElementById("in");
     if(!root||!root.querySelector||!root.classList||!root.insertBefore)return;
     root.classList.add("yerin-premium-root");
-    var nav=root.querySelector("#mirasWorldNav");
-    if(!nav)return;
-    nav.setAttribute("aria-label","Ana oyun menüsü");
-    var header=root.querySelector("#yerinPremiumHeader");
+    var header=root.querySelector(".ya-brand");
     if(!header){
       header=document.createElement("header");
-      header.id="yerinPremiumHeader";
-      header.innerHTML='<div class="ya-brand-row"><div class="ya-brand-mark" aria-hidden="true">YA</div><div class="ya-brand-copy"><strong>YERİN ALTI</strong><small>İSTANBUL · GÜÇ DENGELERİ</small></div><span class="ya-season">SEZON 01</span></div>';
+      header.className="ya-brand ya-landscape-brand";
+      header.innerHTML='<div class="ya-brand-kicker">İSTANBUL · GÜÇ DENGELERİ</div><div class="ya-brand-title">YERİN <em>ALTI</em></div><div class="ya-brand-sub">Güç · İstihbarat · Yeraltı · İhanet · Siyaset</div>';
       root.insertBefore(header,root.firstChild);
     }
+    var nav=root.querySelector("#yerinNav");
+    if(!nav){
+      nav=document.createElement("nav");
+      nav.id="yerinNav";
+      nav.className="ya-nav";
+      nav.innerHTML='<button data-ya-route="home">Ana Menü</button><button data-ya-route="story">Hikâye</button><button data-ya-route="city">Şehir Haritası</button><button data-ya-route="team">Ekip</button><button data-ya-route="relations">İlişkiler</button><button data-ya-route="intel">İstihbarat</button><button data-ya-route="messages">Telefon</button><button data-ya-route="economy">Ekonomi</button><button data-ya-route="operations">Görevler</button>';
+      root.appendChild(nav);
+      nav.addEventListener("click",function(ev){
+        var btn=ev.target&&ev.target.closest?ev.target.closest("[data-ya-route]"):null;
+        if(!btn)return;
+        var route=btn.getAttribute("data-ya-route"),world=window.YERIN_ALTI;
+        if(route==="home"){
+          if(typeof menu==="function")menu();
+          else if(world&&typeof world.renderHome==="function")world.renderHome();
+        }else{
+          var methods={story:"renderStory",city:"renderCity",team:"renderTeam",relations:"renderRelationships",intel:"renderIntel",messages:"renderMessages",economy:"renderEconomy",operations:"renderOperations"};
+          var fn=world&&world[methods[route]];
+          if(typeof fn==="function")fn.call(world);
+        }
+        mountHeader();
+      });
+    }
+    nav.setAttribute("aria-label","Ana oyun menüsü");
   }
   menu=function(){
     var result=previous.apply(this,arguments);
     mountHeader();
+    var root=document.getElementById("in");
+    if(root&&!root.__yaLandscapeObserver&&typeof MutationObserver!=="undefined"){
+      root.__yaLandscapeObserver=new MutationObserver(function(){mountHeader();});
+      root.__yaLandscapeObserver.observe(root,{childList:true});
+    }
     return result;
   };
   if(typeof document!=="undefined"){
