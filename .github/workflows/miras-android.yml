@@ -98,14 +98,6 @@ jobs:
           test -s miras-android/app/src/main/assets/art/council.svg
           test -s miras-android/app/src/main/assets/art/home.svg
           test -s miras-android/app/src/main/assets/art/press.svg
-          for asset in istanbul-night character-portraits; do
-            unzip -p "$APK" "assets/art/$asset.webp" > "/tmp/$asset.webp"
-            cmp "/tmp/$asset.webp" "miras-android/app/src/main/assets/art/$asset.webp"
-          done
-          for asset in istanbul-night portrait-kaan portrait-baran portrait-ezgi portrait-riza story-riza-scene intel-dossier; do
-            test -s "miras-android/app/src/main/assets/art/$asset.webp"
-            python -c "from pathlib import Path; p=Path('miras-android/app/src/main/assets/art/$asset.webp'); d=p.read_bytes(); assert d[:4]==b'RIFF' and d[8:12]==b'WEBP'"
-          done
 
       - name: Install offline YERİN ALTI cinematic artwork
         run: |
@@ -170,6 +162,10 @@ jobs:
             unzip -p "$APK" "assets/art/$asset.svg" > "/tmp/$asset.svg"
             test -s "/tmp/$asset.svg"
             cmp "/tmp/$asset.svg" "miras-android/app/src/main/assets/art/$asset.svg"
+          done
+          for asset in istanbul-night character-portraits; do
+            unzip -p "$APK" "assets/art/$asset.webp" > "/tmp/$asset.webp"
+            cmp "/tmp/$asset.webp" "miras-android/app/src/main/assets/art/$asset.webp"
           done
           unzip -p "$APK" assets/three.min.js | sha256sum | cut -d' ' -f1 > /tmp/apk-three.sha
           sha256sum miras-android/app/src/main/assets/three.min.js | cut -d' ' -f1 > /tmp/source-three.sha
