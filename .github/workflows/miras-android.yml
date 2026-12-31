@@ -77,6 +77,12 @@ jobs:
           python -m py_compile /tmp/miras-patch_visual_experience.py
           python /tmp/miras-patch_visual_experience.py miras-android/app/src/main/assets/index.html
 
+      - name: Verify YERİN ALTI story patch on a clean fixture
+        run: python miras-android/tests/yerin_alti_story_patch_smoke.py
+
+      - name: Run YERİN ALTI reference UI regression suite
+        run: node miras-android/tests/yerin_alti_ui_regressions.cjs miras-android/app/src/main/assets/index.html
+
       - name: Apply career, city, faction and 2D scene simulation
         run: |
           set -euo pipefail
@@ -87,6 +93,13 @@ jobs:
           python miras-android/patches/career/apply_career_world_v4.py miras-android/app/src/main/assets/index.html
           python -m py_compile miras-android/patches/yerin_alti_story.py
           python miras-android/patches/yerin_alti_story.py miras-android/app/src/main/assets/index.html
+          python miras-android/patches/yerin_alti_reference_ui.py miras-android/app/src/main/assets/index.html
+          test -s miras-android/app/src/main/assets/art/yerin-cover.webp
+          test -s miras-android/app/src/main/assets/art/portrait-arda.webp
+          test -s miras-android/app/src/main/assets/art/portrait-leyla.webp
+          test -s miras-android/app/src/main/assets/art/portrait-riza.webp
+          test -s miras-android/app/src/main/assets/art/portrait-baran.webp
+          test -s miras-android/app/src/main/assets/art/istanbul-night.webp
           test -s miras-android/app/src/main/assets/art/city.svg
           test -s miras-android/app/src/main/assets/art/office.svg
           test -s miras-android/app/src/main/assets/art/garage.svg
@@ -113,6 +126,7 @@ jobs:
           node miras-android/tests/career_world_v4.cjs miras-android/app/src/main/assets/index.html
           node --check miras-android/tests/yerin_alti_regressions.cjs
           node miras-android/tests/yerin_alti_regressions.cjs miras-android/app/src/main/assets/index.html
+          node miras-android/tests/yerin_alti_ui_regressions.cjs miras-android/app/src/main/assets/index.html
 
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
@@ -134,6 +148,11 @@ jobs:
           sha256sum miras-android/app/src/main/assets/index.html | cut -d' ' -f1 > /tmp/source-html.sha
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
           grep -F '8 kariyer yolu' miras-android/app/src/main/assets/index.html
+          for asset in yerin-cover.webp portrait-arda.webp portrait-leyla.webp portrait-riza.webp portrait-baran.webp istanbul-night.webp; do
+            unzip -p "$APK" "assets/art/$asset" > "/tmp/$asset"
+            test -s "/tmp/$asset"
+            cmp "/tmp/$asset" "miras-android/app/src/main/assets/art/$asset"
+          done
           grep -F 'three.min.js' miras-android/app/src/main/assets/index.html
           if grep -Eq 'cdn.jsdelivr.net/npm/three|unpkg.com/three|fonts.googleapis.com' miras-android/app/src/main/assets/index.html; then echo 'External runtime dependency remains' >&2; exit 1; fi
           for asset in city office garage court stadium street restaurant council home press; do
@@ -169,6 +188,8 @@ jobs:
             - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
             - App version: 1.2.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
             - 15 story episodes and 72 authored scenes; 8 backgrounds converge into one protagonist arc
+          - Cinematic reference UI: custom main menu, character creation, story chapters, interactive eight-district map, HQ/team, relationships, phone, Y-417 intelligence, economy, operations and critical decisions
+          - Local cinematic cover, four character portraits and Istanbul night artwork
             - 8 goal-driven autonomous characters, character memory, inter-character conversations, investigation, relationships and economy
             - Eight city districts and six competing power groups
             - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
