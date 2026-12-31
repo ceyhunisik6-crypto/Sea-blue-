@@ -371,4 +371,4 @@ html = html.replace("</head>",css+"\n</head>",1)
 # Retitle HTML shell and Android-facing branding without changing package identity.
 html = re.sub(r'<title[^>]*>.*?</title>', '<title>YERİN ALTI</title>', html, count=1, flags=re.I|re.S)
 p.write_text(html,encoding="utf-8")
-print(f"Applied YERİN ALTI: {len(episodes)} episodes, {len(story)} scenes, {len(agents)} autonomous characters")
+print(f"Applied YERİN ALTI: {len(episodes)} episodes, {sum(len(e['scenes']) for e in episodes)} scenes")
