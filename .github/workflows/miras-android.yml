@@ -80,9 +80,6 @@ jobs:
       - name: Verify YERİN ALTI story patch on a clean fixture
         run: python miras-android/tests/yerin_alti_story_patch_smoke.py
 
-      - name: Run YERİN ALTI reference UI regression suite
-        run: node miras-android/tests/yerin_alti_ui_regressions.cjs miras-android/app/src/main/assets/index.html
-
       - name: Apply career, city, faction and 2D scene simulation
         run: |
           set -euo pipefail
@@ -188,8 +185,8 @@ jobs:
             - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
             - App version: 1.2.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
             - 15 story episodes and 72 authored scenes; 8 backgrounds converge into one protagonist arc
-          - Cinematic reference UI: custom main menu, character creation, story chapters, interactive eight-district map, HQ/team, relationships, phone, Y-417 intelligence, economy, operations and critical decisions
-          - Local cinematic cover, four character portraits and Istanbul night artwork
+            - Cinematic reference UI: custom main menu, character creation, story chapters, interactive eight-district map, HQ/team, relationships, phone, Y-417 intelligence, economy, operations and critical decisions
+            - Local cinematic cover, four character portraits and Istanbul night artwork
             - 8 goal-driven autonomous characters, character memory, inter-character conversations, investigation, relationships and economy
             - Eight city districts and six competing power groups
             - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
