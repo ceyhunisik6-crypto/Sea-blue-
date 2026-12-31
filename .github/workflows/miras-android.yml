@@ -5,6 +5,7 @@ on:
     branches: [ main, yerin-alti-godot-migration ]
     paths:
       - 'miras-android/**'
+      - 'tools/yerin_alti_ui_polish.py'
       - '.github/workflows/miras-android.yml'
   workflow_dispatch:
 
@@ -98,6 +99,15 @@ jobs:
           test -s miras-android/app/src/main/assets/art/home.svg
           test -s miras-android/app/src/main/assets/art/press.svg
 
+      - name: Apply responsive cinematic YERİN ALTI interface
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/yerin_alti_ui_polish.py
+          python tools/yerin_alti_ui_polish.py miras-android/app/src/main/assets/index.html
+          grep -F 'YERIN ALTI RESPONSIVE CINEMATIC UI V1' miras-android/app/src/main/assets/index.html
+          grep -F 'YERIN ALTI RESPONSIVE SHELL V1' miras-android/app/src/main/assets/index.html
+          grep -F 'viewport-fit=cover' miras-android/app/src/main/assets/index.html
+
       - name: Run legacy and career regression suites
         run: |
           set -euo pipefail
@@ -173,6 +183,8 @@ jobs:
             - Eight city districts and six competing power groups
             - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
             - Illustrated 2D articulated character motion and ten local scene backgrounds
+            - Cinematic charcoal/red interface, safe-area viewport, touch-friendly controls and fixed bottom navigation
+            - Responsive portrait and landscape layouts; landscape expands district cards while portrait remains readable on narrow phones
             - Legacy-ending regression, visual regression, and career-world simulation suites passed
             - APK package, embedded source, local scene asset hashes and Android debug signature verified
             - Offline runtime; no internet permission required
