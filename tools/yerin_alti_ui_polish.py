@@ -80,7 +80,7 @@ js = r"""
 (function(){
   if(window.__yerinResponsiveShellV1)return;
   window.__yerinResponsiveShellV1=true;
-  var previous=window.menu;
+  var previous=menu;
   if(typeof previous!=="function")return;
   function mountHeader(){
     var root=document.getElementById("in");
@@ -97,15 +97,15 @@ js = r"""
       root.insertBefore(header,root.firstChild);
     }
   }
-  window.menu=function(){
+  menu=function(){
     var result=previous.apply(this,arguments);
     mountHeader();
     return result;
   };
   if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",function(){if(typeof window.menu==="function")window.menu();},{once:true});
-  }else if(typeof window.menu==="function"){
-    window.menu();
+    document.addEventListener("DOMContentLoaded",function(){if(typeof menu==="function")menu();},{once:true});
+  }else if(typeof menu==="function"){
+    menu();
   }
 })();
 </script>
