@@ -56,7 +56,7 @@ api.UI.render('team');
 assert.ok(root.innerHTML.includes('art/portrait-baran.svg'),'Team cards must use local character artwork');
 api.UI.render('intel');
 assert.ok(root.innerHTML.includes('Y-417'),'Intelligence screen must show the active investigation file');
-const before=api.ensureYerinState().districts.beyoglu.publicSupport;
+const currentState=api.getState();\nconst before=api.ensureYerinState(currentState).districts.beyoglu.publicSupport;
 api.UI.performAction('community');
 assert.ok(api.ensureYerinState().districts.beyoglu.publicSupport>before,'Community operation must update city state');
 assert.ok(stored.has('yerinAltiWorldV1'),'UI actions must persist the world state');
