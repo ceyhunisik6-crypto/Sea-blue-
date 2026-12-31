@@ -81,8 +81,8 @@ landscape_css = r"""
 @media screen and (orientation:landscape){
  html,body,#w{width:100%;height:100%;min-height:100%;overflow:hidden}
  body{padding:0!important;background:#07090e!important}
- #w{min-height:100dvh!important;height:100dvh!important}
- #in{position:relative!important;width:100%!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:8px!important;overflow:hidden!important}
+ #w{min-height:100vh!important;height:100vh!important;min-height:100dvh!important;height:100dvh!important}
+ #in{position:relative!important;width:100%!important;max-width:none!important;height:100vh!important;min-height:100vh!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:8px!important;overflow:hidden!important}
  #in .ya-brand{position:absolute!important;z-index:20;left:8px;right:8px;top:8px;height:62px;margin:0!important;padding:7px 18px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;text-align:left!important;border:1px solid rgba(223,160,108,.52)!important;border-radius:13px!important;background:linear-gradient(90deg,rgba(4,6,11,.88),rgba(9,10,15,.42) 48%,rgba(4,6,11,.9)),url('art/istanbul-night.webp') center 48%/cover!important;box-shadow:0 9px 28px #000b,inset 0 1px #ffffff18!important;overflow:hidden}
  #in .ya-brand-kicker{font-size:8px!important;letter-spacing:1.5px!important;color:#e6bf8c!important;white-space:nowrap}
  #in .ya-brand-title{font-size:clamp(24px,3.5vw,39px)!important;line-height:.98!important;letter-spacing:1.5px!important;margin:0!important;text-shadow:0 3px 13px #000!important}
