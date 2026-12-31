@@ -106,7 +106,7 @@ js = r"""
     const y=ensureYerinState();if(!y)return;
     const entry={id:'Y'+y.day+'-'+(y.memory.length+1),day:y.day,turn:y.turn,kind,text,speakers};
     y.memory.push(entry);if(y.memory.length>120)y.memory.splice(0,y.memory.length-120);
-    if(kind==='message'){y.messages.unshift(entry);if(y.messages.length>80)y.messages.pop();}
+    if(kind==='message'||kind==='conversation'){const inboxEntry=kind==='conversation'?{...entry,kind:'message'}:entry;y.messages.unshift(inboxEntry);if(y.messages.length>80)y.messages.pop();}
   }
   function applyYerinEffects(e){
     const y=ensureYerinState();if(!y)return;
