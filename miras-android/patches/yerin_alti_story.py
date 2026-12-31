@@ -283,7 +283,7 @@ js = r"""
   function renderTeam(){
     const y=ensureYerinState();
     const cards=Object.values(y.characters).map(c=>{
-      const initials=String(c.name||c.id).split(/\\s+/).map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase();
+      const initials=String(c.name||c.id).split(' ').map(part=>part.charAt(0)).slice(0,2).join('').toUpperCase();
       const avatarId=String(c.id||'member').replace(/[^a-z0-9_-]/gi,'');
       return '<article class="ya-card"><div class="ya-person"><div class="ya-person-main"><div class="ya-avatar ya-avatar-'+avatarId+'" aria-hidden="true"><span>'+esc(initials)+'</span></div><div class="ya-person-info"><b>'+esc(c.name)+'</b><small>'+esc(c.role)+'</small></div></div><span class="ya-person-status">'+esc(c.status||'aktif')+'</span></div><p class="ya-goal">Hedef: '+esc(c.goal)+'</p><div class="ya-values">Güven '+c.trust+' · Sadakat '+c.loyalty+' · Korku '+c.fear+'</div>'+meter(c.loyalty)+'<small>Son hareket: '+esc(c.lastAction||'Kendi planını değerlendiriyor')+'</small></article>';
     }).join('');

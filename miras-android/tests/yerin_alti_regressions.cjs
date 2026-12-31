@@ -49,6 +49,6 @@ assert.ok(y.districts.beyoglu.influence>=0&&y.districts.beyoglu.influence<=100,'
 for(const fn of ['resolveStoryChoice','renderStory','renderCity','renderTeam','renderIntel','renderRelationships','renderMessages','renderEconomy','renderOperations'])assert.equal(typeof api[fn],'function',fn+' exists');
 assert.ok(html.includes('ya-map-wrap'),'City screen must render a dynamic district influence map');
 assert.ok(html.includes('ya-avatar'),'Team screen must render character portrait cards');
-assert.ok(/@media\\s*\\(orientation:\\s*landscape\\)/.test(html),'Landscape layout rules missing');
+assert.ok(html.includes('@media(orientation:landscape)'),'Landscape layout rules missing');
 assert.ok(html.includes('100dvh'),'Viewport-height fit rules missing');
 console.log('PASS: 15 episodes, 72 scenes, original 8 starts retained as backgrounds, 8 autonomous agents, 8 districts, 6 factions, memory/conversations, investigation, economy, local persistence, portrait/map UI, responsive orientation and clamped world-state simulation');
