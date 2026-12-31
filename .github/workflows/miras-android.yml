@@ -98,6 +98,36 @@ jobs:
           test -s miras-android/app/src/main/assets/art/council.svg
           test -s miras-android/app/src/main/assets/art/home.svg
           test -s miras-android/app/src/main/assets/art/press.svg
+          for asset in istanbul-night portrait-kaan portrait-baran portrait-ezgi portrait-riza story-riza-scene intel-dossier; do
+            test -s "miras-android/app/src/main/assets/art/$asset.webp"
+            python -c "from pathlib import Path; p=Path('miras-android/app/src/main/assets/art/$asset.webp'); d=p.read_bytes(); assert d[:4]==b'RIFF' and d[8:12]==b'WEBP'"
+          done
+
+      - name: Install optimized YERİN ALTI cinematic art
+        run: |
+          set -euo pipefail
+          mkdir -p miras-android/payload/graphics miras-android/app/src/main/assets/art
+          cat miras-android/payload/graphics/yerin-art-pack.zip.b64.* | base64 --decode > /tmp/yerin-art-pack.zip
+          python - <<'PYCODE'
+          from pathlib import Path
+          from zipfile import ZipFile
+          target = Path('miras-android/app/src/main/assets/art')
+          expected = {
+              'istanbul-night.webp', 'portrait-kaan.webp', 'portrait-baran.webp',
+              'portrait-ezgi.webp', 'portrait-riza.webp', 'story-riza-scene.webp',
+              'intel-dossier.webp'
+          }
+          with ZipFile('/tmp/yerin-art-pack.zip') as archive:
+              names = set(archive.namelist())
+              if names != expected:
+                  raise SystemExit(f'Unexpected YERİN ALTI art pack contents: {sorted(names)}')
+              for name in sorted(expected):
+                  data = archive.read(name)
+                  if len(data) < 1000 or not data.startswith(b'RIFF') or data[8:12] != b'WEBP':
+                      raise SystemExit(f'Invalid WebP asset: {name}')
+                  (target / name).write_bytes(data)
+                  print(f'Installed {name}: {len(data)} bytes')
+          PYCODE
 
       # Rebuild the responsive UI injector and full Android package on every UI fix.
       # Also include the final cleanup commit that removes stale injector code.
