@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p yerin-alti-godot/build
-          godot --headless --path yerin-alti-godot --export-debug "Android" yerin-alti-godot/build/YERIN-ALTI-debug.apk
+          godot --headless --path yerin-alti-godot --export-debug "Android" build/YERIN-ALTI-debug.apk
           test -s yerin-alti-godot/build/YERIN-ALTI-debug.apk
           unzip -t yerin-alti-godot/build/YERIN-ALTI-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging yerin-alti-godot/build/YERIN-ALTI-debug.apk | tee /tmp/badging.txt
@@ -107,7 +107,7 @@ jobs:
           body: |
             YERİN ALTI Godot 4.8 Android debug build.
             - Separate migration branch; original MİRAS main branch was not overwritten.
-            - 17 authored narrative episodes, 68 scenes and 51 critical-choice options.
+            - 17 authored narrative episodes, 68 scenes and 52 critical-choice options.
             - 16 persistent characters, relationship values, local saves, delayed events and basic agent simulation.
             - Istanbul district map, team, business/economy, messages and investigation screens.
             - ARM64 APK, debug-signed for test installation only.
