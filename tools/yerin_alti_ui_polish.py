@@ -80,8 +80,8 @@ js = r"""
 (function(){
   if(window.__yerinResponsiveShellV1)return;
   window.__yerinResponsiveShellV1=true;
+  if(typeof menu!=="function")return;
   var previous=menu;
-  if(typeof previous!=="function")return;
   function mountHeader(){
     var root=document.getElementById("in");
     if(!root)return;
