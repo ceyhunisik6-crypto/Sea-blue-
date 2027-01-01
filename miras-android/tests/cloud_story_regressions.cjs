@@ -12,6 +12,9 @@ const route = pack.route;
 assert.equal(route.display, 'Yeraltı Dünyası');
 assert.equal(route.chapters.length, 15, 'YERİN ALTI must have 15 authored chapters');
 assert.equal(route.endings.length, 3, 'three authored finale variants are required');
+assert.equal(route.openingEvent?.scenes?.length, 2, 'the first intelligence leak must have two illustrated story scenes');
+assert.equal(route.openingEvent?.choices?.length, 4, 'the opening leak must lead to four connected routes');
+for (const choice of route.openingEvent.choices) assert.ok(choice.effects && choice.outcome && choice.memoryLine, `opening route ${choice.id} is missing a linked consequence`);
 const scenes = route.chapters.reduce((n, c) => n + c.beats.length, 0);
 const choices = route.chapters.reduce((n, c) => n + c.choices.length, 0);
 assert.equal(scenes, 68, 'all 68 authored scenes must be preserved');
@@ -64,4 +67,4 @@ if (activityPath) {
   assert.match(activity, /SYSTEM_UI_FLAG_IMMERSIVE_STICKY/, 'immersive mode must persist after focus changes');
   assert.match(activity, /onWindowFocusChanged/, 'immersive flags must be restored when the game regains focus');
 }
-console.log(`YERİN ALTI Cloud integration PASS: ${route.chapters.length} chapters, ${scenes} scenes, ${choices} choices, ${route.endings.length} endings; ${checkedScripts} JavaScript blocks parsed; fit-to-screen and immersive checks passed.`);
+console.log(`YERİN ALTI integration PASS: ${route.openingEvent.scenes.length}-scene intelligence prologue, ${route.openingEvent.choices.length} opening paths, ${route.chapters.length} chapters, ${scenes} scenes, ${choices} decisions, ${route.endings.length} endings; city/team/intel/gear/operation links and fit-to-screen checks passed; ${checkedScripts} JavaScript blocks parsed.`);
