@@ -56,7 +56,21 @@ function save(){try{if(typeof window.save==='function')window.save();else localS
 function topbar(){const S=window.S||{},bar=$('ya-resource-bar');if(!bar)return;const vals=bar.querySelectorAll('.ya-resource b');if(vals[0])vals[0].textContent=cashText(S.cash);if(vals[1])vals[1].textContent=Math.round(S.rep||0);if(vals[2])vals[2].textContent='%'+Math.round(S.sus||0);if(vals[3])vals[3].textContent=(S.ap||0)+'/'+(typeof window.maxAp==='function'?window.maxAp():4);if(vals[4])vals[4].textContent=(Math.min(15,(Number(state().chapter)||0)+1))+'/15';}
 function nav(active){document.querySelectorAll('#ya-side-nav [data-ya-screen]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-ya-screen')===active));}
 function page(markup){const app=$('app');if(!app)return;app.classList.add('ya-story-mode');app.innerHTML='<section class="ya-page">'+markup+'</section>';app.scrollTop=0;}
-function artFor(item,index){const key=item&&item.artKey;const direct=key&&route.artDirection&&route.artDirection[key];if(direct)return direct;const safe=['art/street.svg','art/office.svg','art/press.svg','art/court.svg','art/garage.svg','art/home.svg','art/council.svg','art/restaurant.svg','art/city.svg'];return safe[Math.abs(Number(index)||0)%safe.length];}
+const SCENE_ART_MAP={
+ street:['F','A','C'],garage:['scene','G','O'],press:['C','L','P'],
+ court:['L','S','D'],office:['R','S','D'],council:['D','R','S'],
+ home:['W','H','A'],restaurant:['R','S','D'],city:['map','A','O'],
+ file:['file','P','X'],'intel-leak':['X','file','K']
+};
+window.YA_SCENE_ART_MAP=SCENE_ART_MAP;
+function artFor(item,index){
+ const key=item&&item.artKey,cloud=window.YA_CLOUD_ART,pool=SCENE_ART_MAP[key];
+ if(cloud&&pool){const offset=Math.abs(Number(index)||0)%pool.length;for(let n=0;n<pool.length;n++){const image=cloud[pool[(offset+n)%pool.length]];if(typeof image==='string'&&image.startsWith('data:image/'))return image;}}
+ const direct=key&&route.artDirection&&route.artDirection[key];
+ if(direct)return direct;
+ const safe=['art/street.svg','art/office.svg','art/press.svg','art/court.svg','art/garage.svg','art/home.svg','art/council.svg','art/restaurant.svg','art/city.svg'];
+ return safe[Math.abs(Number(index)||0)%safe.length];
+}
 function applyEffects(effects,source){
  const S=window.S||{},y=state(),w=world(y),e=effects||{};
  const fields=['familyTrust','crewInfluence','evidence','exposure','intelligenceNetwork','intelTrust','underworldAccess','stateAccess','debt','cityIntel','operationsWon'];
