@@ -415,6 +415,8 @@ js = r'''<script id="yerin-alti-cloud-engine">
   }
   function startAdapter(){
     shell();
+    // Expose the existing Cloud cinematic image pack to the story renderer.
+    window.YA_CLOUD_ART=IMG;
     document.getElementById('ya-brand-art').src=IMG.menu;
     menu=gate;create=createScreen;start=newStart;go=goScreen;story=renderStory;home=homeView;
     window.YA_NEW_START=newStart;window.YA_RESUME=resume;window.YA_NEEDS_OPENING_MIGRATION=needsOpeningMigration;window.YA_PICK_IMAGE=function(i){pick(i);const imgs=[IMG.hero,IMG.ezgi,IMG.riza];document.querySelectorAll('.ya-avatar-picker button').forEach((b,j)=>b.classList.toggle('r',j===i));document.getElementById('ya-create-main').src=imgs[i]||IMG.hero;return imgs[i]||IMG.hero;};window.YA_NEXT_BEAT=function(){const y=ensureStoryState(),c=ROUTE.chapters[y.chapter];if(y.beat<c.beats.length-1){y.beat++;save();renderStory();}else{y.phase='choice';save();renderStory();}};
