@@ -145,6 +145,24 @@ function makeContext(initial={}) {
  assert.equal(S.biz[0],1,'migration must preserve businesses');
 }
 
+// Render every one of the 68 authored scene beats and verify its selected cinematic image.
+for (let chapterIndex=0; chapterIndex<route.chapters.length; chapterIndex++) {
+ const chapter=route.chapters[chapterIndex];
+ const S={cash:1500000,rep:10,sus:15,ap:4,sel:4,ctrl:Array(8).fill(18),biz:[1,0,0,0],eq:[0,0,0,0],fac:[50,35,50,30],
+   team:[['Bora Demir','Sağ kol',82,'bora'],['Ezgi Yalçın','İstihbarat',88,'ezgi'],['Rıza Akkaya','Finans',76,'riza']],
+   ya:{storyVersion:3,prologueAccepted:true,chapter:chapterIndex,beat:0,phase:'beats',choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},world:{},assignments:{bora:true,ezgi:true,riza:true},roster:{}}};
+ const {context,app}=makeContext({S});
+ for(let beatIndex=0;beatIndex<chapter.beats.length;beatIndex++){
+   const beat=chapter.beats[beatIndex],pool=context.YA_SCENE_ART_MAP[beat.artKey];
+   assert.ok(pool&&pool.length, `scene art pool missing: ${chapter.number}/${beat.title}`);
+   const expected=context.YA_CLOUD_ART[pool[beatIndex%pool.length]];
+   S.ya.beat=beatIndex;context.YA_GAME.render();
+   assert.ok(app.innerHTML.includes(beat.title),`scene ${chapter.number}/${beat.title} did not render`);
+   assert.ok(app.innerHTML.includes(expected),`scene ${chapter.number}/${beat.title} did not use its cinematic Cloud artwork`);
+ }
+}
+assert.equal(route.chapters.reduce((n,c)=>n+c.beats.length,0),68,'all 68 scenes must be rendered');
+
 // Every authored chapter question, visual and decision is rendered and each of the 49 answers executes.
 let executedChoices=0;
 for (let chapterIndex=0; chapterIndex<route.chapters.length; chapterIndex++) {
