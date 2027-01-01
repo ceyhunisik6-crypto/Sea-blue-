@@ -6,6 +6,7 @@ on:
     paths:
       - 'miras-android/**'
       - 'tools/yerin_alti_ui_polish.py'
+      - 'tools/yerin_alti_cloud_adapter.py'
       - '.github/workflows/miras-android.yml'
   workflow_dispatch:
 
@@ -136,6 +137,19 @@ jobs:
           node --check miras-android/tests/yerin_alti_regressions.cjs
           node miras-android/tests/yerin_alti_regressions.cjs miras-android/app/src/main/assets/index.html
 
+      - name: Restore Cloud visuals and integrate authored YERİN ALTI story
+        run: |
+          set -euo pipefail
+          mkdir -p miras-android/app/src/main/assets
+          cat miras-android/payload/cloud_frontend.html.gz.b64.* | base64 --decode | gzip --decompress > miras-android/app/src/main/assets/index.html
+          cat miras-android/payload/underworld_story.json.gz.b64.00 | base64 --decode | gzip --decompress > /tmp/yerin-underworld-story.json
+          python -m py_compile tools/yerin_alti_cloud_adapter.py
+          python tools/yerin_alti_cloud_adapter.py miras-android/app/src/main/assets/index.html /tmp/yerin-underworld-story.json
+          node --check miras-android/tests/cloud_story_regressions.cjs
+          node miras-android/tests/cloud_story_regressions.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/AndroidManifest.xml
+          test -s miras-android/app/src/main/assets/three.min.js
+          echo "Cloud visuals and authored underworld story integrated"
+
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
 
@@ -194,14 +208,14 @@ jobs:
 
             - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
             - App version: 1.2.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
-            - 15 story episodes and 72 authored scenes; 8 backgrounds converge into one protagonist arc
+            - Cloud visual shell retained: 28 embedded images, Canvas scenes, original mini-games and navigation
             - 8 goal-driven autonomous characters, character memory, inter-character conversations, investigation, relationships and economy
             - Eight city districts and six competing power groups
             - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
             - Illustrated 2D articulated character motion and ten local scene backgrounds
             - Cinematic charcoal/red interface, safe-area viewport, touch-friendly controls and fixed bottom navigation
-            - Responsive portrait and landscape layouts; landscape expands district cards while portrait remains readable on narrow phones
-            - Legacy-ending regression, visual regression, and career-world simulation suites passed
+            - Landscape-first full-screen Android layout with an authored 15-chapter underworld route, 68 scenes, 47 decisions and three endings
+            - Legacy regression suites plus Cloud/story integration checks passed
             - APK package, embedded source, local scene asset hashes and Android debug signature verified
             - Offline runtime; no internet permission required
             - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
