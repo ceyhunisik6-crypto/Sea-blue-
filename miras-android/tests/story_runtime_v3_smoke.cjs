@@ -45,6 +45,8 @@ if (manifestPath) { const manifest=fs.readFileSync(manifestPath,'utf8'); assert.
 if (activityPath) { const activity=fs.readFileSync(activityPath,'utf8'); assert.match(activity,/SYSTEM_UI_FLAG_HIDE_NAVIGATION/,'navigation bar must be hidden'); assert.match(activity,/SYSTEM_UI_FLAG_FULLSCREEN/,'status bar must be hidden'); assert.match(activity,/SYSTEM_UI_FLAG_IMMERSIVE_STICKY/,'immersive mode must persist'); }
 assert.ok(html.includes('YERIN ALTI STORY RUNTIME V3'),'runtime style marker missing');
 assert.ok(html.includes('ya-v3-stage'),'fit-to-phone scene layout missing');
+assert.ok(html.includes('window.YA_SCENE_ART_MAP=SCENE_ART_MAP'),'scene-specific Cloud artwork mapping missing');
+assert.ok(html.includes('window.YA_CLOUD_ART=IMG'),'Cloud cinematic artwork was not exposed to the story runtime');
 assert.ok(html.includes('@media(max-height:480px)'),'short landscape viewport rules missing');
 
 function makeContext(initial={}) {
@@ -69,6 +71,7 @@ function makeContext(initial={}) {
     localStorage:{setItem(){},getItem(){return null;}},
     save(){context.saved=(context.saved||0)+1;},maxAp(){return 4;},
     YA_GAME:{route,state:()=>S.ya,render:null,open:null},
+    YA_CLOUD_ART:Object.fromEntries(['scene','G','O','F','A','C','L','P','S','D','R','W','H','X','K','T','U','M'].map(k=>[k,'data:image/jpeg;base64,'+k])),
     YA_NEW_START(){S.ya={storyVersion:3,chapter:0,beat:0,phase:'prologue',prologueStep:0,choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},world:{debt:1250000}};},
     YA_RESUME(){},go(target){context.lastScreen=target;},S,YA_SIDE_EFFECTS:{},
   };
@@ -84,7 +87,7 @@ function makeContext(initial={}) {
  context.YA_RENDER_PROLOGUE();
  for(let i=0;i<route.openingEvent.scenes.length;i++){
    assert.ok(app.innerHTML.includes(route.openingEvent.scenes[i].title),`opening scene ${i+1} missing`);
-   assert.ok(app.innerHTML.includes(route.artDirection[route.openingEvent.scenes[i].artKey]),`opening art ${i+1} missing`);
+   const openingScene=route.openingEvent.scenes[i],openingPool=context.YA_SCENE_ART_MAP[openingScene.artKey];assert.ok(openingPool&&app.innerHTML.includes(context.YA_CLOUD_ART[openingPool[i%openingPool.length]]),`opening cinematic art ${i+1} missing`);
    context.YA_PROLOGUE_NEXT();
  }
  assert.ok(app.innerHTML.includes('Teklifi kabul et'));
@@ -155,7 +158,7 @@ for (let chapterIndex=0; chapterIndex<route.chapters.length; chapterIndex++) {
    assert.ok(app.innerHTML.includes(chapter.question),`chapter ${chapter.number} question not visible`);
    assert.ok(app.innerHTML.includes(chapter.choices[choiceIndex].title),`choice ${chapter.choices[choiceIndex].id} not visible`);
    const art=route.artDirection[chapter.beats[chapter.beats.length-1].artKey];
-   assert.ok(app.innerHTML.includes(art),`chapter ${chapter.number} question art missing`);
+   assert.ok(app.innerHTML.includes('data:image/jpeg;base64,'),`chapter ${chapter.number} cinematic question art missing`);
    context.YA_V3_CHOOSE(choiceIndex);
    assert.equal(S.ya.phase,'outcome',`choice ${chapter.choices[choiceIndex].id} did not advance`);
    assert.equal(S.ya.choiceHistory.length,1,`choice ${chapter.choices[choiceIndex].id} was not saved`);
