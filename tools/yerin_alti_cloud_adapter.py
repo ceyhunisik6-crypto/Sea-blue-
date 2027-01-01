@@ -439,7 +439,9 @@ class CheckParser(HTMLParser): pass
 CheckParser().feed(html)
 assert html.count('<script') >= 7
 assert 'YERIN ALTI CLOUD LANDSCAPE ENGINE' in html
-assert 'Kasadaki Eksik' in html
-assert 'Yeni Sabah' in html
+assert route['chapters'][0]['title'] == 'Yalının Eşiği'
+assert route['openingEvent']['choices'][1]['failureEnding'] == 'refusal_life_sentence'
+assert len(route['openingEvent']['scenes']) == 5
+assert len(route['openingEvent']['choices']) == 2
 html_path.write_text(html, encoding='utf-8')
 print(f'Cloud interface adapted: {len(html):,} chars; {len(route["chapters"])} chapters; {sum(len(c["beats"]) for c in route["chapters"])} scenes; {sum(len(c["choices"]) for c in route["chapters"])} choices')
