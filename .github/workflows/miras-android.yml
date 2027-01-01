@@ -1,4 +1,4 @@
-name: Build YERİN ALTI Android APK
+name: Build YERİN ALTI Play Store AAB and Android APK
 
 on:
   push:
@@ -43,13 +43,58 @@ jobs:
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.13'
 
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+
+      - name: Generate Play upload key and encrypted private backup
+        env:
+          KEY_ALIAS: yerin-alti-upload
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/yerin-alti-upload.jks"
+          STORE_PASS="$(openssl rand -hex 32)"
+          echo "::add-mask::$STORE_PASS"
+          keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storetype JKS \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" -alias "$KEY_ALIAS" \
+            -keyalg RSA -keysize 4096 -validity 10000 \
+            -dname "CN=YERIN ALTI Upload, OU=Android, O=YERIN ALTI, L=Ordu, ST=Ordu, C=TR"
+          {
+            echo "UPLOAD_KEYSTORE=$KEYSTORE"
+            echo "UPLOAD_STORE_PASSWORD=$STORE_PASS"
+            echo "UPLOAD_KEY_PASSWORD=$STORE_PASS"
+            echo "UPLOAD_KEY_ALIAS=$KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/ya-upload-key"
+          cp "$KEYSTORE" "$RUNNER_TEMP/ya-upload-key/Yerin-Alti-Play-Upload-Key.jks"
+          cat > "$RUNNER_TEMP/ya-upload-key/credentials.txt" <<EOF
+          YERİN ALTI — Google Play upload key
+          Package: com.miras.kariyer
+          Alias: $KEY_ALIAS
+          Keystore file: Yerin-Alti-Play-Upload-Key.jks
+          Keystore password: $STORE_PASS
+          Key password: $STORE_PASS
+          Store type: JKS
+          Keep this file and the .jks private. Back them up securely.
+          EOF
+          (cd "$RUNNER_TEMP/ya-upload-key" && zip -q "$RUNNER_TEMP/ya-play-upload-key.zip" Yerin-Alti-Play-Upload-Key.jks credentials.txt)
+          openssl rand -out "$RUNNER_TEMP/ya-wrap-key.bin" 32
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -md sha256 \
+            -pass file:"$RUNNER_TEMP/ya-wrap-key.bin" \
+            -in "$RUNNER_TEMP/ya-play-upload-key.zip" \
+            -out "$RUNNER_TEMP/Yerin-Alti-Play-Upload-Key.enc"
+          openssl pkeyutl -encrypt -pubin -inkey tools/play_upload_key_public.pem \
+            -in "$RUNNER_TEMP/ya-wrap-key.bin" \
+            -out "$RUNNER_TEMP/Yerin-Alti-Play-Upload-Key-Wrap.enc" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          echo "UPLOAD_KEY_ENCRYPTED=$RUNNER_TEMP/Yerin-Alti-Play-Upload-Key.enc" >> "$GITHUB_ENV"
+          echo "UPLOAD_WRAP_ENCRYPTED=$RUNNER_TEMP/Yerin-Alti-Play-Upload-Key-Wrap.enc" >> "$GITHUB_ENV"
+          keytool -list -keystore "$KEYSTORE" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" >/dev/null
+          echo "Play upload key created; only an encrypted backup will leave the runner."
 
       - name: Restore base game source
         run: |
@@ -168,8 +213,8 @@ jobs:
           test -s miras-android/app/src/main/assets/three.min.js
           echo "Cloud visuals, five-scene intelligence prologue, terminal refusal, 15 chapters, 68 scenes and 49 decisions integrated"
 
-      - name: Build standalone career APK
-        run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
+      - name: Build debug APK, signed release APK and signed Play Store AAB
+        run: gradle --no-daemon --stacktrace -p miras-android assembleDebug assembleRelease bundleRelease
 
       - name: Verify package, tested game source, local art and signature
         id: verify_apk
@@ -178,7 +223,7 @@ jobs:
           APK='miras-android/app/build/outputs/apk/debug/app-debug.apk'
           test -s "$APK"
           unzip -t "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/miras-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/miras-badging.txt
           grep -F "package: name='com.miras.kariyer'" /tmp/miras-badging.txt
           EXPECTED_VERSION_CODE=$((1200 + GITHUB_RUN_NUMBER))
           echo "version_code=$EXPECTED_VERSION_CODE" >> "$GITHUB_OUTPUT"
@@ -212,16 +257,36 @@ jobs:
           sha256sum miras-android/app/src/main/assets/three.min.js | cut -d' ' -f1 > /tmp/source-three.sha
           diff -u /tmp/source-three.sha /tmp/apk-three.sha
           unzip -p "$APK" assets/THREE-LICENSE.txt | grep -F 'The MIT License'
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           cp "$APK" "miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-$GITHUB_RUN_NUMBER.apk"
-          sha256sum "miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-$GITHUB_RUN_NUMBER.apk"
-          ls -lh "miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-$GITHUB_RUN_NUMBER.apk"
+
+          RELEASE_APK='miras-android/app/build/outputs/apk/release/app-release.apk'
+          AAB='miras-android/app/build/outputs/bundle/release/app-release.aab'
+          test -s "$RELEASE_APK"
+          test -s "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$RELEASE_APK" | tee /tmp/ya-release-badging.txt
+          grep -F "package: name='com.miras.kariyer'" /tmp/ya-release-badging.txt
+          grep -F "versionName='1.2.$GITHUB_RUN_NUMBER'" /tmp/ya-release-badging.txt
+          grep -F "targetSdkVersion:'36'" /tmp/ya-release-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$RELEASE_APK"
+          unzip -t "$AAB"
+          unzip -l "$AAB" | grep -F 'base/manifest/AndroidManifest.xml'
+          jarsigner -verify -verbose -certs "$AAB" > /tmp/ya-aab-signature.txt 2>&1
+          grep -F 'jar verified.' /tmp/ya-aab-signature.txt
+          keytool -printcert -jarfile "$AAB" | grep -F 'SHA256:'
+          cp "$AAB" "miras-android/app/build/outputs/bundle/release/Yerin-Alti-PlayStore-v1.2-$GITHUB_RUN_NUMBER.aab"
+          cp "$RELEASE_APK" "miras-android/app/build/outputs/apk/release/Yerin-Alti-release-v1.2-$GITHUB_RUN_NUMBER.apk"
+          sha256sum "miras-android/app/build/outputs/bundle/release/Yerin-Alti-PlayStore-v1.2-$GITHUB_RUN_NUMBER.aab"
+          ls -lh "miras-android/app/build/outputs/bundle/release/Yerin-Alti-PlayStore-v1.2-$GITHUB_RUN_NUMBER.aab"
 
       - name: Upload career APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Yerin-Alti-Android-v1.2-${{ github.run_number }}
-          path: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
+          path: |
+            miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
+            miras-android/app/build/outputs/apk/release/Yerin-Alti-release-v1.2-${{ github.run_number }}.apk
+            miras-android/app/build/outputs/bundle/release/Yerin-Alti-PlayStore-v1.2-${{ github.run_number }}.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -231,7 +296,7 @@ jobs:
           tag_name: yerin-alti-v1.2.${{ github.run_number }}
           name: YERİN ALTI Android v1.2.${{ github.run_number }}
           body: |
-            YERİN ALTI standalone Android debug APK.
+            YERİN ALTI signed Android App Bundle for Google Play Console, plus test APKs.
 
             - Application ID: com.miras.kariyer
             - App version: 1.2.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
@@ -248,9 +313,15 @@ jobs:
             - Chapters 5, 9 and 12 are gated by district control, active crew and evidence; side missions unlock the main story
             - Eight-district Istanbul influence map, crew assignments, intelligence, headquarters, businesses and three-stage operations remain linked
             - Automated tests execute all 49 chapter choices, verify both opening routes, all 68 scene art mappings, three progression gates, save migration and the map/team/intelligence/equipment/operations controls
-            - Offline runtime; no internet permission required
-            - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution
+            - Target SDK 36 (Android 16), minimum SDK 24 (Android 7.0+); offline runtime with no internet permission required
+            - Release APK and AAB are signed with a newly generated RSA-4096 upload key; the private key backup is encrypted to the developer's separate recovery key
+            - AAB signature verified with jarsigner; release APK verified with apksigner; AAB archive and manifest entry verified
             - Automated CI does not replace physical handset testing
-          files: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
+          files: |
+            miras-android/app/build/outputs/bundle/release/Yerin-Alti-PlayStore-v1.2-${{ github.run_number }}.aab
+            miras-android/app/build/outputs/apk/release/Yerin-Alti-release-v1.2-${{ github.run_number }}.apk
+            miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
+            ${{ runner.temp }}/Yerin-Alti-Play-Upload-Key.enc
+            ${{ runner.temp }}/Yerin-Alti-Play-Upload-Key-Wrap.enc
           prerelease: true
           overwrite_files: true

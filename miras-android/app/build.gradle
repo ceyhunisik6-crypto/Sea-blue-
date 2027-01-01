@@ -6,13 +6,13 @@ def ciRunNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
 
 android {
     namespace 'com.miras.oyun'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         // Separate app identity keeps the previously installed Miras and its saves intact.
         applicationId 'com.miras.kariyer'
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode 1200 + ciRunNumber
         versionName "1.2.${ciRunNumber}"
     }
@@ -22,8 +22,21 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        release {
+            def uploadStore = System.getenv('UPLOAD_KEYSTORE')
+            if (uploadStore) {
+                storeFile file(uploadStore)
+                storePassword System.getenv('UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (System.getenv('UPLOAD_KEYSTORE')) signingConfig signingConfigs.release
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
