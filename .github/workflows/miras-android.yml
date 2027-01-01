@@ -8,6 +8,7 @@ on:
       - 'tools/yerin_alti_ui_polish.py'
       - 'tools/yerin_alti_cloud_adapter.py'
       - 'tools/yerin_alti_gameplay_v2.py'
+      - 'tools/yerin_alti_operation_v3.py.b64'
       - 'tools/yerin_alti_narrative_patch.py'
       - '.github/workflows/miras-android.yml'
   workflow_dispatch:
@@ -151,6 +152,9 @@ jobs:
           python tools/yerin_alti_cloud_adapter.py miras-android/app/src/main/assets/index.html /tmp/yerin-underworld-story.json
           python -m py_compile tools/yerin_alti_gameplay_v2.py
           python tools/yerin_alti_gameplay_v2.py miras-android/app/src/main/assets/index.html
+          base64 --decode tools/yerin_alti_operation_v3.py.b64 > /tmp/yerin_alti_operation_v3.py
+          python -m py_compile /tmp/yerin_alti_operation_v3.py
+          python /tmp/yerin_alti_operation_v3.py miras-android/app/src/main/assets/index.html
           node --check miras-android/tests/cloud_story_regressions.cjs
           node miras-android/tests/cloud_story_regressions.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/AndroidManifest.xml miras-android/app/src/main/java/com/miras/oyun/M.java
           node --check miras-android/tests/linked_gameplay_smoke.cjs
@@ -223,11 +227,13 @@ jobs:
             - Illustrated 2D articulated character motion and ten local scene backgrounds
             - Cinematic charcoal/red interface, safe-area viewport, touch-friendly controls and fixed bottom navigation
             - Compact character creation and fit-to-screen landscape story/decision layouts; no oversized portrait panel or clipped choice cards
-            - Two illustrated opening intelligence-leak scenes with four playable routes: intelligence, underworld, state and family
+            - Two illustrated opening intelligence-leak scenes with four playable routes: intelligence, underworld, state and family; opening choices schedule later story consequences
             - 15 chapters, 68 authored scenes, 47 consequential decisions and 3 endings; choices update cash, trust, evidence, intelligence, faction relations and delayed events
-            - Interactive eight-district city influence map; crew assignments, fatigue, equipment, businesses and intelligence affect abstract operation outcomes
+            - Interactive eight-district city influence map; a three-stage operation flow links intelligence preparation, crew encounter decisions and evidence-safe extraction to team readiness, equipment and businesses
             - Legacy regressions, opening-story route tests, gameplay smoke tests, viewport checks, APK artwork hashes and Android debug signature verified
-            - Offline runtime; no internet permission required\n            - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.\n            - Automated CI does not replace physical handset testing.
+            - Offline runtime; no internet permission required
+            - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
+            - Automated CI does not replace physical handset testing.
           files: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
