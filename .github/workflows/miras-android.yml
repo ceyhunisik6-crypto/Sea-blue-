@@ -287,6 +287,8 @@ jobs:
             miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
             miras-android/app/build/outputs/apk/release/Yerin-Alti-release-v1.2-${{ github.run_number }}.apk
             miras-android/app/build/outputs/bundle/release/Yerin-Alti-PlayStore-v1.2-${{ github.run_number }}.aab
+            ${{ runner.temp }}/Yerin-Alti-Play-Upload-Key.enc
+            ${{ runner.temp }}/Yerin-Alti-Play-Upload-Key-Wrap.enc
           if-no-files-found: error
           retention-days: 30
 
