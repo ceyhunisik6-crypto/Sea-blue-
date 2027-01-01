@@ -3,6 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const htmlPath = process.argv[2];
 const manifestPath = process.argv[3];
+const activityPath = process.argv[4];
 const html = fs.readFileSync(htmlPath, 'utf8');
 const match = html.match(/<script id="ya-story-data" type="application\/json">([\s\S]*?)<\/script>/);
 assert.ok(match, 'embedded YERİN ALTI story data is missing');
@@ -31,6 +32,13 @@ for (const c of route.chapters) {
   }
 }
 assert.ok(html.includes('YERIN ALTI CLOUD LANDSCAPE ENGINE'));
+assert.ok(html.includes('YERIN ALTI FIT-TO-SCREEN STORY LAYOUT V2'), 'responsive fit-to-screen CSS is missing');
+assert.ok(html.includes('function sceneArtFor'), 'story scenes must select their own Cloud artwork');
+assert.ok(html.includes('ya-story-choice-question') || html.includes('ya-choice-question'), 'critical decision question must have a dedicated visible layout');
+assert.ok(html.includes('.ya-page img.w{'), 'large section artwork must be constrained to the landscape viewport');
+assert.ok(html.includes('#app.ya-story-mode{overflow:hidden!important'), 'story screens must not require page scrolling');
+assert.ok(html.includes('ya-story-screen ya-story-beat'), 'story scene must use the fixed viewport layout');
+assert.ok(html.includes('ya-story-screen ya-story-choice'), 'decision screen must use the fixed viewport layout');
 assert.ok(html.includes('id="ya-story-data"'));
 assert.ok(html.includes('8 kariyer yolu'));
 assert.ok(html.includes('three.min.js'));
@@ -49,4 +57,11 @@ if (manifestPath) {
   const manifest = fs.readFileSync(manifestPath, 'utf8');
   assert.match(manifest, /android:screenOrientation="landscape"/, 'Android activity must launch in landscape');
 }
-console.log(`YERİN ALTI Cloud integration PASS: ${route.chapters.length} chapters, ${scenes} scenes, ${choices} choices, ${route.endings.length} endings; ${checkedScripts} JavaScript blocks parsed.`);
+if (activityPath) {
+  const activity = fs.readFileSync(activityPath, 'utf8');
+  assert.match(activity, /SYSTEM_UI_FLAG_HIDE_NAVIGATION/, 'Android navigation overlay must be hidden in landscape');
+  assert.match(activity, /SYSTEM_UI_FLAG_FULLSCREEN/, 'Android status bar must be hidden in landscape');
+  assert.match(activity, /SYSTEM_UI_FLAG_IMMERSIVE_STICKY/, 'immersive mode must persist after focus changes');
+  assert.match(activity, /onWindowFocusChanged/, 'immersive flags must be restored when the game regains focus');
+}
+console.log(`YERİN ALTI Cloud integration PASS: ${route.chapters.length} chapters, ${scenes} scenes, ${choices} choices, ${route.endings.length} endings; ${checkedScripts} JavaScript blocks parsed; fit-to-screen and immersive checks passed.`);

@@ -75,6 +75,119 @@ input,select{width:100%;min-height:37px;padding:8px 10px;margin:4px 0;background
 @media(max-height:440px){#ya-shell{grid-template-rows:55px minmax(0,1fr)}#ya-topbar{padding:4px 8px}#ya-brand img{width:39px;height:39px}#ya-side-nav{padding:5px 6px;gap:3px}#ya-side-nav button{min-height:29px;padding:5px 7px}#app{padding:7px!important}.ya-dash-top{grid-template-columns:minmax(210px,.8fr) minmax(300px,1.2fr)}.ya-dash-hero{min-height:170px}.ya-story-stage{grid-template-columns:minmax(190px,.72fr) minmax(280px,1.28fr)}.ya-story-art,.ya-story-text{min-height:195px}.ya-gate-art{min-height:300px}.ya-create-portrait{min-height:280px}}
 @media(max-width:760px){#ya-brand{min-width:auto;max-width:none}#ya-brand small{display:none}.ya-resource{padding:5px 6px;gap:3px}.ya-resource i{font-size:13px}.ya-resource small{display:none}.ya-dashboard-lower{grid-template-columns:repeat(2,minmax(0,1fr))}.ya-dash-top{grid-template-columns:minmax(200px,.85fr) minmax(240px,1.15fr)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* YERIN ALTI FIT-TO-SCREEN STORY LAYOUT V2 */
+#ya-topbar{min-height:0;padding:4px 10px;gap:8px}
+#ya-brand img{width:42px;height:42px}
+#ya-side-nav{min-height:0;overscroll-behavior:contain}
+#ya-main{min-height:0;overflow:hidden}
+#app{min-height:0!important;min-width:0!important;overscroll-behavior:contain}
+#app.ya-story-mode{overflow:hidden!important;padding:clamp(6px,.85vw,11px)!important}
+#app.ya-story-mode>.ya-page{height:100%;min-height:0;overflow:hidden}
+.ya-story-screen{height:100%;min-height:0;width:100%;display:grid;gap:clamp(5px,.8vh,9px);overflow:hidden}
+.ya-story-head{min-width:0;min-height:28px;margin:0;padding:5px 10px;overflow:hidden}
+.ya-story-head b{font-size:clamp(11px,1.12vw,14px)}
+.ya-story-head span{font-size:clamp(9px,.86vw,11px)}
+.ya-story-progress{display:flex;gap:5px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.ya-story-progress::-webkit-scrollbar{display:none}
+.ya-story-progress .ya-status-pill{flex:0 0 auto;padding:3px 7px;font-size:9px}
+.ya-story-stage{min-width:0;min-height:0;height:clamp(180px,50vh,340px);max-height:100%;align-self:center;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(7px,1vw,12px);align-items:stretch;overflow:hidden}
+.ya-story-art{height:clamp(160px,41vh,280px);min-height:0;max-height:100%;align-self:center;aspect-ratio:16/10;overflow:hidden}
+.ya-story-art img{object-fit:cover;object-position:center 30%;transform:scale(1.005)}
+.ya-story-art:after{background:linear-gradient(0deg,#05070df0 0,transparent 42%,#05070d20)}
+.ya-story-art .ya-location{left:8px;bottom:8px;max-width:calc(100% - 16px);padding:5px 8px;font-size:clamp(9px,.85vw,11px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ya-story-text{height:100%;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:clamp(9px,1.15vw,15px);scrollbar-width:thin;scrollbar-color:#76545b #10141c}
+.ya-story-text h3{margin:3px 0 7px;font-size:clamp(15px,1.6vw,21px);line-height:1.16}
+.ya-story-text p{margin:5px 0;font-size:clamp(11px,1.02vw,13px);line-height:1.42;overflow-wrap:anywhere}
+.ya-story-text .ya-dialogue{margin-top:8px;padding:7px 9px}
+.ya-story-text .ya-dialogue p{font-size:clamp(10px,.98vw,12px);line-height:1.36}
+.ya-story-echo{margin-top:7px;padding:6px 8px;border:1px solid #725b3f;border-radius:7px;background:#261d13;color:#e9c38b;font-size:10px;line-height:1.35}
+.ya-row-actions{min-height:37px;margin:0;gap:7px}
+.ya-row-actions button{min-height:36px;margin:0;padding:7px 10px}
+.ya-story-beat{grid-template-rows:auto auto minmax(0,1fr) auto}
+.ya-story-choice{grid-template-rows:auto auto minmax(105px,.34fr) minmax(130px,.66fr) auto}
+.ya-choice-question{min-height:0;max-height:64px;margin:0;padding:7px 10px;overflow:auto;display:flex;align-items:center;font-size:clamp(10px,.95vw,12px);line-height:1.35}
+.ya-choice-context{display:grid;grid-template-columns:minmax(135px,.34fr) minmax(0,.66fr);gap:9px;min-height:0;height:100%;overflow:hidden}
+.ya-choice-art{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #765158;border-radius:10px;background:#080b12}
+.ya-choice-art img{width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:0}
+.ya-choice-art:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,#05070de0,transparent)}
+.ya-choice-art span{position:absolute;left:8px;bottom:7px;z-index:1;max-width:calc(100% - 16px);padding:4px 7px;border:1px solid #bd946c;border-radius:6px;background:#080b12df;color:#f0d2ae;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ya-choice-title{min-width:0;min-height:0;overflow:auto;padding:clamp(8px,1vw,13px);border:1px solid #47424a;border-radius:10px;background:linear-gradient(150deg,#1b2029f7,#0b0f16f7)}
+.ya-choice-title h3{margin:4px 0 6px;font-size:clamp(16px,1.8vw,23px);line-height:1.16}
+.ya-choice-title p{margin:4px 0 7px;font-size:clamp(10px,.98vw,13px);line-height:1.38}
+.ya-choice-grid{height:100%;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,.7vw,9px);margin:0;overflow:hidden}
+.ya-choice-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ya-choice-card{width:100%;height:100%;min-width:0;min-height:0;max-height:100%;margin:0;padding:clamp(7px,.9vw,11px);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;text-align:left}
+.ya-choice-card b{display:block;flex:0 0 auto;font-size:clamp(10px,1vw,13px);line-height:1.28;overflow-wrap:anywhere}
+.ya-choice-card small{display:block;flex:1 1 auto;min-height:0;margin:2px 0;overflow:auto;font-size:clamp(9px,.9vw,11px);line-height:1.32;overflow-wrap:anywhere}
+.ya-choice-card em{flex:0 0 auto;font-size:8px;line-height:1.2;letter-spacing:.4px}
+.ya-choice-foot{min-height:25px;margin:0;padding:5px 9px;font-size:9px;line-height:1.25}
+.ya-story-outcome-screen{grid-template-rows:auto minmax(0,1fr) auto}
+.ya-story-outcome-screen .ya-outcome{height:100%;max-height:none;min-height:0;margin:0;overflow:auto;overscroll-behavior:contain;padding:clamp(10px,1.3vw,16px)}
+.ya-story-outcome-screen>.r{min-height:38px;margin:0}
+.ya-story-final{grid-template-rows:auto minmax(0,1fr) auto}
+.ya-story-final .ya-story-stage{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+.ya-story-final .ya-story-text{display:flex;flex-direction:column;justify-content:center}
+.ya-story-final .ya-story-text button{flex:0 0 auto}
+/* Other sections: keep cinematic banners from pushing their useful content below the fold. */
+.cine{height:clamp(78px,17vh,132px);max-height:17vh;margin-bottom:7px}
+.cine.big{height:clamp(90px,22vh,165px);max-height:22vh}
+.cine.full{height:auto;max-height:24vh;aspect-ratio:16/5}
+.cine img{object-fit:cover;object-position:center 32%}
+.ya-page img.w{display:block;width:100%;height:auto;max-height:clamp(105px,23vh,180px);object-fit:contain;object-position:center;background:#080b12;border:1px solid #3f4651;border-radius:9px}
+.ya-page .ya-section-head{margin-bottom:4px}
+.ya-page>.ya-section-head .cine,.ya-page>.cine{max-height:19vh}
+@media(max-height:560px){
+ #ya-shell{grid-template-rows:50px minmax(0,1fr)}
+ #ya-topbar{padding:3px 7px}
+ #ya-brand img{width:35px;height:35px}
+ #ya-brand b{font-size:18px}
+ #ya-side-nav{padding:4px 5px;gap:3px}
+ #ya-side-nav button{min-height:27px;padding:4px 6px;font-size:10px}
+ #app.ya-story-mode{padding:5px!important}
+ .ya-story-screen{gap:4px}
+ .ya-story-head{min-height:24px;padding:3px 8px}
+ .ya-story-beat{grid-template-rows:auto auto minmax(0,1fr) auto}
+ .ya-story-choice{grid-template-rows:auto auto minmax(82px,.3fr) minmax(108px,.7fr) auto}
+ .ya-choice-question{max-height:48px;padding:5px 8px}
+ .ya-story-stage{height:clamp(150px,48vh,270px)}
+ .ya-story-choice.ya-four{grid-template-rows:auto auto 48px minmax(128px,1fr) auto}
+ .ya-story-choice.ya-four .ya-choice-art{height:48px}
+ .ya-story-art{height:clamp(130px,38vh,220px)}
+ .ya-row-actions,.ya-row-actions button{min-height:31px}
+ .ya-choice-card{padding:6px;gap:3px}
+ .ya-choice-card b{font-size:9px}
+ .ya-choice-card small{font-size:8px;line-height:1.22}
+ .ya-choice-card em{font-size:7px}
+ /* Compress non-story dashboards as well: banners and dossier photographs must not force scrolling. */
+ .cine,.cine.big{height:clamp(48px,14vh,72px);max-height:14vh;margin-bottom:4px}
+ .cine.full{max-height:15vh}
+ .ya-page img.w{max-height:clamp(64px,18vh,88px)}
+ .ya-page h2{font-size:16px!important;margin:2px 0 5px!important;padding-bottom:5px!important}
+ .ya-page .c{margin:3px 0;padding:6px}
+ .ya-page p{line-height:1.3}
+ .ya-page button{min-height:28px;margin:2px 0;padding:5px 8px}
+}
+@media(max-width:900px){
+ #ya-shell{grid-template-columns:clamp(118px,17vw,155px) minmax(0,1fr)}
+ #ya-brand{min-width:145px}
+ .ya-resource{padding:4px 6px}
+ .ya-resource i{font-size:14px}
+ .ya-story-stage{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}
+ .ya-choice-grid.four{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ .ya-story-choice.ya-four{grid-template-rows:auto auto 50px minmax(136px,1fr) auto;gap:4px}
+ .ya-story-choice.ya-four .ya-choice-context{grid-template-columns:clamp(78px,15vw,112px) minmax(0,1fr);gap:6px}
+ .ya-story-choice.ya-four .ya-choice-art{min-height:0;height:50px}
+ .ya-story-choice.ya-four .ya-choice-art span{left:4px;bottom:3px;padding:2px 4px;font-size:7px}
+ .ya-story-choice.ya-four .ya-choice-title{padding:4px 7px}
+ .ya-story-choice.ya-four .ya-choice-title p{display:none}
+ .ya-story-choice.ya-four .ya-choice-title h3{margin:2px 0 4px;font-size:12px}
+ .ya-story-choice.ya-four .ya-choice-card{padding:4px 6px;gap:2px}
+ .ya-story-choice.ya-four .ya-choice-card b{font-size:8.5px;line-height:1.15}
+ .ya-story-choice.ya-four .ya-choice-card small{font-size:7.5px;line-height:1.18}
+ .ya-story-choice.ya-four .ya-choice-card em{font-size:6.5px}
+}
+@media(prefers-reduced-motion:reduce){.ya-story-art img{animation:none!important}}
+
 </style>'''
 
 js = r'''<script id="yerin-alti-cloud-engine">
@@ -86,6 +199,34 @@ js = r'''<script id="yerin-alti-cloud-engine">
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=n=>'₺'+Math.round(Number(n)||0).toLocaleString('tr-TR');
   const speakerName={sarp:'SARP USTA',nesrin:'NESRİN',cem:'CEM',demirhan:'DEMİRHAN',player:'SEN'};
+  // Reuse the 28 authored Cloud images as location- and scene-aware story artwork.
+  // Selection changes for every beat; it never falls back to one generic scene image.
+  function sceneArtFor(ch,beat,index){
+    // Chapter-specific Cloud art pools preserve the scene's setting and keep every
+    // beat within the same chapter on a different illustration/camera composition.
+    const pools={
+      1:[IMG.scene,IMG.H,IMG.W,IMG.D,IMG.O,IMG.G],
+      2:[IMG.file,IMG.U,IMG.T,IMG.X,IMG.L,IMG.A],
+      3:[IMG.K,IMG.A,IMG.W,IMG.H,IMG.O,IMG.T],
+      4:[IMG.file,IMG.M,IMG.T,IMG.U,IMG.X,IMG.G],
+      5:[IMG.U,IMG.K,IMG.L,IMG.M,IMG.X,IMG.A],
+      6:[IMG.scene,IMG.W,IMG.O,IMG.H,IMG.T,IMG.G],
+      7:[IMG.W,IMG.H,IMG.O,IMG.M,IMG.G,IMG.T],
+      8:[IMG.U,IMG.M,IMG.file,IMG.X,IMG.T,IMG.L],
+      9:[IMG.A,IMG.K,IMG.L,IMG.U,IMG.X,IMG.T],
+      10:[IMG.scene,IMG.W,IMG.H,IMG.M,IMG.G,IMG.X],
+      11:[IMG.file,IMG.T,IMG.O,IMG.M,IMG.X,IMG.G],
+      12:[IMG.L,IMG.K,IMG.A,IMG.X,IMG.U,IMG.H],
+      13:[IMG.H,IMG.W,IMG.O,IMG.M,IMG.G,IMG.T],
+      14:[IMG.T,IMG.O,IMG.G,IMG.X,IMG.U,IMG.M,IMG.K,IMG.H],
+      15:[IMG.A,IMG.P,IMG.T,IMG.H,IMG.U,IMG.M,IMG.W,IMG.K]
+    };
+    const pool=pools[ch.number]||[IMG.scene,IMG.file,IMG.U,IMG.M,IMG.X,IMG.A];
+    const step=5; // coprime with the six/eight-image pools: no repeats inside one chapter
+    const offset=((Number(ch.number)||1)-1)*2%pool.length;
+    const n=Math.max(0,Number(index)||0);
+    return pool[(offset+n*step)%pool.length]||IMG.scene;
+  }
   const navItems=[['home','⌂','Ana Menü'],['story','▣','Hikâye'],['map','⌖','Şehir Haritası'],['team','♟','Ekip'],['rel','♡','İlişkiler'],['phone','✉','Telefon'],['intel','▤','İstihbarat'],['biz','▦','Şirketler'],['jobs','◎','Operasyonlar'],['hq','⌂','Karargâh'],['me','♜','Karakter'],['journal','▤','Karar Defteri']];
   let shellReady=false;
   function ensureStoryState(){
@@ -120,7 +261,7 @@ js = r'''<script id="yerin-alti-cloud-engine">
     shellEl.classList.toggle('ya-gate-mode',!!on);nav.style.display=on?'none':'flex';bar.style.display=on?'none':'flex';
     const main=document.getElementById('ya-main');main.style.gridColumn=on?'1/-1':'';main.style.gridRow=on?'1/-1':'';
   }
-  function page(html){app.innerHTML='<section class="ya-page">'+html+'</section>';app.scrollTop=0;}
+  function page(html){app.classList.toggle('ya-story-mode',html.indexOf('ya-story-screen')!==-1);app.innerHTML='<section class="ya-page">'+html+'</section>';app.scrollTop=0;}
   function gate(){
     gateMode(true);
     const can=!!load();
@@ -152,20 +293,23 @@ js = r'''<script id="yerin-alti-cloud-engine">
     if(y.chapter>=15||y.phase==='final')return finalView();
     const ch=ROUTE.chapters[y.chapter],beat=ch.beats[Math.min(y.beat,ch.beats.length-1)],dialogue=ch.dialogue[Math.min(y.beat,ch.dialogue.length-1)];
     const echoes=dueEchoes();
-    const echoHtml=echoes.length?'<div class="ya-warning">'+echoes.map(e=>'<b>GEÇMİŞTEN BİR YANKI · '+esc(speakerName[e.speaker]||e.speaker)+'</b><br>'+esc(e.line)).join('<hr style="border:0;border-top:1px solid #594538;margin:7px 0">')+'</div>':'';
-    const scenes=ch.beats.map((b,i)=>'<span class="ya-status-pill" style="opacity:'+(i<=y.beat?1:.45)+'">'+(i+1)+' · '+(i<y.beat?'TAMAM':i===y.beat?'ŞİMDİ':'KİLİTLİ')+'</span>').join(' ');
+    const echoHtml=echoes.map(e=>'<div class="ya-story-echo"><b>GEÇMİŞTEN BİR YANKI · '+esc(speakerName[e.speaker]||e.speaker)+'</b><br>'+esc(e.line)+'</div>').join('');
+    const scenes=ch.beats.map((b,i)=>'<span class="ya-status-pill" style="opacity:'+(i<=y.beat?1:.45)+'">'+(i+1)+' · '+(i<y.beat?'TAMAM':i===y.beat?'ŞİMDİ':'KİLİTLİ')+'</span>').join('');
     if(y.phase==='outcome'){
       const choice=ch.choices.find(c=>c.id===y.pendingChoice);if(!choice){y.phase='beats';y.beat=0;save();return storyView();}
-      return '<div class="ya-story-head"><b>SEZON 1 · BÖLÜM '+ch.number+'/15 · KARARIN SONUCU</b><span>'+esc(ch.title)+'</span></div><div class="ya-outcome"><div class="ya-kicker">'+esc(choice.title)+'</div><h3>Bu kararın ilk sonucu</h3><p>'+esc(choice.outcome)+'</p><div class="ya-dialogue"><b>'+(choice.delayedEcho?speakerName[choice.delayedEcho.speaker]||esc(choice.delayedEcho.speaker):'HİKÂYE')+'</b><p>'+(choice.delayedEcho?esc(choice.delayedEcho.line):'Bu karar, sonraki bölümlerde de hatırlanacak.')+'</p></div></div><button class="r" onclick="window.YA_NEXT_CHAPTER()">KARARI KAYDET · SONRAKİ BÖLÜM »</button>';
+      return '<div class="ya-story-screen ya-story-outcome-screen"><div class="ya-story-head"><b>SEZON 1 · BÖLÜM '+ch.number+'/15 · KARARIN SONUCU</b><span>'+esc(ch.title)+'</span></div><div class="ya-outcome"><div class="ya-kicker">'+esc(choice.title)+'</div><h3>Bu kararın ilk sonucu</h3><p>'+esc(choice.outcome)+'</p><div class="ya-dialogue"><b>'+(choice.delayedEcho?speakerName[choice.delayedEcho.speaker]||esc(choice.delayedEcho.speaker):'HİKÂYE')+'</b><p>'+(choice.delayedEcho?esc(choice.delayedEcho.line):'Bu karar, sonraki bölümlerde de hatırlanacak.')+'</p></div></div><button class="r" onclick="window.YA_NEXT_CHAPTER()">KARARI KAYDET · SONRAKİ BÖLÜM »</button></div>';
     }
-    const beatHtml='<div class="ya-story-head"><b>SEZON 1 · BÖLÜM '+ch.number+'/15</b><span>SAHNE '+(y.beat+1)+'/'+ch.beats.length+'</span></div>'+echoHtml+'<div style="margin:0 0 8px">'+scenes+'</div><div class="ya-story-stage"><div class="ya-story-art"><img src="'+(y.beat===0?IMG.scene:y.beat===1?IMG.D:y.beat===2?IMG.U:IMG.F)+'" alt="'+esc(ch.location)+'"><span class="ya-location">'+esc(ch.location)+'</span></div><article class="ya-story-text"><div class="ya-kicker">'+esc(ch.location)+'</div><h3>'+esc(beat.title)+'</h3><p>'+esc(beat.text)+'</p>'+(dialogue?'<div class="ya-dialogue"><b>'+esc(speakerName[dialogue.speaker]||dialogue.speaker)+'</b><p>“'+esc(dialogue.line)+'”</p></div>':'')+'</article></div><div class="ya-row-actions">'+(y.beat>0?'<button onclick="window.YA_PREV_BEAT()">‹ ÖNCEKİ SAHNE</button>':'')+'<button class="r" onclick="window.YA_NEXT_BEAT()">'+(y.beat<ch.beats.length-1?'SONRAKİ SAHNE »':'KARAR EKRANINA GEÇ »')+'</button></div>';
+    const art=sceneArtFor(ch,beat,y.beat);
+    const beatHtml='<div class="ya-story-screen ya-story-beat"><div class="ya-story-head"><b>SEZON 1 · BÖLÜM '+ch.number+'/15</b><span>SAHNE '+(y.beat+1)+'/'+ch.beats.length+'</span></div><div class="ya-story-progress">'+scenes+'</div><div class="ya-story-stage"><div class="ya-story-art"><img src="'+art+'" alt="'+esc(beat.title)+' · '+esc(ch.location)+'"><span class="ya-location">'+esc(ch.location)+'</span></div><article class="ya-story-text"><div class="ya-kicker">'+esc(ch.location)+'</div><h3>'+esc(beat.title)+'</h3><p>'+esc(beat.text)+'</p>'+(dialogue?'<div class="ya-dialogue"><b>'+esc(speakerName[dialogue.speaker]||dialogue.speaker)+'</b><p>“'+esc(dialogue.line)+'”</p></div>':'')+echoHtml+'</article></div><div class="ya-row-actions">'+(y.beat>0?'<button onclick="window.YA_PREV_BEAT()">‹ ÖNCEKİ SAHNE</button>':'')+'<button class="r" onclick="window.YA_NEXT_BEAT()">'+(y.beat<ch.beats.length-1?'SONRAKİ SAHNE »':'KARAR EKRANINA GEÇ »')+'</button></div></div>';
     if(y.beat<0)y.beat=0;
     if(echoes.length)echoes.forEach(e=>e.seen=true);
     return beatHtml;
   }
   function choiceView(){
     const y=ensureStoryState(),ch=ROUTE.chapters[y.chapter];
-    return '<div class="ya-story-head"><b>SEZON 1 · BÖLÜM '+ch.number+'/15 · KRİTİK KARAR</b><span>3–4 SEÇENEK</span></div><div class="ya-warning">'+esc(ch.question)+'</div><div class="ya-story-stage"><div class="ya-story-art"><img src="'+IMG.scene+'" alt="Karar sahnesi"><span class="ya-location">'+esc(ch.location)+'</span></div><div class="ya-story-text"><div class="ya-kicker">SEÇİMİN BİR BEDELİ OLACAK</div><h3>'+esc(ch.title)+'</h3><p>Bu bölümde öğrendiklerini değerlendir. Seçimin yalnızca bugünü değil, ileride karşına çıkacak insanları ve olayları da etkileyecek.</p><div class="ya-status-pill">GEÇMİŞ KARAR: '+y.choiceHistory.length+'</div></div></div><div class="ya-choice-grid">'+ch.choices.map((c,i)=>'<button class="ya-choice-card" data-ya-choice="'+i+'"><b>'+(i+1)+'. '+esc(c.title)+'</b><small>'+esc(c.detail)+'</small><em>YAKLAŞIM: '+esc((c.storyApproach||'seçim').toUpperCase())+'</em></button>').join('')+'</div><div class="ya-warning">Seçimler geri alınamaz. Sonucu gördükten sonra sonraki bölüme geçersin.</div>';
+    const art=sceneArtFor(ch,{title:ch.title,text:ch.question},ch.beats.length);
+    const four=ch.choices.length>3?' four':'';
+    return '<div class="ya-story-screen ya-story-choice'+(ch.choices.length>3?' ya-four':'')+'"><div class="ya-story-head"><b>SEZON 1 · BÖLÜM '+ch.number+'/15 · KRİTİK KARAR</b><span>'+ch.choices.length+' SEÇENEK</span></div><div class="ya-warning ya-choice-question">'+esc(ch.question)+'</div><div class="ya-choice-context"><div class="ya-choice-art"><img src="'+art+'" alt="'+esc(ch.title)+'"><span>'+esc(ch.location)+'</span></div><div class="ya-choice-title"><div class="ya-kicker">SEÇİMİN BİR BEDELİ OLACAK</div><h3>'+esc(ch.title)+'</h3><p>Seçimin yalnızca bugünü değil, ileride karşına çıkacak insanları ve olayları da etkileyecek.</p><div class="ya-status-pill">GEÇMİŞ KARAR: '+y.choiceHistory.length+'</div></div></div><div class="ya-choice-grid'+four+'">'+ch.choices.map((c,i)=>'<button class="ya-choice-card" data-ya-choice="'+i+'"><b>'+(i+1)+'. '+esc(c.title)+'</b><small>'+esc(c.detail)+'</small><em>YAKLAŞIM: '+esc((c.storyApproach||'seçim').toUpperCase())+'</em></button>').join('')+'</div><div class="ya-warning ya-choice-foot">Seçimler geri alınamaz. Sonucu gördükten sonra sonraki bölüme geçersin.</div></div>';
   }
   function renderStory(){
     const y=ensureStoryState();
@@ -204,7 +348,8 @@ js = r'''<script id="yerin-alti-cloud-engine">
     else if(a.crew>a.family)ending=ROUTE.endings.find(e=>e.when==='crew');
     else ending=ROUTE.endings.find(e=>e.when==='family');
     y.ending=ending?ending.id:null;save();
-    return '<div class="ya-story-head"><b>SEZON 1 · BÖLÜM 15/15</b><span>SEZON FİNALİ</span></div><div class="ya-story-stage"><div class="ya-story-art"><img src="'+IMG.P+'" alt="YERİN ALTI sezon finali"><span class="ya-location">İSTANBUL · YENİ SABAH</span></div><article class="ya-story-text"><div class="ya-kicker">SEÇİMLERİNİN TOPLAMI</div><h2>'+esc(ending?ending.title:'Yeni Sabah')+'</h2><p>'+esc(ending?ending.text:'Sezonun sonuna geldin. Kararların yeni dönemin başlangıç noktasını belirliyor.')+'</p><div class="ya-status-pill">AİLE '+a.family+' · EKİP '+a.crew+' · GERÇEK '+a.truth+'</div><div class="ya-warning">Aile güveni '+y.world.familyTrust+' · Ekip nüfuzu '+y.world.crewInfluence+' · Kanıt '+y.world.evidence+' · Açığa çıkma '+y.world.exposure+'</div><button class="r" onclick="go(\'journal\')">KARAR DEFTERİNİ AÇ</button><button onclick="go(\'home\')">KARARGÂHA DÖN</button></article></div><div class="ya-warning">Sezon 1 kayıtlı. Verdiğin kararlar ve karakterlerin hatırladığı sözler kayıt dosyasında tutuluyor.</div>';
+    const finalArt=sceneArtFor(ROUTE.chapters[14],{title:'Yeni Sabah',text:ending?ending.text:''},8);
+    return '<div class="ya-story-screen ya-story-final"><div class="ya-story-head"><b>SEZON 1 · BÖLÜM 15/15</b><span>SEZON FİNALİ</span></div><div class="ya-story-stage"><div class="ya-story-art"><img src="'+finalArt+'" alt="YERİN ALTI sezon finali"><span class="ya-location">İSTANBUL · YENİ SABAH</span></div><article class="ya-story-text"><div class="ya-kicker">SEÇİMLERİNİN TOPLAMI</div><h2>'+esc(ending?ending.title:'Yeni Sabah')+'</h2><p>'+esc(ending?ending.text:'Sezonun sonuna geldin. Kararların yeni dönemin başlangıç noktasını belirliyor.')+'</p><div class="ya-status-pill">AİLE '+a.family+' · EKİP '+a.crew+' · GERÇEK '+a.truth+'</div><div class="ya-warning">Aile güveni '+y.world.familyTrust+' · Ekip nüfuzu '+y.world.crewInfluence+' · Kanıt '+y.world.evidence+' · Açığa çıkma '+y.world.exposure+'</div><button class="r" onclick="go(\'journal\')">KARAR DEFTERİNİ AÇ</button><button onclick="go(\'home\')">KARARGÂHA DÖN</button></article></div><div class="ya-warning">Sezon 1 kayıtlı. Verdiğin kararlar ve karakterlerin hatırladığı sözler kayıt dosyasında tutuluyor.</div></div>';
   }
   function journal(){
     const y=ensureStoryState();

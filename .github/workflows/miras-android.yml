@@ -146,7 +146,7 @@ jobs:
           python -m py_compile tools/yerin_alti_cloud_adapter.py
           python tools/yerin_alti_cloud_adapter.py miras-android/app/src/main/assets/index.html /tmp/yerin-underworld-story.json
           node --check miras-android/tests/cloud_story_regressions.cjs
-          node miras-android/tests/cloud_story_regressions.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/AndroidManifest.xml
+          node miras-android/tests/cloud_story_regressions.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/AndroidManifest.xml miras-android/app/src/main/java/com/miras/oyun/M.java
           test -s miras-android/app/src/main/assets/three.min.js
           echo "Cloud visuals and authored underworld story integrated"
 
@@ -214,8 +214,8 @@ jobs:
             - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
             - Illustrated 2D articulated character motion and ten local scene backgrounds
             - Cinematic charcoal/red interface, safe-area viewport, touch-friendly controls and fixed bottom navigation
-            - Landscape-first full-screen Android layout with an authored 15-chapter underworld route, 68 scenes, 47 decisions and three endings
-            - Legacy regression suites plus Cloud/story integration checks passed
+            - Landscape-first immersive full-screen Android layout; story scenes, decision cards and investigation images are sized to fit without page scrolling
+            - Legacy regressions, Cloud/story integration checks, scene-art rotation, fit-to-screen CSS and immersive Android UI checks passed
             - APK package, embedded source, local scene asset hashes and Android debug signature verified
             - Offline runtime; no internet permission required
             - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.

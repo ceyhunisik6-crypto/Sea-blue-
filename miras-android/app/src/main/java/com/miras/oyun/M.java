@@ -11,9 +11,22 @@ import android.webkit.WebViewClient;
 public final class M extends Activity {
     private WebView webView;
 
+    private void applyImmersiveLandscape() {
+        final View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        );
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        applyImmersiveLandscape();
 
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF090B10);
@@ -33,9 +46,18 @@ public final class M extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
 
         setContentView(webView);
+        applyImmersiveLandscape();
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveLandscape();
     }
 
     @Override
@@ -56,6 +78,7 @@ public final class M extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        applyImmersiveLandscape();
         if (webView != null) webView.onResume();
     }
 
