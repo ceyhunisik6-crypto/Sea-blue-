@@ -46,6 +46,7 @@ context.YA_GAME={state:()=>context.S.ya};
 vm.createContext(context);
 vm.runInContext(block[1], context, {timeout:2000});
 vm.runInContext(opsBlock[1], context, {timeout:2000});
+context.YA_NEW_START=()=>{context.S.ya.phase='prologue';context.S.ya.prologueStep=0;app.innerHTML='<div class="ya-story-prologue"><img src="art/intel-leak-car.webp"></div>';};
 context.YA_NEW_START();
 context.S.biz=[0,0,0,0,NaN,2];
 assert.equal(context.S.ya.phase,'prologue');

@@ -259,7 +259,7 @@ window.YA_START_OPERATION=function(){
  const squad=readiness.reduce((a,b)=>a+b,0)/readiness.length;
  const district=Math.round(S.ctrl[S.sel||0]||0),intel=Number(w.intelligenceNetwork||0),combat=Number(S.sk&&S.sk[1]||40),leader=Number(S.sk&&S.sk[0]||40);
  const gear=(S.eq&&S.eq[1]?13:0)+(S.eq&&S.eq[0]?8:0)+(S.eq&&S.eq[2]?3:0)+(S.eq&&S.eq[3]?Math.min(8,Math.floor(intel/10)):0);
- const cover=(S.biz||[]).reduce((a,n,i)=>a+n*[2,4,5,3][i],0);
+ const cover=(S.biz||[]).reduce((a,n,i)=>a+(Number.isFinite(Number(n))?Number(n):0)*([2,4,5,3][i]||0),0);
  const plan=y.operationPlan||'balanced';
  let power=squad*.36+ids.length*8+combat*.19+leader*.08+district*.12+intel*.18+gear+cover;
  let risk=clamp2(55+(100-district)*.17+(S.sus||0)*.15-w.stateAccess*.13-intel*.12);
@@ -314,9 +314,7 @@ function processEvents(){
 function boot(){
  if(!window.YA_GAME||!window.YA_GAME.state)return;
  ensureWorld();
- const baseStart=window.start;
- if(typeof baseStart==='function')window.start=function(){baseStart();const y=ensureWorld();if(y&&Number(y.chapter||0)===0&&!y.prologueSeen&&!y.prologueChoice){y.phase='prologue';y.prologueStep=0;y.prologueChoice=null;saveGame();renderPrologue();}};
- window.YA_NEW_START=function(){if(typeof window.start==='function')return window.start();if(typeof start==='function')return start();};
+ // Opening is started directly by the Cloud adapter; never wrap a global start() handler.
  const baseGo=window.go;
  if(typeof baseGo==='function')window.go=function(t){
    const y=ensureWorld();

@@ -267,16 +267,37 @@ js = r'''<script id="yerin-alti-cloud-engine">
   }
   function createScreen(){
     gateMode(true);av=0;
-    page('<div class="ya-create"><div class="ya-create-portrait"><img id="ya-create-main" src="'+IMG.hero+'" alt="Karakter portresi"><div class="ya-avatar-picker">'+[0,1,2].map(i=>'<button class="'+(i===0?'r':'')+'" onclick="window.YA_PICK_IMAGE('+i+')"><img src="'+IMG['a'+i]+'" alt="Görünüm '+(i+1)+'"></button>').join('')+'</div></div><div class="ya-create-fields"><div class="ya-kicker">KARAKTER OLUŞTURMA</div><h2>Bu şehir seni tanıyacak.</h2><label>AD</label><input id="ad" value="Arda" maxlength="18" autocomplete="given-name"><label>SOYAD</label><input id="soy" value="Kaya" maxlength="18" autocomplete="family-name"><label>GEÇMİŞ</label><select id="bg"><option>Sokaklarda büyüdü</option><option>Eski asker</option><option>İş adamının oğlu</option></select><label>UZMANLIK</label><select id="sp"><option>Strateji ve liderlik</option><option>İstihbarat</option><option>Finans</option></select><div class="ya-warning">Başlangıç yaşı 18 · Tek ana karakter · Tek devamlı hikâye</div><button class="r" onclick="window.YA_NEW_START ? window.YA_NEW_START() : start()">KARAKTERİ OLUŞTUR VE BAŞLA »</button><button onclick="menu()">Geri dön</button></div></div>');
+    page('<div class="ya-create"><div class="ya-create-portrait"><img id="ya-create-main" src="'+IMG.hero+'" alt="Karakter portresi"><div class="ya-avatar-picker">'+[0,1,2].map(i=>'<button class="'+(i===0?'r':'')+'" onclick="window.YA_PICK_IMAGE('+i+')"><img src="'+IMG['a'+i]+'" alt="Görünüm '+(i+1)+'"></button>').join('')+'</div></div><div class="ya-create-fields"><div class="ya-kicker">KARAKTER OLUŞTURMA</div><h2>Bu şehir seni tanıyacak.</h2><label>AD</label><input id="ad" value="Arda" maxlength="18" autocomplete="given-name"><label>SOYAD</label><input id="soy" value="Kaya" maxlength="18" autocomplete="family-name"><label>GEÇMİŞ</label><select id="bg"><option>Sokaklarda büyüdü</option><option>Eski asker</option><option>İş adamının oğlu</option></select><label>UZMANLIK</label><select id="sp"><option>Strateji ve liderlik</option><option>İstihbarat</option><option>Finans</option></select><div class="ya-warning">Başlangıç yaşı 18 · Tek ana karakter · Tek devamlı hikâye</div><button class="r" onclick="window.YA_NEW_START()">KARAKTERİ OLUŞTUR VE BAŞLA »</button><button onclick="menu()">Geri dön</button></div></div>');
+  }
+  function showOpeningNow(resetStep){
+    const y=ensureStoryState();
+    if(!y)return;
+    y.phase='prologue';
+    if(resetStep)y.prologueStep=0;
+    if(y.prologueChoice)delete y.prologueChoice;
+    y.prologueSeen=false;
+    y.prologueVersion=1;
+    y.flags=y.flags||{};
+    y.flags.opening_migration_applied=true;
+    save();
+    gateMode(false);
+    renderTopbar();
+    renderNav('story');
+    renderPrologue();
+  }
+  function needsOpeningMigration(y){
+    if(!y||y.prologueSeen||y.prologueChoice)return false;
+    if(String(y.phase||'').startsWith('prologue'))return true;
+    return Number(y.chapter||0)===0 && (!Array.isArray(y.choiceHistory)||y.choiceHistory.length===0);
   }
   function newStart(){
     const name=(document.getElementById('ad').value+' '+document.getElementById('soy').value).replace(/[<>&"']/g,'').trim();
     const b=document.getElementById('bg').selectedIndex,sp=document.getElementById('sp').selectedIndex;
-    S={n:name||'Arda Kaya',av,bg:b,sp,cash:3000000,rep:b===1?10:0,sus:10,day:1,ch:0,sel:4,ctrl:D.map(()=>10),biz:[0,0,0,0],team:[['Bora Demir','Sağ kol',92,'bora'],['Ezgi Yalçın','İstihbarat',85,'ezgi'],['Rıza Akkaya','Finans ve lojistik',78,'riza']],msg:'İstanbul seni bekliyor.',ya:{version:1,route:'underworld',chapter:0,beat:0,phase:'beats',choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},ending:null}};
+    S={n:name||'Arda Kaya',av,bg:b,sp,cash:3000000,rep:b===1?10:0,sus:10,day:1,ch:0,sel:4,ctrl:D.map(()=>10),biz:[0,0,0,0],team:[['Bora Demir','Sağ kol',92,'bora'],['Ezgi Yalçın','İstihbarat',85,'ezgi'],['Rıza Akkaya','Finans ve lojistik',78,'riza']],msg:'İstanbul’a bilinmeyen bir dosya ulaştı.',ya:{version:1,route:'underworld',chapter:0,beat:0,phase:'prologue',prologueStep:0,prologueSeen:false,prologueVersion:1,choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},ending:null}};
     if(b===2)S.cash+=3000000;
     if(typeof maxAp==='function')S.ap=maxAp();else S.ap=4;
     if(typeof init==='function')init();
-    save();go('home');
+    showOpeningNow(true);
   }
   function dashboard(){
     const y=ensureStoryState(),chapter=ROUTE.chapters[Math.min(y.chapter,14)],progress=Math.round((y.chapter/15)*100);
@@ -376,16 +397,14 @@ js = r'''<script id="yerin-alti-cloud-engine">
     const existing=load();if(!existing){gate();return;}
     S=existing;if(typeof init==='function')init();
     const savedStory=ensureStoryState();
-    // One-time migration: older saves began directly with the debt/advance decision.
-    // Bring an untouched chapter-one save through the missing intelligence-leak opening.
-    const needsOpening=!!savedStory && Number(savedStory.chapter||0)===0 && !savedStory.prologueSeen && !savedStory.prologueChoice;
-    if(needsOpening){
-      savedStory.phase='prologue';
-      savedStory.prologueStep=Math.max(0,Math.min(2,Number(savedStory.prologueStep)||0));
+    // Keep the opening inside this engine. Do not depend on another script wrapping
+    // window.go or window.start: old WebView timing and saved games made that fragile.
+    if(needsOpeningMigration(savedStory)){
+      const alreadyInOpening=String(savedStory.phase||'').startsWith('prologue');
       savedStory.flags=savedStory.flags||{};
       savedStory.flags.opening_migration_applied=true;
-      save();
-      go('story');
+      savedStory.prologueStep=alreadyInOpening?Math.max(0,Math.min(2,Number(savedStory.prologueStep)||0)):0;
+      showOpeningNow(!alreadyInOpening);
       return;
     }
     go('home');
@@ -394,7 +413,7 @@ js = r'''<script id="yerin-alti-cloud-engine">
     shell();
     document.getElementById('ya-brand-art').src=IMG.menu;
     menu=gate;create=createScreen;start=newStart;go=goScreen;story=renderStory;home=homeView;
-    window.YA_RESUME=resume;window.YA_PICK_IMAGE=function(i){pick(i);const imgs=[IMG.hero,IMG.ezgi,IMG.riza];document.querySelectorAll('.ya-avatar-picker button').forEach((b,j)=>b.classList.toggle('r',j===i));document.getElementById('ya-create-main').src=imgs[i]||IMG.hero;return imgs[i]||IMG.hero;};window.YA_NEXT_BEAT=function(){const y=ensureStoryState(),c=ROUTE.chapters[y.chapter];if(y.beat<c.beats.length-1){y.beat++;save();renderStory();}else{y.phase='choice';save();renderStory();}};
+    window.YA_NEW_START=newStart;window.YA_RESUME=resume;window.YA_NEEDS_OPENING_MIGRATION=needsOpeningMigration;window.YA_PICK_IMAGE=function(i){pick(i);const imgs=[IMG.hero,IMG.ezgi,IMG.riza];document.querySelectorAll('.ya-avatar-picker button').forEach((b,j)=>b.classList.toggle('r',j===i));document.getElementById('ya-create-main').src=imgs[i]||IMG.hero;return imgs[i]||IMG.hero;};window.YA_NEXT_BEAT=function(){const y=ensureStoryState(),c=ROUTE.chapters[y.chapter];if(y.beat<c.beats.length-1){y.beat++;save();renderStory();}else{y.phase='choice';save();renderStory();}};
     window.YA_PREV_BEAT=function(){const y=ensureStoryState();y.beat=Math.max(0,y.beat-1);save();renderStory();};
     window.YA_NEXT_CHAPTER=nextChapter;
     window.YA_GAME={route:ROUTE,render:renderStory,state:ensureStoryState,open:()=>go('story')};

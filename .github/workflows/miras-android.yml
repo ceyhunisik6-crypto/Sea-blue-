@@ -235,6 +235,9 @@ jobs:
             - 15 chapters, 68 authored scenes, 47 consequential decisions and 3 endings; choices update cash, trust, evidence, intelligence, faction relations and delayed events
             - Interactive eight-district city influence map; a three-stage operation flow links intelligence preparation, crew encounter decisions and evidence-safe extraction to team readiness, equipment and businesses
             - Existing chapter-one saves are migrated to the two-scene intelligence-leak prologue before the story resumes.
+            - New character creation calls the prologue directly inside the game adapter; no global start() wrapper is required.
+            - Untouched chapter-one saves resume at the same two-scene intelligence opening; mid-opening saves retain their current intro step.
+            - Startup regression tests cover fresh starts, untouched legacy saves, resumed prologue saves and saves with existing story decisions.
             - New character creation opens the intelligence event immediately; four routes change later story consequences.
             - City map, crew, intelligence, operations, headquarters, companies and relationships now render the linked game systems rather than legacy placeholder screens.
             - Legacy company counts are normalized, the company-cover score cannot display NaN, and a zero-member saved operation roster is repaired.
