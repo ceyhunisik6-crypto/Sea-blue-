@@ -263,7 +263,7 @@ js = r'''<script id="yerin-alti-cloud-engine">
   function gate(){
     gateMode(true);
     const can=!!load();
-    page('<div class="ya-gate"><div class="ya-gate-art"><img src="'+IMG.menu+'" alt="İstanbul gecesi"><div class="ya-gate-title"><div class="ya-kicker">GÜÇ · İSTİHBARAT · YERALTI · İHANET · SİYASET</div><h1>YERİN <em>ALTI</em></h1></div></div><div class="ya-gate-actions"><div class="ya-kicker">İSTANBUL · SEZON 01</div><h2>Şehirde herkesin bir sırrı var.</h2><p>Bir ailenin geçmişi, limanda saklanan iki defter ve vereceğin kararları unutmayacak bir şehir. Bu hikâyede güç kadar, gerçeği kiminle paylaşacağın da önemli.</p><button class="r" onclick="create()">▶ Yeni Oyun</button><button '+(can?'':'disabled')+' onclick="window.YA_RESUME()">Kayıtlı Oyuna Devam Et</button><div class="ya-warning">15 bölüm · 68 sahne · 47 karar · 3 farklı sezon finali</div></div></div>');
+    page('<div class="ya-gate"><div class="ya-gate-art"><img src="'+IMG.menu+'" alt="İstanbul gecesi"><div class="ya-gate-title"><div class="ya-kicker">GÜÇ · İSTİHBARAT · YERALTI · İHANET · SİYASET</div><h1>YERİN <em>ALTI</em></h1></div></div><div class="ya-gate-actions"><div class="ya-kicker">İSTANBUL · SEZON 01</div><h2>Şehirde herkesin bir sırrı var.</h2><p>Bir ailenin geçmişi, limanda saklanan iki defter ve vereceğin kararları unutmayacak bir şehir. Bu hikâyede güç kadar, gerçeği kiminle paylaşacağın da önemli.</p><button class="r" onclick="create()">▶ Yeni Oyun</button><button '+(can?'':'disabled')+' onclick="window.YA_RESUME()">Kayıtlı Oyuna Devam Et</button><div class="ya-warning">15 bölüm · 68 sahne · 49 karar · 3 farklı sezon finali</div></div></div>');
   }
   function createScreen(){
     gateMode(true);av=0;
@@ -296,8 +296,8 @@ js = r'''<script id="yerin-alti-cloud-engine">
   function newStart(){
     const name=(document.getElementById('ad').value+' '+document.getElementById('soy').value).replace(/[<>&"']/g,'').trim();
     const b=document.getElementById('bg').selectedIndex,sp=document.getElementById('sp').selectedIndex;
-    S={n:name||'Arda Kaya',av,bg:b,sp,cash:3000000,rep:b===1?10:0,sus:10,day:1,ch:0,sel:4,ctrl:D.map(()=>10),biz:[0,0,0,0],team:[['Bora Demir','Sağ kol',92,'bora'],['Ezgi Yalçın','İstihbarat',85,'ezgi'],['Rıza Akkaya','Finans ve lojistik',78,'riza']],msg:'İstanbul’a bilinmeyen bir dosya ulaştı.',ya:{version:1,route:'underworld',chapter:0,beat:0,phase:'prologue',prologueStep:0,prologueSeen:false,prologueVersion:1,choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},ending:null}};
-    if(b===2)S.cash+=3000000;
+    S={n:name||'Arda Kaya',av,bg:b,sp,cash:350000,rep:b===1?10:0,sus:10,day:1,ch:0,sel:4,ctrl:D.map(()=>10),biz:[0,0,0,0],team:[['Bora Demir','Sağ kol',92,'bora'],['Ezgi Yalçın','İstihbarat',85,'ezgi'],['Rıza Akkaya','Finans ve lojistik',78,'riza']],msg:'İstanbul’a bilinmeyen bir dosya ulaştı.',ya:{version:1,route:'underworld',chapter:0,beat:0,phase:'prologue',prologueStep:0,prologueSeen:false,prologueVersion:1,choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},ending:null,world:{debt:1250000,familyTrust:55,crewInfluence:0,evidence:0,exposure:12,intelligenceNetwork:0,intelTrust:0,underworldAccess:0,stateAccess:0,cityIntel:0,operationsWon:0}}};
+    if(b===1)S.cash+=150000;\n    if(b===2)S.cash+=450000;
     if(typeof maxAp==='function')S.ap=maxAp();else S.ap=4;
     if(typeof init==='function')init();
     showOpeningNow(true);

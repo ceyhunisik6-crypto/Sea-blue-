@@ -10,6 +10,8 @@ on:
       - 'tools/yerin_alti_gameplay_v2.py'
       - 'tools/yerin_alti_operation_v3.py.b64'
       - 'tools/yerin_alti_narrative_patch.py'
+      - 'tools/yerin_alti_narrative_v3.py'
+      - 'tools/yerin_alti_story_runtime_v3.py'
       - '.github/workflows/miras-android.yml'
   workflow_dispatch:
 
@@ -146,8 +148,8 @@ jobs:
           mkdir -p miras-android/app/src/main/assets
           cat miras-android/payload/cloud_frontend.html.gz.b64.* | base64 --decode | gzip --decompress > miras-android/app/src/main/assets/index.html
           cat miras-android/payload/underworld_story.json.gz.b64.00 | base64 --decode | gzip --decompress > /tmp/yerin-underworld-story.json
-          python -m py_compile tools/yerin_alti_narrative_patch.py
-          python tools/yerin_alti_narrative_patch.py /tmp/yerin-underworld-story.json
+          python -m py_compile tools/yerin_alti_narrative_v3.py
+          python tools/yerin_alti_narrative_v3.py /tmp/yerin-underworld-story.json
           python -m py_compile tools/yerin_alti_cloud_adapter.py
           python tools/yerin_alti_cloud_adapter.py miras-android/app/src/main/assets/index.html /tmp/yerin-underworld-story.json
           python -m py_compile tools/yerin_alti_gameplay_v2.py
@@ -155,12 +157,16 @@ jobs:
           base64 --decode tools/yerin_alti_operation_v3.py.b64 > /tmp/yerin_alti_operation_v3.py
           python -m py_compile /tmp/yerin_alti_operation_v3.py
           python /tmp/yerin_alti_operation_v3.py miras-android/app/src/main/assets/index.html
+          python -m py_compile tools/yerin_alti_story_runtime_v3.py
+          python tools/yerin_alti_story_runtime_v3.py miras-android/app/src/main/assets/index.html
           node --check miras-android/tests/cloud_story_regressions.cjs
           node miras-android/tests/cloud_story_regressions.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/AndroidManifest.xml miras-android/app/src/main/java/com/miras/oyun/M.java
+          node --check miras-android/tests/story_runtime_v3_smoke.cjs
+          node miras-android/tests/story_runtime_v3_smoke.cjs miras-android/app/src/main/assets/index.html miras-android/app/src/main/assets/art miras-android/app/src/main/AndroidManifest.xml miras-android/app/src/main/java/com/miras/oyun/M.java
           node --check miras-android/tests/linked_gameplay_smoke.cjs
           node miras-android/tests/linked_gameplay_smoke.cjs miras-android/app/src/main/assets/index.html
           test -s miras-android/app/src/main/assets/three.min.js
-          echo "Cloud visuals, two-scene intelligence prologue, linked city/team/gear/operation gameplay and authored underworld story integrated"
+          echo "Cloud visuals, five-scene intelligence prologue, terminal refusal, 15 chapters, 68 scenes and 49 decisions integrated"
 
       - name: Build standalone career APK
         run: gradle --no-daemon --stacktrace -p miras-android assembleDebug
@@ -187,6 +193,11 @@ jobs:
           grep -F 'window.YA_NEW_START' miras-android/app/src/main/assets/index.html
           grep -F 'YA_RENDER_OPS' miras-android/app/src/main/assets/index.html
           grep -F 'ya-linked-page' miras-android/app/src/main/assets/index.html
+          grep -F 'YERIN ALTI STORY RUNTIME V3' miras-android/app/src/main/assets/index.html
+          grep -F 'opening_refuse_intel' miras-android/app/src/main/assets/index.html
+          grep -F 'refusal_life_sentence' miras-android/app/src/main/assets/index.html
+          grep -F 'AĞIRLAŞTIRILMIŞ MÜEBBET' miras-android/app/src/main/assets/index.html
+          grep -F '49 karar' miras-android/app/src/main/assets/index.html
           if grep -Eq 'cdn.jsdelivr.net/npm/three|unpkg.com/three|fonts.googleapis.com' miras-android/app/src/main/assets/index.html; then echo 'External runtime dependency remains' >&2; exit 1; fi
           for asset in city office garage court stadium street restaurant council home press; do
             unzip -p "$APK" "assets/art/$asset.svg" > "/tmp/$asset.svg"
@@ -222,29 +233,24 @@ jobs:
           body: |
             YERİN ALTI standalone Android debug APK.
 
-            - Application ID: com.miras.kariyer (installs alongside the earlier Miras app)
+            - Application ID: com.miras.kariyer
             - App version: 1.2.${{ github.run_number }} (versionCode ${{ steps.verify_apk.outputs.version_code }})
-            - Cloud visual shell retained: 28 embedded images, Canvas scenes, original mini-games and navigation
-            - 8 goal-driven autonomous characters, character memory, inter-character conversations, investigation, relationships and economy
-            - Eight city districts and six competing power groups
-            - Politics, faction relationships, businesses, properties, relationships, legal pressure, conflict and recovery systems
-            - Illustrated 2D articulated character motion and ten local scene backgrounds
-            - Cinematic charcoal/red interface, safe-area viewport, touch-friendly controls and fixed bottom navigation
-            - Compact character creation and fit-to-screen landscape story/decision layouts; no oversized portrait panel or clipped choice cards
-            - Two illustrated opening intelligence-leak scenes with four playable routes: intelligence, underworld, state and family; opening choices schedule later story consequences
-            - 15 chapters, 68 authored scenes, 47 consequential decisions and 3 endings; choices update cash, trust, evidence, intelligence, faction relations and delayed events
-            - Interactive eight-district city influence map; a three-stage operation flow links intelligence preparation, crew encounter decisions and evidence-safe extraction to team readiness, equipment and businesses
-            - Existing chapter-one saves are migrated to the two-scene intelligence-leak prologue before the story resumes.
-            - New character creation calls the prologue directly inside the game adapter; no global start() wrapper is required.
-            - Untouched chapter-one saves resume at the same two-scene intelligence opening; mid-opening saves retain their current intro step.
-            - Startup regression tests cover fresh starts, untouched legacy saves, resumed prologue saves and saves with existing story decisions.
-            - New character creation opens the intelligence event immediately; four routes change later story consequences.
-            - City map, crew, intelligence, operations, headquarters, companies and relationships now render the linked game systems rather than legacy placeholder screens.
-            - Legacy company counts are normalized, the company-cover score cannot display NaN, and a zero-member saved operation roster is repaired.
-            - Legacy regressions, opening-story route tests, gameplay smoke tests, viewport checks, APK artwork hashes and Android debug signature verified
+            - Cloud visual shell retained: 28 embedded illustrations, Canvas scenes, original mini-games and navigation
+            - Landscape-first immersive Android presentation with compact character creation and fit-to-screen story/decision layouts
+            - Season 1 rebuilt as a chronological 15-chapter story: 68 authored scenes and 49 executable decisions
+            - Five-scene opening: ordinary workshop life, street attack, self-defence shooting, police custody, interrogation and the intelligence officer's offer
+            - Accept the intelligence offer: undercover entry into the Beyoğulları family, meeting Ziya, heir Kerem and his friend Tunç
+            - Refuse the intelligence offer: terminal game-over ending with aggravated life imprisonment; no alternate continuing route
+            - Every scene has a location-specific art key; story, choice, outcome and ending screens use relevant local artwork
+            - Existing saves are archived and migrated into story v3 while preserving cash, businesses, team and inventory
+            - New characters start with a background-based wallet and a family debt; no instant multi-million cash balance
+            - Choices update money, suspicion, reputation, evidence, faction relations, team trust, injuries, fatigue and delayed story events
+            - Chapters 5, 9 and 12 are gated by district control, active crew and evidence; side missions unlock the main story
+            - Eight-district Istanbul influence map, crew assignments, intelligence, headquarters, businesses and three-stage operations remain linked
+            - Automated tests execute all 49 chapter choices, verify both opening routes, all 68 scene art mappings, three progression gates, save migration and the map/team/intelligence/equipment/operations controls
             - Offline runtime; no internet permission required
-            - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
-            - Automated CI does not replace physical handset testing.
+            - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution
+            - Automated CI does not replace physical handset testing
           files: miras-android/app/build/outputs/apk/debug/Yerin-Alti-v1.2-${{ github.run_number }}.apk
           prerelease: true
           overwrite_files: true
