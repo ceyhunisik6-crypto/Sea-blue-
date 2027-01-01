@@ -71,7 +71,7 @@ function makeContext(initial={}) {
     localStorage:{setItem(){},getItem(){return null;}},
     save(){context.saved=(context.saved||0)+1;},maxAp(){return 4;},
     YA_GAME:{route,state:()=>S.ya,render:null,open:null},
-    YA_CLOUD_ART:Object.fromEntries(['scene','G','O','F','A','C','L','P','S','D','R','W','H','X','K','T','U','M'].map(k=>[k,'data:image/jpeg;base64,'+k])),
+    YA_CLOUD_ART:Object.fromEntries(['scene','file','G','O','F','A','C','L','P','S','D','R','W','H','X','K','T','U','M'].map(k=>[k,'data:image/jpeg;base64,'+k])),
     YA_NEW_START(){S.ya={storyVersion:3,chapter:0,beat:0,phase:'prologue',prologueStep:0,choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},world:{debt:1250000}};},
     YA_RESUME(){},go(target){context.lastScreen=target;},S,YA_SIDE_EFFECTS:{},
   };
