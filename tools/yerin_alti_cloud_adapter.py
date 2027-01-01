@@ -10,7 +10,7 @@ pack = json.loads(story_path.read_text(encoding='utf-8'))
 route = pack['routes']['underworld']
 assert len(route['chapters']) == 15
 assert sum(len(c['beats']) for c in route['chapters']) == 68
-assert sum(len(c['choices']) for c in route['chapters']) == 47
+assert sum(len(c['choices']) for c in route['chapters']) == 49
 
 # The uploaded Cloud HTML is the actual game shell/art source. Preserve its original
 # scripts, base64 imagery, Canvas mini-games, and existing economic/team/map systems.
