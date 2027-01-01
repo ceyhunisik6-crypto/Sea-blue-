@@ -13,6 +13,7 @@ assert.ok(migrationFn, 'startup migration helper is missing');
 const needsOpeningMigration = vm.runInNewContext('(function(y){'+migrationFn[1]+'})');
 assert.equal(needsOpeningMigration({chapter:0,beat:0,phase:'beats',choiceHistory:[],prologueSeen:false}), true, 'untouched legacy save must show the intelligence opening');
 assert.equal(needsOpeningMigration({chapter:0,beat:0,phase:'prologue',choiceHistory:[],prologueSeen:false,prologueStep:1}), true, 'mid-opening save must resume the same opening');
+assert.equal(needsOpeningMigration({chapter:0,beat:0,phase:'prologue-result',choiceHistory:[{chapter:0}],prologueSeen:true,prologueChoice:'opening_intel'}), true, 'selected opening route must resume on its result screen');
 assert.equal(needsOpeningMigration({chapter:0,beat:0,phase:'beats',choiceHistory:[{chapter:1}],prologueSeen:false}), false, 'a save with an actual chapter decision must not be rewound');
 assert.equal(needsOpeningMigration({chapter:0,beat:0,phase:'beats',choiceHistory:[],prologueSeen:true}), false, 'completed opening must not replay');
 const route = pack.route;

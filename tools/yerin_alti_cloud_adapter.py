@@ -286,8 +286,11 @@ js = r'''<script id="yerin-alti-cloud-engine">
     if(typeof window.YA_RENDER_PROLOGUE==='function')window.YA_RENDER_PROLOGUE();else go('story');
   }
   function needsOpeningMigration(y){
-    if(!y||y.prologueSeen||y.prologueChoice)return false;
+    if(!y)return false;
+    // Any save inside the two-scene opening or its route-result must resume there,
+    // even after the player has already made the four-way intelligence choice.
     if(String(y.phase||'').startsWith('prologue'))return true;
+    if(y.prologueSeen||y.prologueChoice)return false;
     return Number(y.chapter||0)===0 && (!Array.isArray(y.choiceHistory)||y.choiceHistory.length===0);
   }
   function newStart(){
