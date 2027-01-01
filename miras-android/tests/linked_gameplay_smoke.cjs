@@ -9,7 +9,7 @@ assert.ok(opsBlock, 'three-stage operation patch script is missing');
 const story = html.match(/<script id="ya-story-data" type="application\/json">([\s\S]*?)<\/script>/);
 assert.ok(story, 'embedded story pack is missing');
 const pack = JSON.parse(story[1]).route;
-const app = {innerHTML:'',scrollTop:0,classList:{add(){}}};
+const app = {innerHTML:'',scrollTop:0,classList:{add(){},remove(){}}};
 const navButtons = [];
 let capturedClick=null;
 const resources = Array.from({length:4},()=>({textContent:''}));
@@ -28,7 +28,7 @@ let currentScreen='';
 const context = {
   document, console, Math, Date, JSON, Array, Object, Number, String, Boolean, RegExp,
   setTimeout:(fn)=>fn(),
-  S:{n:'Arda Kaya',av:0,bg:0,sp:0,cash:3000000,rep:0,sus:10,day:1,ch:0,sel:4,ctrl:[10,10,10,10,10,10,10,10],biz:[0,0,0,0],eq:[0,0,0,0],fac:[50,35,50,30],team:[['Bora Demir','Sağ kol',92,'bora'],['Ezgi Yalçın','İstihbarat',85,'ezgi'],['Rıza Akkaya','Finans ve lojistik',78,'riza']],sk:[50,50,50,50,50,50],ap:4,msg:'',ya:{version:1,route:'underworld',chapter:0,beat:0,phase:'beats',choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},world:{}}},
+  S:{n:'Arda Kaya',av:0,bg:0,sp:0,cash:3000000,rep:0,sus:10,day:1,ch:0,sel:4,ctrl:[10,10,10,10,10,10,10,10],biz:[0,0,0,0,NaN,2],eq:[0,0,0,0],fac:[50,35,50,30],team:[['Bora Demir','Sağ kol',92,'bora'],['Ezgi Yalçın','İstihbarat',85,'ezgi'],['Rıza Akkaya','Finans ve lojistik',78,'riza']],sk:[50,50,50,50,50,50],ap:4,msg:'',ya:{version:1,route:'underworld',chapter:0,beat:0,phase:'beats',choiceHistory:[],echoes:[],approaches:{family:0,crew:0,truth:0},flags:{},world:{}}},
   D:[['Eyüp'],['Kağıthane'],['Şişli'],['Beşiktaş'],['Beyoğlu'],['Fatih'],['Zeytinburnu'],['Kadıköy']],
   IMG:{scene:'scene',hero:'hero',riza:'riza',file:'file',bora:'bora',ezgi:'ezgi',map:'map',menu:'menu',a0:'a0',a1:'a1',a2:'a2'},
   EQ:[['Zırhlı araç',2000000,'Kaçış'],['Silah deposu',1500000,'Baskın'],['Güvenli ev',3000000,'Şüphe'],['Sunucu odası',1000000,'Analiz']],
@@ -46,7 +46,8 @@ context.YA_GAME={state:()=>context.S.ya};
 vm.createContext(context);
 vm.runInContext(block[1], context, {timeout:2000});
 vm.runInContext(opsBlock[1], context, {timeout:2000});
-context.start();
+context.YA_NEW_START();
+context.S.biz=[0,0,0,0,NaN,2];
 assert.equal(context.S.ya.phase,'prologue');
 assert.ok(app.innerHTML.includes('art/intel-leak-car.webp'),'first leak scene art missing');
 context.YA_PROLOGUE_NEXT();
@@ -59,10 +60,23 @@ assert.ok(context.S.ya.pendingEvents.length===1,'opening consequence was not sch
 context.YA_FINISH_PROLOGUE();
 assert.equal(context.S.ya.phase,'beats');
 assert.equal(currentScreen,'story');
+assert.deepEqual(Array.from(context.S.biz),[0,0,0,0],'legacy company counts were not normalized');
+context.go('map');
+assert.ok(app.innerHTML.includes('<svg'),'screen router did not render the dynamic district map');
+assert.ok(app.innerHTML.includes('ŞEHİR ETKİ HARİTASI'),'city screen still uses the legacy thumbnail layout');
+context.go('team');assert.ok(app.innerHTML.includes('Bora Demir'),'team screen still renders legacy Cloud content');
+context.go('intel');assert.ok(app.innerHTML.includes('DOSYA Y-417'),'intelligence screen still renders legacy Cloud content');
+context.go('hq');assert.ok(app.innerHTML.includes('Zırhlı araç'),'headquarters gear view was not replaced');
+context.go('biz');assert.ok(app.innerHTML.includes('ŞİRKETLER · EKONOMİ'),'business view was not replaced');
+context.go('rel');assert.ok(app.innerHTML.includes('İLİŞKİLER'),'relationships view was not replaced');
 assert.ok(context.map().includes('<svg'),'dynamic district map failed');
 assert.ok(context.team().includes('GÖREVDE'),'team assignment panel failed');
 assert.ok(context.intel().includes('Y-417'),'intelligence file panel failed');
 assert.ok(context.jobs().includes('OPERASYONU BAŞLAT'),'operations preparation panel failed');
+context.go('jobs');
+assert.ok(app.innerHTML.includes('ÜÇ AŞAMA') || app.innerHTML.includes('GÖREV YAKLAŞIMI'),'operations screen still uses the legacy one-stage layout');
+assert.ok(!app.innerHTML.includes('+NaN'),'company cover must never render NaN');
+assert.ok(app.innerHTML.includes('3 AKTİF EKİP'),'legacy zero-assignment save did not restore the default crew roster');
 context.S.ap=4;
 const beforeCash=context.S.cash;
 context.YA_START_OPERATION();

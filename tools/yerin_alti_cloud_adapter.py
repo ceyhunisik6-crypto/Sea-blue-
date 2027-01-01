@@ -205,27 +205,25 @@ js = r'''<script id="yerin-alti-cloud-engine">
     // Chapter-specific Cloud art pools preserve the scene's setting and keep every
     // beat within the same chapter on a different illustration/camera composition.
     const pools={
-      1:[IMG.scene,IMG.H,IMG.W,IMG.D,IMG.O,IMG.G],
-      2:[IMG.file,IMG.U,IMG.T,IMG.X,IMG.L,IMG.A],
-      3:[IMG.K,IMG.A,IMG.W,IMG.H,IMG.O,IMG.T],
-      4:[IMG.file,IMG.M,IMG.T,IMG.U,IMG.X,IMG.G],
-      5:[IMG.U,IMG.K,IMG.L,IMG.M,IMG.X,IMG.A],
-      6:[IMG.scene,IMG.W,IMG.O,IMG.H,IMG.T,IMG.G],
-      7:[IMG.W,IMG.H,IMG.O,IMG.M,IMG.G,IMG.T],
-      8:[IMG.U,IMG.M,IMG.file,IMG.X,IMG.T,IMG.L],
-      9:[IMG.A,IMG.K,IMG.L,IMG.U,IMG.X,IMG.T],
-      10:[IMG.scene,IMG.W,IMG.H,IMG.M,IMG.G,IMG.X],
-      11:[IMG.file,IMG.T,IMG.O,IMG.M,IMG.X,IMG.G],
-      12:[IMG.L,IMG.K,IMG.A,IMG.X,IMG.U,IMG.H],
-      13:[IMG.H,IMG.W,IMG.O,IMG.M,IMG.G,IMG.T],
-      14:[IMG.T,IMG.O,IMG.G,IMG.X,IMG.U,IMG.M,IMG.K,IMG.H],
-      15:[IMG.A,IMG.P,IMG.T,IMG.H,IMG.U,IMG.M,IMG.W,IMG.K]
+      1:[IMG.scene,IMG.hero,IMG.riza,IMG.file,IMG.bora,IMG.ezgi],
+      2:[IMG.file,IMG.riza,IMG.scene,IMG.map,IMG.ezgi,IMG.hero],
+      3:[IMG.hero,IMG.ezgi,IMG.scene,IMG.riza,IMG.bora,IMG.file],
+      4:[IMG.file,IMG.scene,IMG.riza,IMG.hero,IMG.map,IMG.ezgi],
+      5:[IMG.bora,IMG.file,IMG.hero,IMG.riza,IMG.scene,IMG.ezgi],
+      6:[IMG.scene,IMG.ezgi,IMG.hero,IMG.file,IMG.map,IMG.riza],
+      7:[IMG.hero,IMG.riza,IMG.scene,IMG.ezgi,IMG.file,IMG.bora],
+      8:[IMG.file,IMG.map,IMG.scene,IMG.hero,IMG.riza,IMG.ezgi],
+      9:[IMG.ezgi,IMG.hero,IMG.file,IMG.scene,IMG.bora,IMG.riza],
+      10:[IMG.scene,IMG.hero,IMG.map,IMG.file,IMG.ezgi,IMG.riza],
+      11:[IMG.file,IMG.riza,IMG.scene,IMG.hero,IMG.bora,IMG.ezgi],
+      12:[IMG.map,IMG.file,IMG.hero,IMG.ezgi,IMG.scene,IMG.riza],
+      13:[IMG.hero,IMG.bora,IMG.riza,IMG.file,IMG.scene,IMG.ezgi],
+      14:[IMG.scene,IMG.riza,IMG.file,IMG.map,IMG.hero,IMG.ezgi],
+      15:[IMG.menu,IMG.hero,IMG.riza,IMG.ezgi,IMG.file,IMG.scene]
     };
-    const pool=pools[ch.number]||[IMG.scene,IMG.file,IMG.U,IMG.M,IMG.X,IMG.A];
-    const step=5; // coprime with the six/eight-image pools: no repeats inside one chapter
-    const offset=((Number(ch.number)||1)-1)*2%pool.length;
+    const pool=pools[ch.number]||[IMG.scene,IMG.file,IMG.hero,IMG.riza,IMG.ezgi,IMG.bora];
     const n=Math.max(0,Number(index)||0);
-    return pool[(offset+n*step)%pool.length]||IMG.scene;
+    return pool[n%pool.length]||IMG.scene;
   }
   const navItems=[['home','⌂','Ana Menü'],['story','▣','Hikâye'],['map','⌖','Şehir Haritası'],['team','♟','Ekip'],['rel','♡','İlişkiler'],['phone','✉','Telefon'],['intel','▤','İstihbarat'],['biz','▦','Şirketler'],['jobs','◎','Operasyonlar'],['hq','⌂','Karargâh'],['me','♜','Karakter'],['journal','▤','Karar Defteri']];
   let shellReady=false;
@@ -269,7 +267,7 @@ js = r'''<script id="yerin-alti-cloud-engine">
   }
   function createScreen(){
     gateMode(true);av=0;
-    page('<div class="ya-create"><div class="ya-create-portrait"><img id="ya-create-main" src="'+IMG.hero+'" alt="Karakter portresi"><div class="ya-avatar-picker">'+[0,1,2].map(i=>'<button class="'+(i===0?'r':'')+'" onclick="window.YA_PICK_IMAGE('+i+')"><img src="'+IMG['a'+i]+'" alt="Görünüm '+(i+1)+'"></button>').join('')+'</div></div><div class="ya-create-fields"><div class="ya-kicker">KARAKTER OLUŞTURMA</div><h2>Bu şehir seni tanıyacak.</h2><label>AD</label><input id="ad" value="Arda" maxlength="18" autocomplete="given-name"><label>SOYAD</label><input id="soy" value="Kaya" maxlength="18" autocomplete="family-name"><label>GEÇMİŞ</label><select id="bg"><option>Sokaklarda büyüdü</option><option>Eski asker</option><option>İş adamının oğlu</option></select><label>UZMANLIK</label><select id="sp"><option>Strateji ve liderlik</option><option>İstihbarat</option><option>Finans</option></select><div class="ya-warning">Başlangıç yaşı 18 · Tek ana karakter · Tek devamlı hikâye</div><button class="r" onclick="start()">KARAKTERİ OLUŞTUR VE BAŞLA »</button><button onclick="menu()">Geri dön</button></div></div>');
+    page('<div class="ya-create"><div class="ya-create-portrait"><img id="ya-create-main" src="'+IMG.hero+'" alt="Karakter portresi"><div class="ya-avatar-picker">'+[0,1,2].map(i=>'<button class="'+(i===0?'r':'')+'" onclick="window.YA_PICK_IMAGE('+i+')"><img src="'+IMG['a'+i]+'" alt="Görünüm '+(i+1)+'"></button>').join('')+'</div></div><div class="ya-create-fields"><div class="ya-kicker">KARAKTER OLUŞTURMA</div><h2>Bu şehir seni tanıyacak.</h2><label>AD</label><input id="ad" value="Arda" maxlength="18" autocomplete="given-name"><label>SOYAD</label><input id="soy" value="Kaya" maxlength="18" autocomplete="family-name"><label>GEÇMİŞ</label><select id="bg"><option>Sokaklarda büyüdü</option><option>Eski asker</option><option>İş adamının oğlu</option></select><label>UZMANLIK</label><select id="sp"><option>Strateji ve liderlik</option><option>İstihbarat</option><option>Finans</option></select><div class="ya-warning">Başlangıç yaşı 18 · Tek ana karakter · Tek devamlı hikâye</div><button class="r" onclick="window.YA_NEW_START ? window.YA_NEW_START() : start()">KARAKTERİ OLUŞTUR VE BAŞLA »</button><button onclick="menu()">Geri dön</button></div></div>');
   }
   function newStart(){
     const name=(document.getElementById('ad').value+' '+document.getElementById('soy').value).replace(/[<>&"']/g,'').trim();
@@ -376,7 +374,21 @@ js = r'''<script id="yerin-alti-cloud-engine">
   }
   function resume(){
     const existing=load();if(!existing){gate();return;}
-    S=existing;if(typeof init==='function')init();ensureStoryState();go('home');
+    S=existing;if(typeof init==='function')init();
+    const savedStory=ensureStoryState();
+    // One-time migration: older saves began directly with the debt/advance decision.
+    // Bring an untouched chapter-one save through the missing intelligence-leak opening.
+    const needsOpening=!!savedStory && Number(savedStory.chapter||0)===0 && !savedStory.prologueSeen && !savedStory.prologueChoice;
+    if(needsOpening){
+      savedStory.phase='prologue';
+      savedStory.prologueStep=Math.max(0,Math.min(2,Number(savedStory.prologueStep)||0));
+      savedStory.flags=savedStory.flags||{};
+      savedStory.flags.opening_migration_applied=true;
+      save();
+      go('story');
+      return;
+    }
+    go('home');
   }
   function startAdapter(){
     shell();

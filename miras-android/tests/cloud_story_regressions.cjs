@@ -14,6 +14,8 @@ assert.equal(route.chapters.length, 15, 'YERİN ALTI must have 15 authored chapt
 assert.equal(route.endings.length, 3, 'three authored finale variants are required');
 assert.equal(route.openingEvent?.scenes?.length, 2, 'the first intelligence leak must have two illustrated story scenes');
 assert.equal(route.openingEvent?.choices?.length, 4, 'the opening leak must lead to four connected routes');
+assert.ok(html.includes('opening_migration_applied'), 'legacy chapter-one saves must migrate to the missing prologue');
+assert.ok(html.includes('window.YA_NEW_START'), 'character creation must open the intelligence prologue reliably');
 for (const choice of route.openingEvent.choices) assert.ok(choice.effects && choice.outcome && choice.memoryLine, `opening route ${choice.id} is missing a linked consequence`);
 const scenes = route.chapters.reduce((n, c) => n + c.beats.length, 0);
 const choices = route.chapters.reduce((n, c) => n + c.choices.length, 0);

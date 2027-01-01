@@ -88,6 +88,22 @@ css = r'''<style id="yerin-alti-gameplay-v2-css">
 .ya-plan-grid button.active{border-color:#e1b67e;background:linear-gradient(100deg,#4a2229,#25151c)}
 .ya-ops-result{padding:9px;border:1px solid #8d6a47;border-radius:9px;background:linear-gradient(100deg,#2b2115,#15151a);margin:7px 0}
 .ya-system-note{padding:7px 9px;border-left:3px solid #bc3542;border-radius:0 7px 7px 0;background:#17171e;color:#cbd0d8;font-size:10px;line-height:1.4}
+.ya-linked-page{height:100%;min-height:0;overflow:auto;padding:clamp(6px,.8vw,10px);scrollbar-width:thin;scrollbar-color:#78545d #0b0e15}
+.ya-linked-kicker{margin:0 0 5px;color:#c1a17b;font-size:9px;letter-spacing:2px}
+.ya-linked-page h2{margin:3px 0 7px;padding-bottom:6px;border-bottom:1px solid #66424b;font-size:clamp(17px,1.75vw,23px)}
+.ya-linked-page .ya-section-head{margin:0 0 7px}
+.ya-linked-page .ya-map-layout{grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr);align-items:stretch}
+.ya-linked-page .ya-city-board svg{width:100%;height:auto;min-height:0;max-height:calc(100vh - 190px);object-fit:contain}
+.ya-linked-page .ya-map-node text{font-size:14px}
+.ya-linked-page .ya-map-node text.sub{font-size:10px}
+.ya-linked-page .ya-district-panel{display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
+.ya-linked-page .ya-crew-card{min-height:72px;padding:7px;margin:5px 0}
+.ya-linked-page .ya-intel-banner{grid-template-columns:minmax(150px,.52fr) minmax(0,1.48fr);min-height:110px}
+.ya-linked-page .ya-intel-banner img{height:104px;object-fit:cover}
+.ya-linked-page .ya-ops-prep{min-height:0}
+.ya-linked-page .ya-ops-card{min-height:0}
+.ya-linked-page article.c{margin:6px 0;padding:9px 11px}
+@media(max-height:480px){.ya-linked-page .ya-city-board svg{max-height:calc(100vh - 135px)}.ya-linked-page .ya-intel-banner img{height:78px}.ya-linked-page article.c{padding:6px 8px}}
 @media(max-width:900px){
  .ya-create{grid-template-columns:minmax(135px,.48fr) minmax(0,1.52fr);gap:7px}
  .ya-create-portrait{height:clamp(155px,37vh,260px)}
@@ -131,8 +147,21 @@ function ensureWorld(){
   const y=storyState();if(!y)return null;
   y.world=Object.assign({familyTrust:0,crewInfluence:0,evidence:0,exposure:0,independence:0,intelligenceNetwork:0,intelTrust:0,underworldAccess:0,stateAccess:0,debt:0,operationsWon:0,informationLeaks:0,cityIntel:0},y.world||{});
   y.appliedChoices=y.appliedChoices||{};y.pendingEvents=Array.isArray(y.pendingEvents)?y.pendingEvents:[];
-  y.assignments=y.assignments||{};y.roster=y.roster||{};
-  if(typeof S!=='undefined'&&S.team){S.team.forEach(m=>{const id=m[3]||m[0];if(!(id in y.assignments))y.assignments[id]=true;if(!y.roster[id])y.roster[id]={fatigue:0,injury:0,role:m[1]||'Ekip'};});}
+  y.assignments=y.assignments&&typeof y.assignments==='object'?y.assignments:{};y.roster=y.roster&&typeof y.roster==='object'?y.roster:{};
+  if(typeof S!=='undefined'&&S){
+    // Normalize legacy saves before any screen or formula reads their resources.
+    const finiteCount=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0;};
+    S.biz=Array.isArray(S.biz)?[0,1,2,3].map(i=>finiteCount(S.biz[i])):[0,0,0,0];
+    S.eq=Array.isArray(S.eq)?[0,1,2,3].map(i=>S.eq[i]?1:0):[0,0,0,0];
+    S.ctrl=Array.isArray(S.ctrl)?Array.from({length:8},(_,i)=>clamp2(S.ctrl[i])):Array(8).fill(10);
+    S.cash=Number.isFinite(Number(S.cash))?Math.max(0,Number(S.cash)):0;
+    S.rep=clamp2(S.rep);S.sus=clamp2(S.sus);S.ap=finiteCount(S.ap);
+    if(!Array.isArray(S.team))S.team=[];
+    S.team.forEach(m=>{const id=String(m[3]||m[0]);if(!(id in y.assignments))y.assignments[id]=true;if(!y.roster[id])y.roster[id]={fatigue:0,injury:0,role:m[1]||'Ekip'};});
+    // Never strand a fresh/legacy save with zero deployable crew members.
+    const ids=S.team.map(m=>String(m[3]||m[0]));
+    if(ids.length&&!ids.some(id=>y.assignments[id]===true))y.assignments[ids[0]]=true;
+  }
   return y;
 }
 function saveGame(){try{if(typeof save==='function')save();else localStorage.setItem('yeralti1',JSON.stringify(S));}catch(e){try{localStorage.setItem('yeralti1',JSON.stringify(S));}catch(_){}}}
@@ -286,12 +315,24 @@ function boot(){
  if(!window.YA_GAME||!window.YA_GAME.state)return;
  ensureWorld();
  const baseStart=window.start;
- if(typeof baseStart==='function')window.start=function(){baseStart();const y=ensureWorld();if(y&&y.chapter===0){y.phase='prologue';y.prologueStep=0;y.prologueChoice=null;saveGame();renderPrologue();}};
+ if(typeof baseStart==='function')window.start=function(){baseStart();const y=ensureWorld();if(y&&Number(y.chapter||0)===0&&!y.prologueSeen&&!y.prologueChoice){y.phase='prologue';y.prologueStep=0;y.prologueChoice=null;saveGame();renderPrologue();}};
+ window.YA_NEW_START=function(){if(typeof window.start==='function')return window.start();if(typeof start==='function')return start();};
  const baseGo=window.go;
  if(typeof baseGo==='function')window.go=function(t){
    const y=ensureWorld();
    if(t==='story'&&y&&String(y.phase||'').startsWith('prologue')){processEvents();renderPrologue();return;}
-   processEvents();return baseGo(t);
+   processEvents();
+   const views={
+     map:()=>renderMap(),team:()=>renderTeam(),intel:()=>renderIntel(),
+     jobs:()=>typeof window.YA_RENDER_OPS==='function'?window.YA_RENDER_OPS():renderOps(),
+     hq:()=>renderHq(),biz:()=>renderBiz(),rel:()=>renderRelations()
+   };
+   if(views[t]){
+     baseGo(t); // keep the original top bar and selected navigation item in sync
+     const a=appEl();if(a){a.classList.remove('ya-story-mode');a.innerHTML='<section class="ya-page ya-linked-page"><div class="ya-linked-kicker">YERİN ALTI · SEZON 1</div>'+views[t]()+'</section>';a.scrollTop=0;}
+     updateResourceText();return;
+   }
+   return baseGo(t);
  };
  window.map=renderMap;window.team=renderTeam;window.intel=renderIntel;window.jobs=renderOps;window.hq=renderHq;window.biz=renderBiz;window.rel=renderRelations;
  if(typeof map==='function')map=renderMap;if(typeof team==='function')team=renderTeam;if(typeof intel==='function')intel=renderIntel;if(typeof jobs==='function')jobs=renderOps;if(typeof hq==='function')hq=renderHq;if(typeof biz==='function')biz=renderBiz;if(typeof rel==='function')rel=renderRelations;

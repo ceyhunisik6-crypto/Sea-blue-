@@ -183,6 +183,10 @@ jobs:
           diff -u /tmp/source-html.sha /tmp/apk-html.sha
           grep -F '8 kariyer yolu' miras-android/app/src/main/assets/index.html
           grep -F 'three.min.js' miras-android/app/src/main/assets/index.html
+          grep -F 'opening_migration_applied' miras-android/app/src/main/assets/index.html
+          grep -F 'window.YA_NEW_START' miras-android/app/src/main/assets/index.html
+          grep -F 'YA_RENDER_OPS' miras-android/app/src/main/assets/index.html
+          grep -F 'ya-linked-page' miras-android/app/src/main/assets/index.html
           if grep -Eq 'cdn.jsdelivr.net/npm/three|unpkg.com/three|fonts.googleapis.com' miras-android/app/src/main/assets/index.html; then echo 'External runtime dependency remains' >&2; exit 1; fi
           for asset in city office garage court stadium street restaurant council home press; do
             unzip -p "$APK" "assets/art/$asset.svg" > "/tmp/$asset.svg"
@@ -230,6 +234,10 @@ jobs:
             - Two illustrated opening intelligence-leak scenes with four playable routes: intelligence, underworld, state and family; opening choices schedule later story consequences
             - 15 chapters, 68 authored scenes, 47 consequential decisions and 3 endings; choices update cash, trust, evidence, intelligence, faction relations and delayed events
             - Interactive eight-district city influence map; a three-stage operation flow links intelligence preparation, crew encounter decisions and evidence-safe extraction to team readiness, equipment and businesses
+            - Existing chapter-one saves are migrated to the two-scene intelligence-leak prologue before the story resumes.
+            - New character creation opens the intelligence event immediately; four routes change later story consequences.
+            - City map, crew, intelligence, operations, headquarters, companies and relationships now render the linked game systems rather than legacy placeholder screens.
+            - Legacy company counts are normalized, the company-cover score cannot display NaN, and a zero-member saved operation roster is repaired.
             - Legacy regressions, opening-story route tests, gameplay smoke tests, viewport checks, APK artwork hashes and Android debug signature verified
             - Offline runtime; no internet permission required
             - Debug signature is not a production signing identity; this build is for testing, not Play Store distribution.
