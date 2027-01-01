@@ -338,6 +338,7 @@ function boot(){
  attachChoiceEffects();
  if(S&&S.ya&&String(S.ya.phase||'').startsWith('prologue'))renderPrologue();
 }
+window.YA_RENDER_PROLOGUE=renderPrologue;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>'''

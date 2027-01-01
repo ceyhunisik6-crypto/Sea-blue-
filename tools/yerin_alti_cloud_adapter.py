@@ -283,7 +283,7 @@ js = r'''<script id="yerin-alti-cloud-engine">
     gateMode(false);
     renderTopbar();
     renderNav('story');
-    renderPrologue();
+    if(typeof window.YA_RENDER_PROLOGUE==='function')window.YA_RENDER_PROLOGUE();else go('story');
   }
   function needsOpeningMigration(y){
     if(!y||y.prologueSeen||y.prologueChoice)return false;

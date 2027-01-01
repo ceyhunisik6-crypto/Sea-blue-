@@ -25,6 +25,8 @@ assert.ok(html.includes('opening_migration_applied'), 'legacy chapter-one saves 
 assert.ok(html.includes('window.YA_NEW_START'), 'character creation must open the intelligence prologue reliably');
 assert.ok(html.includes('window.YA_NEW_START=newStart'), 'the adapter must own the new-game entry point');
 assert.ok(html.includes('showOpeningNow(true)'), 'new character creation must open the intelligence prologue directly');
+assert.ok(html.includes('window.YA_RENDER_PROLOGUE=renderPrologue'), 'story renderer must be explicitly exposed to the adapter');
+assert.ok(html.includes('window.YA_RENDER_PROLOGUE()'), 'new-game and resume entry must invoke the exported prologue renderer');
 assert.ok(html.includes('showOpeningNow(!alreadyInOpening)'), 'resume migration must render the prologue directly, without routing through a wrapper');
 assert.ok(!html.includes('const baseStart=window.start'), 'the prologue must not depend on wrapping a global start() function');
 assert.ok(html.includes('function needsOpeningMigration(y)'), 'legacy-save migration predicate must be testable');
