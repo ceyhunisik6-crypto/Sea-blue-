@@ -6,18 +6,17 @@ Bu klasör, RafTakip uygulamasının mevcut dosyalarına dokunmadan aynı depoya
 - Kolay, orta ve zor seviyeleri için ayrı paylaşılabilir bağlantılar.
 - Katılımcı adı, çoktan seçmeli cevaplar ve isteğe bağlı açık uçlu yanıtlar.
 - Cevaplardan üretilen kısa, kural tabanlı tema yorumu.
-- Yanıtlar Supabase veritabanına kaydedilir.
+- Yanıtlar ayrı Supabase veritabanına kaydedilir.
 - Katılımcı tarayıcısı diğer kişilerin cevaplarını okuyamaz.
 - Test sahibi, bağlı Supabase yönetim araçları üzerinden kayıtları sorgulayabilir.
 
-## Bağlantılar
-Yayınlandıktan sonra ana sayfa:
-`https://<github-kullanici>.github.io/<repo-adi>/soru-cevap/`
+## Canlı sayfa
+Ana sayfa: https://soru-cevap-three.vercel.app/
 
 Seviye bağlantıları:
-- `?level=kolay`
-- `?level=orta`
-- `?level=zor`
+- Kolay: https://soru-cevap-three.vercel.app/?level=kolay
+- Orta: https://soru-cevap-three.vercel.app/?level=orta
+- Zor: https://soru-cevap-three.vercel.app/?level=zor
 
 ## Veri güvenliği
 Tarayıcıda yalnızca Supabase URL'si ve publishable key bulunur. Bu anahtar herkese açık istemciler içindir; erişim RLS politikalarıyla sınırlandırılmıştır. Secret/service-role anahtarı bu klasöre konulmamalıdır.
@@ -27,10 +26,10 @@ Tarayıcıda yalnızca Supabase URL'si ve publishable key bulunur. Bu anahtar he
 - Açık uçlu cevaplar kişisel olabilir. Katılımcı bunu bilerek gönderir ve istediği soruyu boş bırakabilir.
 
 ## Veritabanı
-Bağlı Supabase projesi: `soru-cevap-anket` (EU Central).
+Supabase projesi: `soru-cevap-anket` (EU Central).
 Tablolar: `quiz_sets`, `quiz_questions`, `quiz_responses`.
 
-Sahibinin sonuçları incelemesi için Supabase SQL Editor / bağlı Supabase MCP kullanılabilir. Örnek:
+Test sahibi sonuçları bu sohbet üzerinden istediğinde bağlı Supabase yönetim bağlantısıyla okunabilir. Örnek SQL:
 ```sql
 select
   r.participant_name,
@@ -43,5 +42,5 @@ join public.quiz_sets q on q.id = r.quiz_id
 order by r.created_at desc;
 ```
 
-## GitHub Pages
-Bu klasör için workflow `.github/workflows/soru-cevap-pages.yml` dosyasındadır. GitHub deposu ayarlarında Pages kaynağı **GitHub Actions** olmalıdır. İlk yayın sonrası Actions çalışma sonucunda sayfa adresini doğrulayın.
+## Yayınlama notu
+Kaynak kodu GitHub deposundadır. Mevcut Vercel yayını GitHub içindeki bu klasörün bir kopyasından oluşturuldu; GitHub-Vercel otomatik bağlantısı bu hesapta henüz etkin değil. Kod değişirse yayına da ayrıca güncelleme yapılmalıdır.
