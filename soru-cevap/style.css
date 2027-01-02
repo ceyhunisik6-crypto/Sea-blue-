@@ -59,3 +59,16 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:12px 0}
 .error{border:1px solid rgba(255,156,170,.3);background:rgba(255,156,170,.08);padding:16px;border-radius:14px;color:#ffd9df;line-height:1.6}
 .footer{padding:18px 0 24px;border-top:1px solid rgba(255,255,255,.07);text-align:center;color:#788397;font-size:11px;line-height:1.6}
 @media(max-width:680px){.content{padding:38px 0 48px}.level-grid{grid-template-columns:1fr}.level-card{min-height:unset;padding:17px}.level-card h3{margin:8px 0}.card-arrow{margin-top:8px}.top-note{font-size:11px}.shell{padding:0 16px}.actions{align-items:stretch}.actions button{flex:1}}
+
+/* Rich question and personality-result layout */
+.question-card .label{font-size:16px;font-weight:700;line-height:1.75;letter-spacing:-.1px;margin-bottom:15px;max-width:760px}
+.question-card{padding:24px 0}
+.question-index{margin-bottom:12px}
+.option{align-items:flex-start;padding:15px 16px;line-height:1.65}
+.option input{margin-top:3px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.profile-item{background:linear-gradient(145deg,#171e2c,#121824);border:1px solid var(--line);border-radius:16px;padding:19px}
+.profile-item h3{font-size:15px;margin:0 0 9px;color:var(--accent2);letter-spacing:0}
+.profile-item p{font-size:13px;line-height:1.75;color:#dce2ed;margin:0}
+.result-disclaimer{margin-top:20px;padding:14px 16px;border-left:2px solid var(--accent);background:rgba(169,155,255,.06);border-radius:0 10px 10px 0}
+@media(max-width:680px){.profile-grid{grid-template-columns:1fr}.question-card{padding:20px 0}.question-card .label{font-size:15px}}
