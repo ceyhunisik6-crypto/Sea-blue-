@@ -259,47 +259,187 @@ function renderError(message) {
   app.replaceChildren(el('div', 'error', message));
   app.append(makeButton('Ana sayfaya dön', 'secondary', () => { location.search = ''; }));
 }
+
+const TAG_PERSONALITY = {
+  guven:{title:'Güven Arayan',identity:'güveni kolay dağıtmayan, sözden çok davranışa bakan birisin',relation:'Birine yaklaşman için tutarlılık görmen gerekiyor; güven oluştuğunda bağını ciddiye alıyorsun.',strength:'Tutarsızlıkları fark edip kendini koruyabilmen.',watch:'Geçmişte yaşanan bir kırgınlığın yeni insanlara otomatik olarak taşınmamasına dikkat et.'},
+  merhamet:{title:'İkinci Şans Veren',identity:'insanların hatalarının arkasındaki nedeni anlamaya çalışan, değişime kapıyı hemen kapatmayan birisin',relation:'Sevdiğin kişinin çabasını ve yaşadığı zorlukları hesaba katıyorsun; anlayışlı davranmaya yatkınsın.',strength:'Empati kurman ve insanlara gelişme alanı tanıman.',watch:'Anlayış göstermek, sürekli incinmeyi kabul etmek anlamına gelmez.'},
+  sinir:{title:'Sınırlarını Koruyan',identity:'sevgi ile kendinden vazgeçmeyi birbirinden ayırabilen, gerektiğinde mesafe koyan birisin',relation:'Yakınlık istiyorsun ama saygı ve karşılıklı emek görmediğin yerde sınır çekiyorsun.',strength:'Neye razı olup olmayacağını fark etmen.',watch:'Kendini korurken duygularını tamamen kapatmak yerine ihtiyacını anlatmayı dene.'},
+  umut:{title:'Umudunu Kaybetmeyen',identity:'hayal kırıklıklarına rağmen yeni başlangıç ihtimalini tamamen silmeyen birisin',relation:'Bağlarda onarım ve yeniden deneme ihtimalini önemsiyorsun.',strength:'Zor deneyimlerden sonra yeniden adım atabilmen.',watch:'Umut ederken karşındaki kişinin bugünkü davranışlarını da gör.'},
+  baglilik:{title:'Bağlı ve Destekleyici',identity:'sevdiğin insanların gelişimini desteklemeyi ve kurduğun bağa emek vermeyi önemseyen birisin',relation:'Sevdiğin kişinin kendi yolunu bulmasına alan tanırken bağın sürmesi için çaba gösteriyorsun.',strength:'Sadakat ve destek olma isteğin.',watch:'Bir ilişkiyi ayakta tutma sorumluluğunu tek başına üstlenme.'},
+  ozgurluk:{title:'Özgür Alanına Değer Veren',identity:'yakınlık kurarken kendi kararlarını ve kişisel alanını da korumak isteyen birisin',relation:'Seni seven kişinin seçimlerine saygı duymasını ve seni olduğun gibi kabul etmesini beklersin.',strength:'Kendi kararlarının sorumluluğunu üstlenmen.',watch:'Bağımsız olmak, gerektiğinde destek almana engel olmasın.'},
+  yuzlesme:{title:'Açık Konuşan',identity:'yarım kalan meseleleri içinde büyütmek yerine konuşup netleştirmeyi isteyen birisin',relation:'İletişimde açıklık arıyorsun; sorunların susarak kendiliğinden çözülmesini beklemiyorsun.',strength:'Zor konularla yüzleşebilmen.',watch:'Her şeyi hemen çözmek zorunda değilsin; bazen karşı tarafa da düşünme zamanı tanı.'},
+  duyguyu_saklama:{title:'Duygularını İçinde Tartışan',identity:'duygularını hemen dışarıya göstermeyen, önce kendi içinde anlamlandırmaya çalışan birisin',relation:'Güven oluşmadan kırılgan tarafını açmayabilirsin; üzüntünü çoğu zaman kendin taşımayı seçiyorsun.',strength:'Düşünmeden tepki vermemeye çalışman.',watch:'Sürekli güçlü görünmek zorunda değilsin; hislerini paylaşmak yük olmak değildir.'},
+  anlasilma:{title:'Anlaşılmayı Önemseyen',identity:'sadece dinlenmek değil, gerçekten görülmek ve anlaşılmak isteyen birisin',relation:'Yüzeysel ilgi seni tatmin etmeyebilir; karşılıklı açıklık ve duygusal dikkat arıyorsun.',strength:'İlişkilerde derinlik ve samimiyet araman.',watch:'Karşındaki insanın seni kendiliğinden anlamasını beklemek yerine ihtiyacını açıkça söyle.'},
+  adalet:{title:'Adil Olmayı Önemseyen',identity:'karar hakkına, dürüstlüğe ve sana adil davranılmasına önem veren birisin',relation:'Bir ilişkide gerçeklerin saklanmasından çok, kendi karar hakkının elinden alınması seni rahatsız edebilir.',strength:'Eşitlik ve hakkaniyet duygun.',watch:'Her anlaşmazlığı kazanılması gereken bir mücadeleye çevirmemeye dikkat et.'},
+  bag_kurma:{title:'Derin Bağlar Arayan',identity:'kalabalıktan çok gerçek, içten ve anlamlı bağlara değer veren birisin',relation:'Hatırlanmak, anlaşılmak ve zor zamanda yanında birinin olduğunu hissetmek senin için önemli.',strength:'İlişkilere içten emek verebilmen.',watch:'Bağın sürmesi için gereken çabayı yalnızca senin göstermemen gerektiğini unutma.'},
+  cesaret:{title:'Risk Almaktan Çekinmeyen',identity:'içinde kalacak bir hayal için belirsizliği göze almaya yatkın birisin',relation:'Seni geliştiren, hayallerine alan açan ilişkilerde daha iyi hissedebilirsin.',strength:'Fırsatları değerlendirme cesaretin.',watch:'Cesaretini iyi bir planla birleştir; her riski tek başına taşımak zorunda değilsin.'},
+  sorumluluk:{title:'Sorumluluk Sahibi',identity:'kararlarının yalnızca seni değil, çevrendeki insanları da etkilediğini hesaba katan birisin',relation:'Sözünde durmayı ve zor zamanda üzerine düşeni yapmayı önemsiyorsun.',strength:'Sonuçları düşünmen ve sorumluluk alabilmen.',watch:'Başkalarını düşünürken kendi isteklerini sürekli erteleme.'},
+  denge:{title:'Dengeyi Arayan',identity:'heyecanını kaybetmeden güvenceyi de hesaba katan, ölçüp biçerek ilerleyen birisin',relation:'Yakınlık ile kişisel alanın, sevgi ile bireyselliğin bir arada olmasını istiyorsun.',strength:'Birden fazla ihtiyacı aynı anda görebilmen.',watch:'Herkesi memnun etmeye çalışırken kendi kararını ertelememeye dikkat et.'},
+  karsilik:{title:'Karşılıklılık Bekleyen',identity:'ilişkilerde tek taraflı emeğe razı olmayan, verilen değerin karşılıklı olmasını isteyen birisin',relation:'İlgi, zaman ve desteğin iki taraftan da gelmesini önemsiyorsun.',strength:'İlişkilerde dengenin bozulduğunu fark edebilmen.',watch:'İnsanların sevgiyi farklı biçimlerde gösterebileceğini de hesaba kat; beklentini konuş.'},
+  geri_cekilme:{title:'Önce Kendi İçinde Çözen',identity:'zorlandığında hemen tepki vermek yerine geri çekilip düşünerek toparlanan birisin',relation:'Tartışma anında sessizlik sana zaman kazandırabilir; ancak karşı taraf bunu uzaklaşma olarak görebilir.',strength:'Ani tepkiler yerine düşünmeye zaman ayırman.',watch:'Biraz zamana ihtiyacın varsa bunu söylemek, sessizce uzaklaşmaktan daha anlaşılır olur.'},
+  kontrol:{title:'Belirsizliği Azaltan',identity:'yaşadıklarından ders çıkarıp benzer bir durumun tekrarlanmaması için önlem almaya çalışan birisin',relation:'Tutarlılık ve öngörülebilirlik sana güven verir; belirsiz ilişkiler seni yorabilir.',strength:'Ayrıntıları fark edip önlem düşünebilmen.',watch:'Her şeyi kontrol etmek mümkün değil; bazen belirsizliğe de alan bırak.'},
+  durustluk:{title:'Vicdanını Önde Tutan',identity:'kimse görmese bile kendi doğrularına uygun davranmaya çalışan birisin',relation:'Açıklık ve dürüstlük beklersin; saklanan gerçekler güvenini zedeleyebilir.',strength:'Hatanı kabul edip sorumluluk alma isteğin.',watch:'Sorumluluk alırken kendine karşı da adil ve merhametli ol.'},
+  kendini_koruma:{title:'Önce Güvenliğini Düşünen',identity:'her durumda kendi huzurunu ve güvenliğini de hesaba katan birisin',relation:'Sınırlarına saygı duyulan ve kendini güvende hissettiğin ilişkilerde daha rahat açılırsın.',strength:'Kendi ihtiyaçlarını göz ardı etmemeye çalışman.',watch:'Kendini korumak için her şeyi içine kapatmak, ihtiyaç duyduğun desteğe ulaşmanı zorlaştırabilir.'},
+  kendi_deger:{title:'Özdeğerini Korumaya Çalışan',identity:'kendi ayakların üzerinde durmayı ve özsaygını korumayı önemseyen birisin',relation:'Seni küçültmeyen, kararlarına ve emeğine saygı duyan ilişkiler arıyorsun.',strength:'Kendi değerini ve bağımsızlığını önemsemen.',watch:'Güçlü olmak her şeyi tek başına yapmak zorunda olduğun anlamına gelmez.'}
+};
+
+const ANSWER_INSIGHTS = {
+  1:{
+    guven:'Kırılan güveni yalnızca özürle onarmıyorsun; sözün zaman içindeki davranışla doğrulanmasını bekliyorsun.',
+    merhamet:'Bir insanın değişebileceğine alan tanıyorsun. İçinde kalanları konuşmak, senin için yeniden değerlendirme kapısı açabiliyor.',
+    sinir:'Affetmek ile eski yakınlığa dönmeyi birbirinden ayırıyorsun. Birini affetsen bile kendini aynı koşula bırakmak istemiyorsun.',
+    umut:'Kırgınlığa rağmen yeni bir başlangıç ihtimalini tamamen kapatmıyorsun. Geçmişi unutmadan yeniden denemeye açık olabilirsin.'
+  },
+  2:{
+    baglilik:'Sevdiğin kişinin gelişimini kendi yanında kalmasından daha önemli görebiliyorsun. Bu, sevgide destek olmayı önemsediğini gösteriyor.',
+    ozgurluk:'Sevginin birini kendi yolundan vazgeçirmemesi gerektiğini düşünüyorsun. Bağlılık ile özgürlüğün birlikte var olmasını istiyorsun.',
+    yuzlesme:'Büyük kararları tek taraflı kabullenmek yerine ortak konuşmayı seçiyorsun. İlişkinin iki kişinin ihtiyacına da yer açmasını bekliyorsun.',
+    duyguyu_saklama:'Kaybetme korkunu dışarıya göstermeyip kendi içinde taşımaya yatkınsın. Üzüntünü saklamak, o an için seni koruyor gibi gelebilir.'
+  },
+  3:{
+    guven:'Seni en çok sarsan şey güvenin boşa çıkması. Bir ilişkide söyledikleriyle yaptıklarının birbirini tutmasını bekliyorsun.',
+    anlasilma:'Saklanan gerçeği, sana açık konuşulmaya değer verilmemesi gibi algılıyorsun. Dürüst iletişim senin için yakınlığın parçası.',
+    adalet:'Gerçeğin senden saklanması kadar, kendi kararını verme hakkının elinden alınması da seni rahatsız ediyor.',
+    bag_kurma:'Olayın kendisinden çok aranızdaki bağın değişmesi canını yakıyor. İlişkinin duygusal tarafını önemsiyorsun.'
+  },
+  4:{
+    cesaret:'İçinde kalacak bir ihtimali denememek sana daha ağır gelebiliyor. Hayallerin için kontrollü de olsa adım atmaya yatkınsın.',
+    sorumluluk:'Kendi isteğinin yanında senden etkilenecek insanları da hesaba katıyorsun. Karar vermeden önce sonuçları tartıyorsun.',
+    denge:'Sadece heyecanla hareket etmek istemiyorsun; önce zeminin sağlam olmasını arıyorsun. Risk ile güvenceyi birlikte düşünüyorsun.',
+    umut:'Korku duysan bile küçük bir başlangıcın büyük bir değişime dönüşebileceğine inanıyorsun.'
+  },
+  5:{
+    sinir:'Destek olmayı sürdürsen bile sınırını söylemeyi seçiyorsun. İyi niyetinin sürekli tek taraflı kullanılmasını istemiyorsun.',
+    merhamet:'Karşı tarafın yaşadıklarını anlamaya çalışıp hemen hüküm vermiyorsun. Sabırlı olabilirsin; ancak kendi ihtiyacın da önemli.',
+    karsilik:'İlişkide verdiğin emekle gördüğün emeğin dengeli olmasını bekliyorsun. Sürekli veren taraf olmak istemiyorsun.',
+    geri_cekilme:'Karşılık göremediğinde tartışmak yerine sessizce geri çekilmeye yatkınsın. Bu, kırgınlığını anlatmanın zor geldiği anlarda ortaya çıkabilir.'
+  },
+  6:{
+    yuzlesme:'Geçmişte söyleyemediklerin zihninde kalabiliyor. İçinde tamamlanmamış konuşmaları netleştirme ihtiyacın var.',
+    geri_cekilme:'Zor duyguları önce kendi içinde işlemeyi seçiyorsun. Her şeyi herkesle paylaşmak yerine anlamlandırmak için zamana ihtiyaç duyabilirsin.',
+    bag_kurma:'Yükünü güven duyduğun biriyle paylaşmanın sana iyi gelebileceğini düşünüyorsun. Anlaşılmak, senin için rahatlamanın bir yolu.',
+    kontrol:'Yaşadıklarından bir ders çıkarmaya ve tekrarını önlemeye çalışıyorsun. Kontrol edebildiğin noktaları bulmak sana güven verebilir.'
+  },
+  7:{
+    durustluk:'Kimse görmese bile gerçeği söylemeyi seçmen, vicdanen rahat olmayı ve dürüstlüğü önemsediğini gösteriyor.',
+    sorumluluk:'Önce zararı telafi etmeyi düşünüyorsun. Hata karşısında yalnızca açıklama değil, somut sorumluluk da önemli.',
+    merhamet:'Hatanı değerlendirirken koşulları ve insan olmanın yanılabilir tarafını da hesaba katıyorsun. Kendini acımasızca yargılamak istemiyorsun.',
+    kendini_koruma:'Bazen gerçeği açmanın sonuçlarından korunmayı önceleyebiliyorsun. Bu seçimde kendi güvenliğini hesaba katıyorsun.'
+  },
+  8:{
+    anlasilma:'Birinin seni gerçekten anlaması, yakınlığın temel parçalarından biri. Görülmediğin yerde kendini yalnız hissedebilirsin.',
+    ozgurluk:'Kendi hayatının kararlarını kendin vermek istiyorsun. Sevgi uğruna kimliğinden vazgeçmek sana doğru gelmiyor.',
+    denge:'Yakınlık ve kişisel alanı birbirinin düşmanı olarak görmüyorsun. Sağlıklı bir bağda ikisine de yer açılabileceğine inanıyorsun.',
+    kendi_deger:'Önce kendi ayakların üzerinde durmayı seçiyorsun. Bir ilişkiyi hayatının tamamı değil, değerli bir parçası olarak görmeye yatkınsın.'
+  }
+};
+
+const TEXT_THEME_NOTES = {
+  özlem:'Yazında özlem teması hissediliyor. Belki de yalnızca bir kişiyi değil, onunla birlikte hissettiğin bir dönemi veya duyguyu da arıyorsun.',
+  geçmiş:'Geçmişe yaptığın gönderme, yaşadıklarının bugünkü seçimlerinde hâlâ bir anlamı olabileceğini düşündürüyor.',
+  güven:'Güven konusuna dönmen, ilişkilerde açıklık ve tutarlılığın senin için hassas bir başlık olabileceğini gösteriyor.',
+  kırgınlık:'Kırgınlık temasının öne çıkması, bazı davranışların sende bıraktığı etkinin henüz tam olarak yerine oturmamış olabileceğini düşündürüyor.',
+  sınırlar:'Sınırlarla ilgili ifadelerin, kendini korumak ve neye izin vereceğini belirlemek üzerine düşündüğünü gösteriyor.',
+  sevgi:'Sevgiye yaptığın vurgu, bağların ve duygusal yakınlığın senin için önemli bir yer tuttuğunu düşündürüyor.',
+  pişmanlık:'Keşke veya pişmanlık ifadeleri, geçmişte farklı yapmayı dilediğin bir durum üzerine düşündüğünü gösteriyor.',
+  umut:'Umut ve gelecekten söz etmen, yaşadıklarının yanında hâlâ mümkün gördüğün ihtimaller bulunduğunu düşündürüyor.',
+  aile:'Aileyle ilgili ifadelerin, aidiyet ve yakın çevrenle kurduğun bağların senin için anlam taşıdığını gösteriyor.',
+  yalnızlık:'Yalnızlıkla ilgili kelimelerin, bazı duyguları tek başına taşımak yerine anlaşılma ihtiyacını düşündürüyor.',
+  özgürlük:'Özgürlük vurgun, kendi kararlarını verebilmenin ve kendi hayatının yönünü belirlemenin önemli olduğunu gösteriyor.',
+  affetme:'Affetme konusuna değinmen, bir yandan yaşananları unutmadan ilerlemenin nasıl mümkün olabileceğini düşündüğünü gösteriyor.'
+};
+
 function analyze(questions, savedAnswers) {
   const tagCounts = new Map();
+  const firstSeen = new Map();
+  const selectedInsights = [];
   const written = [];
+  const answerByOrder = new Map();
+
   for (const question of questions) {
     const answer = savedAnswers[question.id];
     if (!answer) continue;
-    if (answer.tag) tagCounts.set(answer.tag, (tagCounts.get(answer.tag) || 0) + 1);
+    if (answer.tag) {
+      tagCounts.set(answer.tag, (tagCounts.get(answer.tag) || 0) + 1);
+      if (!firstSeen.has(answer.tag)) firstSeen.set(answer.tag, question.sort_order);
+    }
     if (answer.text) written.push(answer.text);
+    answerByOrder.set(question.sort_order, answer);
+    if (answer.tag && ANSWER_INSIGHTS[question.sort_order]?.[answer.tag]) {
+      selectedInsights.push({
+        number: question.sort_order,
+        answer: answer.answer,
+        insight: ANSWER_INSIGHTS[question.sort_order][answer.tag]
+      });
+    }
   }
-  const topTags = [...tagCounts.entries()].sort((a,b) => b[1] - a[1]).slice(0,3).map(([tag]) => tag);
+
+  const rankedTags = [...tagCounts.entries()]
+    .sort((a,b) => b[1] - a[1] || firstSeen.get(a[0]) - firstSeen.get(b[0]))
+    .map(([tag]) => tag);
+  const topTags = rankedTags.slice(0,4);
+  const mainTraits = rankedTags.slice(0,3).map(tag => TAG_PERSONALITY[tag]).filter(Boolean);
   const joined = normalize(written.join(' '));
   const themes = TEXT_THEMES.filter(theme => theme.words.some(word => joined.includes(normalize(word)))).map(theme => theme.key);
-  const profile = PROFILE_TRAITS[topTags[0]] || {
-    title: 'Kendi Yolunu Arayan',
-    opening: 'kendini tek bir kalıpla açıklamıyorsun. Cevapların, farklı durumlarda farklı ihtiyaçlarının öne çıkabildiğini gösteriyor.',
-    relationship: 'İlişkilerde sana neyin iyi geldiğini anlamak ve bunu açıkça paylaşmak önemli.',
-    strength: 'Kendi cevapların üzerine düşünmeye istekli olman.',
-    watch: 'Tek bir test sonucunu kendinle ilgili kesin bir hüküm gibi görme.',
-    support: 'İnsan tek bir sıfata sığmaz; seni en iyi zaman içindeki seçimlerin anlatır.'
-  };
-  const secondary = topTags.slice(1,3).map(tag => PROFILE_TRAITS[tag]).filter(Boolean);
-  let summary = 'Sen aslında ' + profile.opening;
-  if (secondary[0]) summary += ' Bunun yanında ' + secondary[0].support.toLocaleLowerCase('tr');
-  if (secondary[1]) summary += ' ' + secondary[1].support;
-  summary += ' Cevapların, özellikle hangi durumlarda kendini güvende, anlaşılmış ve kendi kararlarının sahibi hissetmek istediğine dair ipuçları veriyor.';
-  const textInsight = themes.length
-    ? 'Yazdığın açık uçlu cevaplarda ' + themes.join(', ') + ' temaları dikkat çekiyor. Bu konular senin için anlam taşıyor olabilir; burada önemli olan başkalarının yorumu değil, senin bu duygulara verdiğin anlam.'
-    : 'Açık uçlu cevaplarını kısa tutmuş veya boş bırakmış olabilirsin. Bu yüzden o bölümlere dair varsayım üretmek yerine seçtiğin cevaplara odaklandık.';
+  const themeNotes = themes.slice(0,4).map(theme => TEXT_THEME_NOTES[theme]).filter(Boolean);
+
+  const primary = mainTraits[0];
+  const secondary = mainTraits[1];
+  let headline = primary ? primary.title : 'Kendi Yolunu Keşfeden';
+  if (secondary) headline += ' ve ' + secondary.title.toLocaleLowerCase('tr');
+
+  let summary = primary
+    ? 'Sen aslında ' + primary.identity + '.'
+    : 'Cevapların tek bir karakter kalıbına sığmıyor; farklı durumlarda neye önem verdiğini düşünerek seçim yapıyorsun.';
+  if (secondary) summary += ' Bunun yanında ' + secondary.identity + '.';
+  if (mainTraits[2]) summary += ' ' + 'Bir başka belirgin tarafın da şu: ' + mainTraits[2].identity + '.';
+  summary += ' Bu üç eğilim, cevaplarında tekrar eden seçimlerden çıkarıldı; tek bir soruya bakılarak oluşturulmadı.';
+
+  const relationshipAnswers = [2,3,5,8].map(n => answerByOrder.get(n)).filter(a => a?.tag);
+  const relationshipTags = relationshipAnswers.map(a => a.tag);
+  const relationCandidates = relationshipTags.map(tag => TAG_PERSONALITY[tag]?.relation).filter(Boolean);
+  const relationship = relationCandidates.length
+    ? relationCandidates.slice(0,2).join(' ')
+    : 'İlişkilerde neye ihtiyaç duyduğunu anlamak için daha fazla cevap gerekir.';
+
+  const strengths = mainTraits.slice(0,2).map(t => t.strength);
+  const strength = strengths.length
+    ? strengths.join(' ')
+    : 'Bu testteki cevapların, güçlü yönlerini tek bir başlıkla tanımlamak için yeterli değil.';
+  const watchNotes = mainTraits.slice(0,2).map(t => t.watch);
+  const watch = watchNotes.length
+    ? watchNotes.join(' ')
+    : 'Kendi cevaplarını zaman içinde gözlemleyerek hangi durumlarda zorlandığını fark edebilirsin.';
+
+  const decisionAnswer = answerByOrder.get(4);
+  const ethicsAnswer = answerByOrder.get(7);
+  const decisionInsight = decisionAnswer?.tag ? ANSWER_INSIGHTS[4]?.[decisionAnswer.tag] : '';
+  const ethicsInsight = ethicsAnswer?.tag ? ANSWER_INSIGHTS[7]?.[ethicsAnswer.tag] : '';
+  const textInsight = themeNotes.length
+    ? themeNotes.join(' ')
+    : written.length
+      ? 'Yazdığın cevaplarda belirgin bir tema eşleşmedi. Bu nedenle söylediklerine fazladan anlam yüklemek yerine, kendi kelimelerini esas almak daha doğru.'
+      : 'Son iki açık uçlu soruyu boş bırakmış olabilirsin. Bu bölümde yorum yapabilmek için yazılı cevap bulunmuyor.';
+
   return {
-    top_tags: topTags,
-    text_themes: themes,
-    headline: 'Senin profilin: ' + profile.title,
-    kicker: 'CEVAPLARINDAN ÇIKAN KARAKTER PORTRESİ',
+    analysis_version:'personalized-v2',
+    top_tags:topTags,
+    text_themes:themes,
+    headline,
+    kicker:'CEVAPLARININ BİRLİKTE OLUŞTURDUĞU KARAKTER PORTRESİ',
     summary,
-    relationship: profile.relationship,
-    strength: profile.strength,
-    watch: profile.watch,
-    text_insight: textInsight,
-    disclaimer: 'Bu sonuç, seçtiğin cevaplardan ve yazdığın ifadelerdeki temalardan oluşturulan eğlence ve öz değerlendirme amaçlı bir yorumdur. Bilimsel kişilik testi, psikolojik değerlendirme veya kesin bir tanım değildir.'
+    relationship,
+    strength,
+    watch,
+    decision_insight:decisionInsight,
+    ethics_insight:ethicsInsight,
+    text_insight:textInsight,
+    selected_insights:selectedInsights,
+    answered_count:Object.keys(savedAnswers).length,
+    disclaimer:'Bu portre, seçtiğin cevapların tamamındaki örüntülerden oluşturulmuş eğlence ve öz değerlendirme amaçlı bir yorumdur. Bilimsel kişilik testi veya psikolojik değerlendirme değildir; seni tek bir kalıba sokmaz.'
   };
 }
+
 function makeQuestion(question, index, total) {
   const card = el('section', 'question-card');
   card.append(el('div', 'question-index', 'SORU ' + String(index + 1).padStart(2,'0') + ' / ' + total));
@@ -443,10 +583,11 @@ function renderForm(quiz, questions, level) {
 function renderResult(level, reflection) {
   app.replaceChildren();
   app.append(el('div', 'eyebrow', reflection.kicker || 'TAMAMLANDI'));
-  app.append(el('h2', '', reflection.headline || 'Cevapların kaydedildi.'));
-  app.append(el('p', 'lead', 'Bu portre, verdiğin cevaplarda tekrar eden seçimlerden ve paylaştığın düşüncelerden hazırlandı.'));
+  app.append(el('h2', '', 'Senin karakter portren'));
+  app.append(el('p', 'lead', 'Bu yorum, işaretlediğin cevapların tamamı birlikte değerlendirilerek hazırlandı. Farklı cevaplar farklı bir portre oluşturur.'));
   const card = el('section', 'result-card');
-  card.append(el('h3', '', 'Sen aslında nasıl birisin?'));
+  card.append(el('div', 'eyebrow', 'SENİN PROFİLİN'));
+  card.append(el('h3', '', reflection.headline || 'Kendi yolunu keşfeden'));
   card.append(el('p', 'result-text', reflection.summary));
   if (reflection.top_tags?.length) {
     const tags = el('div', 'tag-list');
@@ -454,12 +595,13 @@ function renderResult(level, reflection) {
     card.append(tags);
   }
   app.append(card);
+
   const grid = el('div', 'profile-grid');
   [
-    ['İlişkilerde sen', reflection.relationship],
-    ['En güçlü tarafın', reflection.strength],
-    ['Dikkat etmen gereken', reflection.watch],
-    ['Yazdıklarının bıraktığı iz', reflection.text_insight]
+    ['İlişkilerde nasıl birisin?', reflection.relationship],
+    ['En güçlü tarafların', reflection.strength],
+    ['Dikkat etmen gereken yönler', reflection.watch],
+    ['Açık uçlu cevaplarının anlattığı', reflection.text_insight]
   ].forEach(([title, body]) => {
     const item = el('section', 'profile-item');
     item.append(el('h3', '', title));
@@ -467,8 +609,40 @@ function renderResult(level, reflection) {
     grid.append(item);
   });
   app.append(grid);
-  app.append(el('p', 'small result-disclaimer', reflection.disclaimer || 'Bu yorum kesin bir kişilik analizi değildir.'));
-  app.append(el('p', 'small', 'Yanıtların testin sahibine iletildi. Bu ekranı kapatabilirsin.'));
+
+  if (reflection.decision_insight || reflection.ethics_insight) {
+    const extra = el('div', 'profile-grid');
+    if (reflection.decision_insight) {
+      const item = el('section', 'profile-item');
+      item.append(el('h3', '', 'Hayaller ve kararlar'));
+      item.append(el('p', '', reflection.decision_insight));
+      extra.append(item);
+    }
+    if (reflection.ethics_insight) {
+      const item = el('section', 'profile-item');
+      item.append(el('h3', '', 'Vicdan ve sorumluluk'));
+      item.append(el('p', '', reflection.ethics_insight));
+      extra.append(item);
+    }
+    app.append(extra);
+  }
+
+  if (reflection.selected_insights?.length) {
+    const section = el('section', 'answer-insights');
+    section.append(el('h3', '', 'Cevapların tek tek ne anlatıyor?'));
+    section.append(el('p', 'small', 'Aşağıdaki yorumlar, seçtiğin her cevabın ayrı ayrı etkisini gösterir.'));
+    reflection.selected_insights.forEach(item => {
+      const row = el('article', 'answer-insight');
+      row.append(el('div', 'question-index', 'SORU ' + String(item.number).padStart(2,'0')));
+      row.append(el('p', 'chosen-answer', item.answer));
+      row.append(el('p', '', item.insight));
+      section.append(row);
+    });
+    app.append(section);
+  }
+
+  app.append(el('p', 'small result-disclaimer', reflection.disclaimer || 'Bu yorum eğlence ve öz değerlendirme amaçlıdır.'));
+  app.append(el('p', 'small', 'Yanıtların testin sahibine iletildi.'));
   app.append(makeButton('Başka bir seviye seç', 'secondary', () => { location.search = ''; }));
 }
 const params = new URLSearchParams(location.search);
