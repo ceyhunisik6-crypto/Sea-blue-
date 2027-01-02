@@ -6,7 +6,7 @@ Bu klasör, ana depodaki diğer uygulama dosyalarına dokunmadan eklenmiş bağ�
 - Kolay, orta ve zor seviyeleri için ayrı paylaşılabilir bağlantılar.
 - Katılımcı adı ve cevaplarının Supabase veritabanına kaydedilmesi.
 - Zor seviye: 10 soru. Sekiz uzun senaryolu çoktan seçmeli soru ve iki isteğe bağlı açık uçlu soru.
-- Zor seviyenin sonunda Onedio tarzından ilham alan bir karakter portresi: “Sen aslında…”, ilişkilerdeki yaklaşım, güçlü taraflar ve dikkat edilmesi gereken noktalar.
+- Zor seviyenin sonunda her seçilmiş cevabı ayrı yorumlayan kişiselleştirilmiş karakter portresi. Sekiz senaryolu seçimin tamamı; ana profil, ilişki yaklaşımı, güçlü yanlar, dikkat noktaları ve soru bazlı yorumlara katkı verir.
 - Açık uçlu cevaplarda görülen temalar da yoruma eklenir.
 - Katılımcı tarayıcısı diğer kişilerin cevaplarını okuyamaz.
 - Test sahibi, bağlı Supabase yönetim araçları üzerinden katılımcıları ve cevapları görüntüleyebilir.
@@ -20,7 +20,7 @@ Seviye bağlantıları:
 - Zor: https://soru-cevap-three.vercel.app/?level=zor
 
 ## Yorumun niteliği
-Zor seviye sonucu seçilen cevapların etiketlerinden ve açık uçlu yanıtlardaki kelime temalarından kurallı olarak oluşturulur. Eğlence ve öz değerlendirme amaçlıdır; bir yapay zekâ klinik değerlendirmesi, bilimsel kişilik testi veya kesin kişilik tanımı değildir.
+Zor seviye sonucu seçilen sekiz senaryolu cevabın her biri için özel yorumlar, cevaplardan oluşan eğilim profili ve açık uçlu yanıtlardaki tema eşleşmeleriyle kurallı olarak oluşturulur. Cevap seti değiştiğinde ana profil ve soru bazlı yorumlar da değişir. Eğlence ve öz değerlendirme amaçlıdır; bir yapay zekâ klinik değerlendirmesi, bilimsel kişilik testi veya kesin kişilik tanımı değildir.
 
 ## Veri güvenliği
 Tarayıcıda yalnızca Supabase URL'si ve publishable key bulunur. Bu anahtar herkese açık istemciler içindir; erişim RLS politikalarıyla sınırlandırılmıştır. Secret/service-role anahtarı bu klasöre konulmamalıdır.
