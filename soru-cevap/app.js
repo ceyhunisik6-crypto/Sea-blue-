@@ -300,9 +300,9 @@ function analyze(questions, savedAnswers) {
     disclaimer: 'Bu sonuç, seçtiğin cevaplardan ve yazdığın ifadelerdeki temalardan oluşturulan eğlence ve öz değerlendirme amaçlı bir yorumdur. Bilimsel kişilik testi, psikolojik değerlendirme veya kesin bir tanım değildir.'
   };
 }
-function makeQuestion(question, index) {
+function makeQuestion(question, index, total) {
   const card = el('section', 'question-card');
-  card.append(el('div', 'question-index', 'SORU ' + String(index + 1).padStart(2,'0') + ' / 10'));
+  card.append(el('div', 'question-index', 'SORU ' + String(index + 1).padStart(2,'0') + ' / ' + total));
   card.append(el('div', 'label', question.prompt));
   if (question.answer_type === 'choice') {
     const options = el('div', 'options');
@@ -373,7 +373,7 @@ function renderForm(quiz, questions, level) {
   progressMeta.append(progressLabel, progressCount);
   progressWrap.append(progressMeta, bar);
   form.append(progressWrap);
-  questions.forEach((question, index) => form.append(makeQuestion(question, index)));
+  questions.forEach((question, index) => form.append(makeQuestion(question, index, questions.length)));
   const consent = el('label', 'consent');
   const consentCheck = document.createElement('input');
   consentCheck.type = 'checkbox';
@@ -450,7 +450,7 @@ function renderResult(level, reflection) {
   card.append(el('p', 'result-text', reflection.summary));
   if (reflection.top_tags?.length) {
     const tags = el('div', 'tag-list');
-    reflection.top_tags.forEach(tag => tags.append(el('span', 'tag', tag.replaceAll('_',' '))));
+    reflection.top_tags.forEach(tag => tags.append(el('span', 'tag', tag.replace(/_/g,' '))));
     card.append(tags);
   }
   app.append(card);
