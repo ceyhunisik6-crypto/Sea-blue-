@@ -386,7 +386,7 @@ function analyze(questions, savedAnswers) {
   const primary = mainTraits[0];
   const secondary = mainTraits[1];
   let headline = primary ? primary.title : 'Kendi Yolunu Keşfeden';
-  if (secondary) headline += ' ve ' + secondary.title.toLocaleLowerCase('tr');
+  if (secondary) headline += ' · ' + secondary.title;
 
   let summary = primary
     ? 'Sen aslında ' + primary.identity + '.'
